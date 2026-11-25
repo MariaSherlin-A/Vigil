@@ -1,0 +1,1 @@
+[{"cmd":"prio dose 24"},{"cmd":"reset"},{"wait":3},{"cmd":"crash sensor"},{"wait":4},{"cmd":"crash sensor"},{"wait":4},{"cmd":"crash sensor"},{"wait":4}]

@@ -1,0 +1,7 @@
+# Vigil: add our own programs to the system partition (paths filled in by image.ps1)
+[uid=0 gid=0 dperms=755 perms=555]
+bin/flow_sensor=@BUILD@/flow_sensor
+bin/dose_ctl=@BUILD@/dose_ctl
+bin/ward_sync=@BUILD@/ward_sync
+bin/guardian=@BUILD@/guardian
+bin/agent=@BUILD@/agent

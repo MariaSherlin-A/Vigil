@@ -1,0 +1,8 @@
+# Vigil: start the simulated pump at boot (SIMULATION - not a medical device).
+# START_P(type) adds a security type when the image is built with --secpol.
+echo "---> Starting Vigil (SIMULATION - not a medical device)"
+START_P(guardian_t) guardian &
+waitfor /dev/flow 10
+START_P(dose_ctl_t) dose_ctl -p 100000 -r 12 &
+START_P(ward_sync_t) ward_sync -r 18 &
+START_P(agent_t) agent -P 5050 &
