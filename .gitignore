@@ -1,0 +1,18 @@
+# Vigil: keep the repo to OUR source only (QNX license 4.6(g)/10: never commit QNX SDK files, binaries or images)
+vm/
+build/
+out/
+*.o
+*.a
+*.so
+*.ifs
+*.img
+*.qcow2
+*.vmdk
+*.vdi
+*.log
+node_modules/
+# never store license material
+*.qlic
+license*.txt
+.qnx/
