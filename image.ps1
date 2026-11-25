@@ -11,7 +11,7 @@ foreach ($f in Get-ChildItem "$PSScriptRoot\image\snippets") {
   [IO.File]::WriteAllText("$dir\local\snippets\$($f.Name)", $text)   # no BOM, LF endings
 }
 Push-Location $dir
-cmd /c "call `"$Sdp\qnxsdp-env.bat`" >nul && mkqnximage.bat --type=qemu --arch=x86_64 --ssh-ident=none --secpol=$SecPol --policy=$Policy --clean --build" *> build.log
+cmd /c "call `"$Sdp\qnxsdp-env.bat`" >nul && mkqnximage.bat --type=qemu --arch=x86_64 --ssh-ident=none --sshd-pregen=no --secpol=$SecPol --policy=$Policy --clean --build" *> build.log
 $rc = $LASTEXITCODE
 Pop-Location
 if ($rc -ne 0) { Get-Content "$dir\build.log" -Tail 25 } else { Write-Host "image ok: $dir\output\disk-qemu" }
