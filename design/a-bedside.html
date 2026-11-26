@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vigil · Direction A · Bedside</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0f12;--panel:#12181d;--line:#1f2a31;--grid:#1c252b;--text:#e6edf0;--muted:#7d8d96;
+--good:#3ddc97;--bad:#ff6b5a;--neutral:#6aa9c9;--mono:'JetBrains Mono',monospace}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--text);font:14px/1.45 'Inter Tight',sans-serif;padding:28px 32px}
+header{display:flex;align-items:center;gap:16px;margin-bottom:22px}
+.logo{font-weight:700;font-size:20px;letter-spacing:.02em}
+.sim{font:500 11px var(--mono);color:#ffb547;border:1px solid #ffb54755;padding:4px 8px;border-radius:4px;letter-spacing:.06em}
+.tgt{margin-left:auto;font:12px var(--mono);color:var(--muted);display:flex;gap:18px}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--good);margin-right:6px;box-shadow:0 0 8px var(--good)}
+.vitals{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:12px}
+.v{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.v .k{font:500 11px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.v .n{font:600 44px/1.1 'Inter Tight';margin-top:8px;font-variant-numeric:tabular-nums}
+.v .n small{font-size:15px;color:var(--muted);font-weight:500;margin-left:4px}
+.v .s{font-size:12px;color:var(--muted);margin-top:4px}
+.g{color:var(--good)}.b{color:var(--bad)}
+.grid{display:grid;grid-template-columns:2fr 1fr;gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.card h2{font-size:13px;font-weight:600;display:flex;justify-content:space-between;margin-bottom:10px}
+.card h2 span{font:400 11px var(--mono);color:var(--muted)}
+[data-chart=timing]{height:270px}
+.rbar{display:grid;grid-template-columns:62px 1fr 64px;align-items:center;gap:10px;margin:10px 0;font:12px var(--mono);color:var(--muted)}
+.rt{height:8px;background:var(--grid);border-radius:4px;overflow:hidden}.rt i{display:block;height:100%;background:var(--good)}
+.rbar b{color:var(--text);font-weight:500;text-align:right}
+table{width:100%;border-collapse:collapse;font:12px var(--mono)}
+th,td{padding:7px 6px;text-align:left;border-bottom:1px solid var(--line);font-weight:400}
+thead th{color:var(--muted);font-size:10.5px;text-transform:uppercase;letter-spacing:.05em}
+tbody th{color:var(--text)} td.al{color:var(--bad)} td.de{color:var(--good)}
+.procs{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:12px}
+.proc{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.pn{font:500 14px var(--mono)}.pr{color:var(--muted);font-size:12px;margin:2px 0 10px}
+.pm{display:flex;gap:10px;font:11px var(--mono);color:var(--muted)}
+.foot{margin-top:18px;font:11px var(--mono);color:var(--muted)}
+@media (max-width:700px){body{padding:18px 16px}.vitals{grid-template-columns:1fr 1fr}.v .n{font-size:32px}
+.grid{grid-template-columns:1fr}.procs{grid-template-columns:1fr}.tgt{display:none}[data-chart=timing]{height:220px}
+.lockwrap{overflow-x:auto}}
+</style></head><body>
+<header><div class="logo">Vigil</div><div class="sim">SIMULATION · NOT A MEDICAL DEVICE</div>
+<div class="tgt"><span><i class="dot"></i>QNX 8.0 · QEMU</span><span>agent :5050</span><span>policy: recorded</span></div></header>
+
+<section class="vitals">
+ <div class="v"><div class="k">Flow</div><div class="n"><span data-v="flow"></span><small>ml/h</small></div><div class="s">simulated sensor, /dev/flow</div></div>
+ <div class="v"><div class="k">Deadline misses · fixed</div><div class="n g"><span data-v="fix_misses"></span><small>/ <span data-v="fix_cycles"></span></small></div><div class="s">4 runs: <span data-v="runs"></span> · was <span data-v="inv_misses"></span> before fix</div></div>
+ <div class="v"><div class="k">Sensor recovery</div><div class="n"><span data-v="rec_max"></span><small>ms max</small></div><div class="s"><span data-v="rec_n"></span> crashes · <span data-v="rec_misses"></span> pump misses</div></div>
+ <div class="v"><div class="k">Forbidden actions</div><div class="n g"><span data-v="denied"></span><small>/ 3 denied</small></div><div class="s">by the recorded policy</div></div>
+</section>
+
+<section class="grid">
+ <div class="card"><h2>Dosing loop lateness <span>every tick · log scale · run 1</span></h2><div data-chart="timing"></div></div>
+ <div style="display:grid;gap:12px">
+  <div class="card"><h2>Crash and recover <span>scale 0–20 ms</span></h2><div data-chart="recovery"></div></div>
+  <div class="card lockwrap"><h2>Lock <span>probes from ward_sync</span></h2><div data-chart="lock"></div></div>
+ </div>
+</section>
+<section class="procs" data-chart="procs"></section>
+<div class="foot">Real captures from QNX 8.0 in QEMU on one laptop. App deadlines only, not a QNX benchmark.</div>
+<script src="data.js"></script><script src="common.js"></script>
+</body></html>

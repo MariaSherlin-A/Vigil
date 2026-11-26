@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vigil · Direction C · Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050706;--panel:#0a0d0b;--line:#1a221d;--grid:#141b16;--text:#cfe3d6;--muted:#5f7468;
+--good:#7cf2a8;--bad:#ff5f56;--neutral:#8fb4ff;--mono:'JetBrains Mono',monospace}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--text);font:13px/1.5 var(--mono);padding:0}
+.bar{display:flex;gap:0;border-bottom:1px solid var(--line);font-size:12px}
+.bar>div{padding:10px 18px;border-right:1px solid var(--line);color:var(--muted)}
+.bar b{color:var(--text);font-weight:500}
+.bar .sim{color:#000;background:#ffcc4d;font-weight:700;letter-spacing:.08em}
+.bar .r{margin-left:auto;border-left:1px solid var(--line);border-right:0}
+.wrap{display:grid;grid-template-columns:260px 1fr;min-height:calc(100vh - 41px)}
+aside{border-right:1px solid var(--line);padding:16px 0}
+aside h3,.pane h3{font-size:11px;color:var(--muted);font-weight:400;letter-spacing:.1em;padding:0 18px 8px}
+.proc{padding:10px 18px;border-left:2px solid transparent}
+.proc:nth-child(4){border-left-color:var(--good);background:var(--panel)}
+.pn{color:var(--text);font-weight:500}.pr{color:var(--muted);font-size:11.5px}
+.pm{display:flex;gap:10px;font-size:11px;color:var(--muted)}
+.main{display:grid;grid-template-rows:auto auto 1fr}
+.stat{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line)}
+.stat>div{padding:16px 18px;border-right:1px solid var(--line)}
+.k{font-size:11px;color:var(--muted);letter-spacing:.08em}
+.n{font-size:30px;font-weight:700;margin-top:4px}.n small{font-size:12px;color:var(--muted);font-weight:400;margin-left:6px}
+.g{color:var(--good)}
+.pane{padding:16px 0;border-bottom:1px solid var(--line)}
+[data-chart=timing]{height:280px;margin:0 18px}
+.two{display:grid;grid-template-columns:1fr 1.4fr}
+.two>.pane{border-right:1px solid var(--line)}
+[data-chart=recovery],[data-chart=lock]{padding:0 18px}
+.rbar{display:grid;grid-template-columns:62px 1fr 64px;align-items:center;gap:10px;margin:10px 0;color:var(--muted);font-size:12px}
+.rt{height:6px;background:var(--grid)}.rt i{display:block;height:100%;background:var(--good)}
+.rbar b{color:var(--text);font-weight:500;text-align:right}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{padding:6px;text-align:left;border-bottom:1px dashed var(--line);font-weight:400}
+thead th{color:var(--muted);font-size:10.5px}td.al{color:var(--bad)}td.de{color:var(--good)}
+.log{padding:12px 18px;color:var(--muted);font-size:12px}.log span{color:var(--good)}
+@media (max-width:700px){.bar{flex-wrap:wrap}.bar .r{display:none}.wrap{grid-template-columns:1fr}
+aside{border-right:0;border-bottom:1px solid var(--line);order:2}.stat{grid-template-columns:1fr 1fr}
+.stat>div:nth-child(2n){border-right:0}.stat>div{border-bottom:1px solid var(--line)}.two{grid-template-columns:1fr}
+.two>.pane{border-right:0}[data-chart=lock]{overflow-x:auto}table{min-width:340px}[data-chart=timing]{height:220px}}
+</style></head><body>
+<div class="bar"><div class="sim">SIMULATION</div><div><b>vigil</b> · infusion pump</div><div>target <b>QNX 8.0 / QEMU</b></div><div>policy <b>recorded</b></div><div class="r">agent <b>:5050</b> · <span class="g">● connected</span></div></div>
+<div class="wrap">
+<aside><h3>PROCESSES</h3><div data-chart="procs"></div></aside>
+<div class="main">
+ <div class="stat">
+  <div><div class="k">FLOW</div><div class="n"><span data-v="flow"></span><small>ml/h</small></div></div>
+  <div><div class="k">MISSES AFTER FIX</div><div class="n g"><span data-v="fix_misses"></span><small>/ <span data-v="fix_cycles"></span> · runs <span data-v="runs"></span></small></div></div>
+  <div><div class="k">RECOVERY MAX</div><div class="n"><span data-v="rec_max"></span><small>ms · <span data-v="rec_n"></span> crashes</small></div></div>
+  <div><div class="k">DENIED</div><div class="n g"><span data-v="denied"></span><small>/ 3 probes</small></div></div>
+ </div>
+ <div class="pane"><h3>DOSE LATENESS · LOG · RUN 1</h3><div data-chart="timing"></div></div>
+ <div class="two"><div class="pane"><h3>CRASH → RESTART</h3><div data-chart="recovery"></div></div>
+ <div class="pane"><h3>LOCK PROBES · WARD_SYNC → DOSE_CTL</h3><div data-chart="lock"></div></div></div>
+</div></div>
+<script src="data.js"></script><script src="common.js"></script>
+</body></html>
