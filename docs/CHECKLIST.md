@@ -26,7 +26,7 @@ The rules facts come from qnx.devpost.com/rules (read 26 Nov). **Re-read the off
 | Evidence write-up | ✓ | `docs/QNX_EVIDENCE.md` |
 | API map for judges | ✓ | `docs/NOTES.md` |
 | Screenshots | ✓ | `dashboard/stills/` (1440 and 390) |
-| Fresh-clone test | see below | |
+| Fresh-clone test | ✓ | 26 Nov: clean clone on D: → `build.ps1` (5/5 ok) → `npm ci` + `npm run build` → Evidence and Policy tabs served from the clone's own files |
 | Demo video | ✗ | script + key stills first (working-style rule) |
 | Public repo | ✗ **Maria** | nothing is pushed yet; push only on your word |
 | Devpost form, description, video upload | ✗ **Maria** | |

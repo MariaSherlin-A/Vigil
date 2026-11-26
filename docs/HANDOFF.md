@@ -22,11 +22,16 @@ Maria asked to run Goals 2-4 straight after Goal 1 without stopping. Pick the be
   raise_own_priority denied by the policy alone; signal/reschedule still ALLOWED because ward_sync ran as root (same uid).
   Those runs were overwritten; the files in docs/evidence/attempts/ are from interrupted or misconfigured runs. **Don't cite them.**
 
-## Goal 1 DONE (26 Nov). Next: Goals 2-4
-Policy re-recorded (normal+recovery+timing only, no probes), saved as image/policy/vigil-recorded.secpol and in D:igil-vm\policy.clean.txt.
-Secure captures are in docs/evidence/*-secure.jsonl; the results are in docs/NOTES.md. Base image rebuilt.
-Next: design stills (3 directions, real data from docs/evidence) -> Next.js dashboard -> README, QNX_EVIDENCE.md, MIT LICENSE, codelab, CHECKLIST.md, fresh-clone test.
-Tip: kill QEMU and wait until it's gone before running image.ps1, or the build refuses and an old image boots.
+## Goals 1-4 DONE (26 Nov). Waiting for Maria's review.
+- Goal 1: QNX core and all evidence, including the enforced policy (docs/QNX_EVIDENCE.md).
+- Goal 2: design stills A/B/C in design/stills; B chosen (design/DECISION.md).
+- Goal 3: dashboard/ (Next.js 15). Evidence replay, Live (SSE + whitelisted commands), System, Policy. Stills in dashboard/stills.
+- Goal 4: README, QNX_EVIDENCE, NOTES, codelab (deadline.c tested on the target: 0 / 15 / 0 misses), CHECKLIST, MIT LICENSE, fresh-clone test OK.
+Next (needs Maria): review the stills and docs, put her name in LICENSE if wanted, then the video script, a public repo push (only on her word) and the Devpost form.
+Tips:
+- Kill QEMU and wait before image.ps1.
+- After stopping `next start`, check port 3000 is free (a stale node.exe can keep it).
+- tools/shot.mjs takes live screenshots.
 
 ## Rules that still apply
 SIMULATION label everywhere; never benchmark QNX or compare it with Linux; no QNX SDK files, binaries or images in git; never invent numbers; no push or publish without Maria.
