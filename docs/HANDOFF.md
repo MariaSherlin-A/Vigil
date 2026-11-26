@@ -22,6 +22,11 @@ Maria asked to run Goals 2-4 straight after Goal 1 without stopping. Pick the be
   raise_own_priority denied by the policy alone; signal/reschedule still ALLOWED because ward_sync ran as root (same uid).
   Those runs were overwritten; the files in docs/evidence/attempts/ are from interrupted or misconfigured runs. **Don't cite them.**
 
+## BLOCKER (26 Nov, later session)
+Smart App Control is back ON (VerifiedAndReputablePolicyState=1) and blocks mkqnx6fsimg/secpolcompile/qcc again.
+Maria must switch it off (Windows Security > App & browser control > Smart App Control > Off). Then resume step 1 below.
+docs/NOTES.md (step 3) is written.
+
 ## In progress when paused (resume HERE)
 1. image/snippets/post_start.custom now starts ward_sync with STARTU_P(ward_sync_t,501), which means non-root under a policy.
    The old policy blocked that launch ("on: Operation not permitted"), so **re-record**:
