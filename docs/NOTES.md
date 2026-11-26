@@ -14,14 +14,23 @@
 | **Timing**: priority inversion shown, then fixed | Done | `timing-run0..3.jsonl` |
 | **Recovery**: sensor killed, guardian restarts it | Done | `recovery.jsonl` |
 | **Lock**: runtime least privilege (procmgr_ability + setuid) | Done | `lock.jsonl` |
-| **Policy**: secpolgenerate records a per-program policy | Done | the recorded policy (kept outside git) |
-| Enforced policy (secure image) with ward_sync as uid 501 | **Pending re-record** | see HANDOFF.md |
+| **Policy**: secpolgenerate records a per-program policy | Done | `image/policy/vigil-recorded.secpol` |
+| Enforced policy (secure image), ward_sync as uid 501 | Done | `lock-secure`, `timing-secure`, `recovery-secure` |
 
 ### Results recorded so far (base image, no policy)
 - Timing (100 ms dose period, 300 cycles per run): with the sync load above the pump, about 187 missed deadlines.
   After the priority fix, four runs gave **3, 0, 0, 0** misses. All four are reported, and the cause of run0's stall is untested.
 - Recovery: the sensor was killed 3 times. The guardian restarted it in 11-16 ms each time. Pump misses: 0.
 - Lock: before lockdown, all 3 forbidden actions were allowed. After lockdown, all 3 were denied (EPERM).
+
+### Results with the recorded policy enforced (secure image)
+The policy was recorded while running only the normal, recovery and timing scenarios, never the attack probes,
+so it grants each program just what normal operation needed. ward_sync, for example, gets only
+`nonroot, prot_exec, map_fixed, public_channel`.
+- Lock: all 3 forbidden actions were **denied by the policy alone**, before lockdown. After lockdown they stayed denied (two layers).
+- Timing: with the bad priorities, 125 misses in 198 cycles. After the fix, **0 misses in 299 cycles**.
+- Recovery: 3 sensor crashes, restarted in 17.2, 16.4 and 13.8 ms. Pump misses: 0.
+- Side effect: the shell on the console can't create pipes under this policy, because the recording never saw one. Vigil itself is unaffected.
 
 ### Why 100 ms and not 10 ms
 QEMU runs in software emulation (tcg) on a Windows host, and the host sometimes stalls the whole guest for about 40 ms.

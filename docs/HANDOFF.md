@@ -22,24 +22,11 @@ Maria asked to run Goals 2-4 straight after Goal 1 without stopping. Pick the be
   raise_own_priority denied by the policy alone; signal/reschedule still ALLOWED because ward_sync ran as root (same uid).
   Those runs were overwritten; the files in docs/evidence/attempts/ are from interrupted or misconfigured runs. **Don't cite them.**
 
-## BLOCKER (26 Nov, later session)
-Smart App Control is back ON (VerifiedAndReputablePolicyState=1) and blocks mkqnx6fsimg/secpolcompile/qcc again.
-Maria must switch it off (Windows Security > App & browser control > Smart App Control > Off). Then resume step 1 below.
-docs/NOTES.md (step 3) is written.
-
-## In progress when paused (resume HERE)
-1. image/snippets/post_start.custom now starts ward_sync with STARTU_P(ward_sync_t,501), which means non-root under a policy.
-   The old policy blocked that launch ("on: Operation not permitted"), so **re-record**:
-   image.ps1 -SecPol open -Vm vm-open -> boot vm-open -> bridge normal.json -> `cat /dev/secpolgenerate/policy` via qcon
-   -> clean it into D:\vigil-vm\policy.clean.txt (drop the echoed command line) -> image.ps1 -SecPol secure -Policy that file -Vm vm-secure
-   -> capture lock-secure, timing-secure (scenarios/timing-short.json), recovery-secure. Expect all 3 probes denied.
-   The last run was interrupted mid-way: check D:\vigil-vm\policy.clean.txt is complete (it should end with the mount_point comments), or just redo step 1.
-2. Rebuild the base image (vm) once so it matches the final snippet; its behaviour is unchanged.
-3. Write docs/NOTES.md: what works, stretch items, every QNX API with file and function
-   (name_attach/name_open/MsgSend/MsgReceive/MsgReply, timer_create+SIGEV_PULSE_INIT, ClockCycles+qtime, pthread_setschedparam,
-   resmgr_attach/iofunc/dispatch, posix_spawn/waitpid, procmgr_ability, SchedGet/SchedSet, /proc ctl devctl DCMD_PROC_INFO/TIDSTATUS,
-   ConnectServerInfo, secpolgenerate/secpol, mkqnximage snippets START_P/STARTU_P).
-4. Then Goals 2-4: design stills (3 directions, real data) -> Next.js dashboard -> README, QNX_EVIDENCE.md, MIT LICENSE, codelab, CHECKLIST.md, fresh-clone test.
+## Goal 1 DONE (26 Nov). Next: Goals 2-4
+Policy re-recorded (normal+recovery+timing only, no probes), saved as image/policy/vigil-recorded.secpol and in D:igil-vm\policy.clean.txt.
+Secure captures are in docs/evidence/*-secure.jsonl; the results are in docs/NOTES.md. Base image rebuilt.
+Next: design stills (3 directions, real data from docs/evidence) -> Next.js dashboard -> README, QNX_EVIDENCE.md, MIT LICENSE, codelab, CHECKLIST.md, fresh-clone test.
+Tip: kill QEMU and wait until it's gone before running image.ps1, or the build refuses and an old image boots.
 
 ## Rules that still apply
 SIMULATION label everywhere; never benchmark QNX or compare it with Linux; no QNX SDK files, binaries or images in git; never invent numbers; no push or publish without Maria.
