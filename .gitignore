@@ -17,3 +17,9 @@ node_modules/
 license*.txt
 .qnx/
 __pycache__/
+# the film's recordings, voice, music and renders live on D: (junctions); only the code and logs are kept
+video/node_modules
+video/out
+video/public/rec
+video/public/audio
+video/public/music

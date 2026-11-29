@@ -1,0 +1,29 @@
+{
+  "name": "vigil-video",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The Vigil demo film, rendered from code with Remotion. Not part of the dashboard build.",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "capture:live": "node --experimental-websocket capture/live.mjs",
+    "capture:replay": "node --experimental-websocket capture/shots.mjs",
+    "capture:console": "python capture/console.py",
+    "film:voice": "python scripts/voice-film.py",
+    "film:sound": "node scripts/score-film.mjs && node scripts/mix-film.mjs",
+    "film": "remotion render src/index.ts Film out/film-subtitled-picture.mp4 --codec h264 --crf 16 --muted --gl=angle",
+    "film:clean": "remotion render src/index.ts Film out/film-clean-picture.mp4 --codec h264 --crf 16 --muted --gl=angle --props=clean-props.json",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.544",
+    "@remotion/google-fonts": "4.0.544",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "remotion": "4.0.544"
+  },
+  "devDependencies": {
+    "@types/react": "19.1.8",
+    "@types/react-dom": "19.1.6",
+    "typescript": "5.8.3"
+  }
+}

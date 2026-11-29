@@ -27,9 +27,9 @@ The rules facts come from qnx.devpost.com/rules (read 26 Nov). **Re-read the off
 | API map for judges | ✓ | `docs/NOTES.md` |
 | Screenshots | ✓ | `dashboard/stills/` (1440 and 390) |
 | Fresh-clone test | ✓ | 26 Nov: clean clone on D: → `build.ps1` (5/5 ok) → `npm ci` + `npm run build` → Evidence and Policy tabs served from the clone's own files |
-| Demo video | ✗ | script + key stills first (working-style rule) |
+| Demo video | ✓ draft | 2:47, 1080p60, subtitled + clean, -16 LUFS; script and number sources in `docs/video/SCRIPT.md`, stills in `docs/video/stills/`. **Maria:** watch and approve |
 | Public repo | ✗ **Maria** | nothing is pushed yet; push only on your word |
-| Devpost form, description, video upload | ✗ **Maria** | |
+| Devpost form, description, video upload | ✗ **Maria** | video must be public on YouTube; under 3 min ✓, no copyrighted music ✓, no other companies' logos ✓ |
 | Submit 3 days early (target 13 Dec) | ✗ | deadline 15 Dec 2026, 2:00 PM ET |
 
 ## Known limits (already disclosed in README and QNX_EVIDENCE.md)

@@ -35,3 +35,9 @@ Tips:
 
 ## Rules that still apply
 SIMULATION label everywhere; never benchmark QNX or compare it with Linux; no QNX SDK files, binaries or images in git; never invent numbers; no push or publish without Maria.
+
+## Demo film DONE as a draft (29 Nov). Waiting for Maria's review.
+- Files (on D: through the junction): video/out/vigil-film-subtitled.mp4 and video/out/vigil-film-clean.mp4 (2:47, 1920x1080, 60 fps, -16 LUFS).
+- Script, scene list and the source of every number: docs/video/SCRIPT.md. Key stills: docs/video/stills/. Recording logs: docs/video/logs/.
+- Build steps: video/README.md. Live footage was recorded from the base image on 29 Nov (99 misses under load, 0 after the fix, restarts 20.3 and 36.6 ms).
+- To change a line: edit video/src/film/script.ts, re-run voice, score, mix, both renders, then the ffmpeg join.

@@ -1,0 +1,28 @@
+{
+ "shot": "lock",
+ "events": [
+  {
+   "t": 3.005,
+   "click": "Run lock test",
+   "box": [
+    1475,
+    534,
+    193,
+    87
+   ]
+  },
+  {
+   "t": 6.587,
+   "mark": "locktable",
+   "box": [
+    224,
+    609,
+    1472,
+    329
+   ]
+  }
+ ],
+ "frameStart": 1795966327.283236,
+ "seconds": 13.86,
+ "offset": 0.103
+}
