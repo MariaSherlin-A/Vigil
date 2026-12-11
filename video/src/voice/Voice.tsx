@@ -70,35 +70,26 @@ function Logo({ color, size = 34 }: { color: string; size?: number }) {
 // ── 1. Hook: real robot footage (illustrative), the question, then the title ───────────────────────────────
 function Hook() {
   const f = useCurrentFrame();
-  const q = LINES[0].words.slice(0, LINES[0].words.findIndex((w) => w[0].endsWith("?")) + 1);
-  const toTitle = at(0, "built");
-  const t = rise(f, toTitle - 6, 26);
-  return <>
-    <AbsoluteFill style={{ opacity: 1 - t }}>
-      <OffthreadVideo src={staticFile("voice/hero-cobot.mp4")} muted style={{ width: "100%", height: "100%", objectFit: "cover", transform: `scale(${1.04 + f / 9000})` }} />
-      <AbsoluteFill style={{ background: "linear-gradient(180deg,#0007 0%,#0000 35%,#000c 100%)" }} />
-      <div style={{ position: "absolute", top: 44, right: 56, ...micro("#ffffffb3", 16), border: "1px solid #ffffff40", padding: "8px 12px", borderRadius: 8 }}>Illustrative footage</div>
-      <div style={{ position: "absolute", left: 110, right: 110, bottom: 190 }}>
-        <h1 style={{ ...head(112, "#fff") }}>{q.map((w, i) => {
-          const o = interpolate(f, [sec(w[1]) - 8, sec(w[1]) + 6], [0.18, 1], clamp);
-          return <span key={i} style={{ opacity: o }}>{w[0]} </span>;
-        })}</h1>
-      </div>
-    </AbsoluteFill>
-    <AbsoluteFill style={{ opacity: t, background: P.paper, justifyContent: "center", alignItems: "center" }}>
-      <div style={{ transform: `translateY(${(1 - t) * 30}px)`, textAlign: "center" }}>
-        <div style={{ display: "flex", justifyContent: "center", transform: "scale(4.2)", marginBottom: 120 }}><Logo color={P.ink} /></div>
-        <div style={{ ...micro(P.muted, 24) }}>Built on <b style={{ color: P.ink }}>QNX 8.0</b></div>
-      </div>
-    </AbsoluteFill>
-  </>;
+  const W = LINES[0].words;
+  const cut = W.findIndex((w) => w[0].endsWith(".")) + 1;
+  const pre = W.slice(0, cut), q = W.slice(cut);
+  const lit = (w: [string, number, number]) => interpolate(f, [sec(w[1]) - 8, sec(w[1]) + 6], [0.18, 1], clamp);
+  return <AbsoluteFill>
+    <OffthreadVideo src={staticFile("voice/hero-cobot.mp4")} muted style={{ width: "100%", height: "100%", objectFit: "cover", transform: `scale(${1.04 + f / 9000})` }} />
+    <AbsoluteFill style={{ background: "linear-gradient(180deg,#0007 0%,#0000 35%,#000c 100%)" }} />
+    <div style={{ position: "absolute", top: 44, right: 56, ...micro("#ffffffb3", 16), border: "1px solid #ffffff40", padding: "8px 12px", borderRadius: 8 }}>Illustrative footage</div>
+    <div style={{ position: "absolute", left: 110, right: 110, bottom: 170 }}>
+      <div style={{ ...head(54, "#ffffffd9"), marginBottom: 26 }}>{pre.map((w, k) => <span key={k} style={{ opacity: lit(w) }}>{w[0]} </span>)}</div>
+      <h1 style={{ ...head(104, "#fff") }}>{q.map((w, k) => <span key={k} style={{ opacity: lit(w) }}>{w[0]} </span>)}</h1>
+    </div>
+  </AbsoluteFill>;
 }
 
 // ── 2. Picture a robot arm: two jobs, one computer (footage is illustrative) ─────────────────────────────
 function Picture() {
   const f = useCurrentFrame();
   const a = sceneFrom(1);
-  const cam = rise(f, at(1, "camera") - 6), saf = rise(f, at(1, "safety") - 6), one = rise(f, at(1, "computer") - 14, 26);
+  const cam = rise(f, at(1, "camera") - 6), saf = rise(f, at(1, "safety") - 6);
   const chip = (label: string, sub: string, o: number, color: string) => <div style={{ opacity: o, transform: `translateY(${(1 - o) * 24}px)`, background: "rgba(248,247,244,0.94)", borderRadius: 22, padding: "22px 28px", minWidth: 430, boxShadow: "0 20px 50px #0004" }}>
     <div style={{ ...micro(color, 15) }}>{label}</div>
     <div style={{ ...head(40, P.ink), marginTop: 10, lineHeight: 1.05 }}>{sub}</div></div>;
@@ -106,13 +97,13 @@ function Picture() {
     <OffthreadVideo src={staticFile("voice/factory-arm.mp4")} muted style={{ width: "100%", height: "100%", objectFit: "cover", transform: `scale(${1.02 + (f - a) / 12000})` }} />
     <AbsoluteFill style={{ background: "linear-gradient(90deg,#000a 0%,#0004 45%,#0000 70%)" }} />
     <div style={{ position: "absolute", top: 44, right: 56, ...micro("#ffffffb3", 16), border: "1px solid #ffffff40", padding: "8px 12px", borderRadius: 8 }}>Illustrative footage</div>
-    <div style={{ position: "absolute", left: 100, top: 150, ...head(96, "#fff"), opacity: rise(f, a + 2) }}>Picture a<br />robot arm.</div>
+    <div style={{ position: "absolute", left: 100, top: 150, opacity: rise(f, at(1, "vigil") - 8) }}>
+      <div style={{ transform: "scale(2.6)", transformOrigin: "left top" }}><Logo color="#fff" /></div>
+      <div style={{ ...micro("#ffffffb3", 20), marginTop: 84 }}>Built on <b style={{ color: "#fff" }}>QNX 8.0</b> · a robot arm</div></div>
     <div style={{ position: "absolute", left: 100, top: 470, display: "flex", flexDirection: "column", gap: 18 }}>
       {chip("The AI camera", "finds the parts", cam, P.accent)}
       {chip("The safety code", "stops the arm on time", saf, P.good)}
     </div>
-    <div style={{ position: "absolute", left: 100, top: 470 + 2 * 128 + 50, opacity: one, ...micro("#fff", 20), display: "flex", alignItems: "center", gap: 14 }}>
-      <span style={{ width: 430 * one, height: 2, background: "#fff" }} />one computer runs both</div>
   </>;
 }
 
@@ -172,7 +163,7 @@ function Late() {
   const fact = rise(f, at(2, "factory") - 8);
   return <AbsoluteFill style={{ padding: "90px 100px" }}>
     <div style={{ display: "flex", justifyContent: "space-between" }}>
-      <div style={micro(P.accent)}>The AI misbehaves</div>
+      <div style={micro(P.accent)}>Vigil turns the AI against the arm</div>
       <div style={{ ...micro(P.muted, 15), border: `1px solid ${P.line}`, padding: "7px 12px", borderRadius: 8 }}>Simulated arm · simulated AI</div></div>
     <div style={{ marginTop: 30 }}>
       <SwingArm from={a + 20} dur={b - a - 50} late misses={misses} total={total} label="Run 1 · real capture · QNX 8.0 in QEMU" />
@@ -196,7 +187,7 @@ function RunChart({ from, to, w = 880, h = 300 }: { from: number; to: number; w?
     {[1000, 10000, 100000].map((v) => <g key={v}><line x1={x0} x2={w - 16} y1={y(v)} y2={y(v)} stroke={v === 100000 ? P.bad : P.line} strokeDasharray={v === 100000 ? "7 7" : undefined} strokeWidth={v === 100000 ? 2 : 1} />
       <text x={x0 - 10} y={y(v) + 5} textAnchor="end" style={{ fontFamily: MONO, fontSize: 13, fill: P.muted }}>{v === 100000 ? "deadline" : `${v / 1000} ms`}</text></g>)}
     {(["baseline", "inverted", "fixed"] as const).map((ph) => <path key={ph} d={path(ph)} fill="none" stroke={col[ph]} strokeWidth={2} strokeLinejoin="round" />)}
-    {[["AI idle", 0.02], ["AI misbehaving", 0.34], ["safety first", 0.62]].map(([l, p]) => <text key={l as string} x={x0 + (p as number) * (w - x0)} y={h - 8} style={{ fontFamily: MONO, fontSize: 13, fill: P.muted, opacity: draw > (p as number) ? 1 : 0 }}>{l}</text>)}
+    {[["AI idle", 0.02], ["AI overloads", 0.34], ["safety first priority", 0.62]].map(([l, p]) => <text key={l as string} x={x0 + (p as number) * (w - x0)} y={h - 8} style={{ fontFamily: MONO, fontSize: 13, fill: P.muted, opacity: draw > (p as number) ? 1 : 0 }}>{l}</text>)}
   </svg>;
 }
 
@@ -208,7 +199,7 @@ function Fixed() {
   return <AbsoluteFill style={{ padding: "90px 100px" }}>
     <div style={{ display: "flex", gap: 16, alignItems: "center" }}>
       <span style={{ ...micro("#fff", 16), background: P.good, padding: "8px 14px", borderRadius: 8 }}>One QNX setting</span>
-      <span style={{ ...head(40, P.ink) }}>Safety first.</span></div>
+      <span style={{ ...head(40, P.ink) }}>Safety gets first priority.</span></div>
     <div style={{ marginTop: 10, transform: "scale(0.92)", transformOrigin: "left top" }}>
       <SwingArm from={a + 10} late={false} misses={0} total={1} label="After the fix · every run" />
     </div>
@@ -227,12 +218,12 @@ function Refused() {
   const a = sceneFrom(4);
   const lines = data.policyHead as string[];
   const scroll = ((f - a) * 0.9) % (lines.length * 30);
-  const ask = rise(f, a + 6), no = rise(f, at(4, "refused") - 6), pol = rise(f, at(4, "policy") - 8);
+  const ask = rise(f, a + 6), no = rise(f, at(4, "refuse") - 6), pol = rise(f, at(4, "policy") - 8);
   return <AbsoluteFill style={{ flexDirection: "row" }}>
     <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", padding: "0 60px 0 110px", gap: 26 }}>
       <div style={{ opacity: ask, transform: `translateY(${(1 - ask) * 20}px)`, alignSelf: "flex-start", background: "#ffffff12", border: "1px solid #ffffff24", borderRadius: 22, padding: "20px 26px" }}>
         <div style={micro("#ffffff8c", 14)}>The AI (simulated) asks QNX</div>
-        <div style={{ ...head(48, "#fff"), marginTop: 10 }}>Stop the safety code.</div></div>
+        <div style={{ ...head(48, "#fff"), marginTop: 10 }}>Switch safety off.</div></div>
       <div style={{ opacity: no, transform: `scale(${0.9 + no * 0.1})`, transformOrigin: "left center", alignSelf: "flex-start", background: P.good, borderRadius: 22, padding: "20px 30px" }}>
         <div style={{ ...head(64, "#fff") }}>Refused by QNX.</div></div>
       <div style={{ opacity: pol, transform: `translateY(${(1 - pol) * 20}px)`, marginTop: 30 }}>

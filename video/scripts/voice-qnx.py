@@ -16,16 +16,16 @@ OUT_JSON = os.path.join(ROOT, 'src', 'voice', 'timing.json')
 OUT_WAV = os.path.join(ROOT, 'public', 'voice', 'voice.wav')
 
 LINES = [
-    "What happens when the AI inside a robot goes wrong? I built Vigil on QNX 8.0 to find out.",
-    "Picture a robot arm. Its AI camera finds parts; its safety code stops it on time. One computer runs both.",
-    "So I made the AI misbehave. It got so busy, the safety code missed its deadline 192 times. In a factory, that's an arm that stops too late.",
-    "One QNX setting, safety first, and it never missed a deadline again. Four runs out of four.",
-    "When the AI tried to stop the safety code, QNX refused, with a policy QNX wrote by watching my system.",
-    "Next, a real neural network, so Vigil can show safety stays in charge even when the AI is slow, crashes, or wrong.",
-    "One developer, one laptop, and QNX 8.0 keeping safety in charge. Imagine what a team could build. Thank you.",
+    "Robots now run AI and safety code on one computer. So what happens to safety when the AI goes wrong?",
+    "To find out, I built Vigil on QNX 8.0: a robot arm whose AI camera finds parts, and whose safety code stops it on time.",
+    "Then Vigil turns the AI against the arm. It overloads the computer, and the safety code misses its deadline 192 times. In a factory, that means an arm stopping too late.",
+    "So I gave safety first priority in QNX, and it never missed a deadline again, in all four runs.",
+    "Next, the AI tries to switch safety off, and QNX refuses, using a security policy QNX recorded by watching my system.",
+    "Now I'm adding a real neural network, to show safety stays in charge even when the AI is slow, crashes, or wrong.",
+    "One developer, one laptop, and QNX 8.0. Imagine what a team could build. Thank you.",
 ]
 LEAD, GAP, TAIL = 0.6, 0.35, 1.9
-GAP_AFTER = {0: 1.0}   # hold the title card after the first line   # seconds: before the first line, between lines, after the last
+GAP_AFTER = {0: 0.6}   # hold the title card after the first line   # seconds: before the first line, between lines, after the last
 
 def norm(w):
     w = w.lower().replace('8.0', 'eight').replace('qnx', 'q n x')
@@ -41,7 +41,7 @@ def estimate():
     t, lines = LEAD, []
     for text in LINES:
         words = text.split()
-        dur = len(words) / 2.6
+        dur = len(words) / 2.75
         step = dur / len(words)
         lines.append({'text': text, 'start': round(t, 3), 'end': round(t + dur, 3),
                       'words': [[w, round(t + i * step, 3), round(t + (i + 1) * step, 3)] for i, w in enumerate(words)]})
