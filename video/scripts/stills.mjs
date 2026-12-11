@@ -9,7 +9,7 @@ const [dir, ...frames] = process.argv.slice(2);
 mkdirSync(dir, { recursive: true });
 const serveUrl = await bundle({ entryPoint: resolve("src/index.ts") });
 const props = process.env.CLEAN ? { clean: true } : {};
-const composition = await selectComposition({ serveUrl, id: "Film", inputProps: props });
+const composition = await selectComposition({ serveUrl, id: process.env.COMP || "Film", inputProps: props });
 for (const f of frames) {
   const output = join(dir, `f${String(f).padStart(5, "0")}.png`);
   await renderStill({ serveUrl, composition, frame: Number(f), output, inputProps: props, chromiumOptions: { gl: "angle" } });

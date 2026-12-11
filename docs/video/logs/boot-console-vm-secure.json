@@ -1,0 +1,110 @@
+[
+[
+0.011,
+"ACPI table not found (0x4746434d)"
+],
+[
+0.05,
+"System behaves poorly without PCID support."
+],
+[
+0.075,
+"overriding mask for controller 2, vector_base 0"
+],
+[
+0.411,
+"---> Loading security policy"
+],
+[
+0.501,
+"---> Starting slogger2"
+],
+[
+0.591,
+"---> Starting PCI Services"
+],
+[
+1.021,
+"\u0011---> Starting fsevmgr"
+],
+[
+1.062,
+"# ---> Starting devb"
+],
+[
+1.632,
+"Pat---> Mounting file systems"
+],
+[
+1.634,
+"h=0 - Intel 82371SB"
+],
+[
+1.638,
+" target=0 lun=0     Direct-Access(0) -          QEMU HARDDISK    Rev: 2.5+"
+],
+[
+1.64,
+"Path=1 - Intel 82371SB"
+],
+[
+1.643,
+" target=0 lun=0            CD-ROM(5) - QEMU     QEMU DVD-ROM     Rev: 2.5+"
+],
+[
+1.654,
+"---> Mounting file systems"
+],
+[
+2.226,
+"---> Starting Networking"
+],
+[
+4.357,
+"---> Starting sshd"
+],
+[
+4.706,
+"---> Starting misc"
+],
+[
+4.789,
+"---> Starting Vigil (SIMULATION - drives no hardware)"
+],
+[
+4.841,
+"joint_sensor: serving /dev/joints (SIMULATION - drives no hardware)"
+],
+[
+4.848,
+"guardian: watching joint_sensor pid 372756 (SIMULATION)"
+],
+[
+4.939,
+"arm_ctl: period 100000 us, priority 12 (SIMULATION - drives no hardware)"
+],
+[
+4.962,
+"vision_ai: 2 load threads at priority 18 (SIMULATION)"
+],
+[
+4.968,
+"agent: listening on port 5050 (SIMULATION - drives no hardware)"
+],
+[
+5.07,
+"To exit QEMU, type <ctrl>a x"
+],
+[
+5.165,
+"\u001b[?7hProcess count:27"
+],
+[
+5.169,
+"Startup complete"
+],
+[
+5.188,
+"QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64"
+]
+]
