@@ -1,0 +1,79 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vigil v2 · C · Safety report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ecebe6;--paper:#fbfaf6;--ink:#1b1c1a;--muted:#6d6f69;--line:#dedbd2;--grid:#e9e6de;--good:#1b6e4f;--good-bg:#e3efe8;--bad:#b4442f;
+--neutral:#8a918f;--accent:#1b6e4f;--arm:#1b1c1a;--arm-fill:#e4e1d8;--mono:'IBM Plex Mono',monospace}
+*{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--ink);font:15px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.top{display:flex;align-items:center;gap:18px;padding:14px 40px;background:var(--paper);border-bottom:1px solid var(--line)}
+.logo{font:600 22px Fraunces,serif;letter-spacing:-.01em}.sim{font:500 11px var(--mono);letter-spacing:.08em;color:var(--bad);border:1px solid currentColor;padding:3px 8px;border-radius:3px}
+nav{display:flex;gap:2px;margin-left:16px}nav a{font-size:14px;color:var(--muted);padding:6px 12px;border-radius:6px}nav a.on{color:var(--ink);background:var(--grid)}
+.btn{margin-left:auto;font:600 13px Inter;background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:8px}
+.wrap{display:grid;grid-template-columns:220px minmax(0,860px);gap:48px;justify-content:center;padding:40px 40px 60px}
+.toc{position:sticky;top:20px;align-self:start;font-size:13px}.toc .k{margin-bottom:10px}.toc a{display:block;color:var(--muted);padding:6px 0 6px 12px;border-left:2px solid var(--line)}
+.toc a.on{color:var(--ink);border-color:var(--ink);font-weight:600}
+.k{font:500 11px var(--mono);letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+.sheet{background:var(--paper);border:1px solid var(--line);border-radius:4px;box-shadow:0 1px 0 #0000000a,0 18px 40px -24px #0000002a}
+.cover{padding:48px 56px 36px;display:grid;grid-template-columns:1fr 170px;gap:32px;border-bottom:1px solid var(--line)}
+h1{font:400 46px/1.08 Fraunces,serif;letter-spacing:-.02em;margin:12px 0 14px}.cover p{color:var(--muted);max-width:520px}
+.stamp{width:170px;height:170px;border-radius:50%;border:2px solid var(--good);display:grid;place-items:center;text-align:center;color:var(--good);transform:rotate(-6deg);align-self:center}
+.stamp div{border:1px dashed var(--good);border-radius:50%;width:146px;height:146px;display:grid;place-content:center}
+.stamp b{font:600 40px Fraunces,serif;line-height:1}.stamp span{font:500 11px var(--mono);letter-spacing:.12em}
+.meta{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line)}
+.meta div{padding:16px 24px;border-right:1px solid var(--line)}.meta div:first-child{padding-left:56px}.meta div:last-child{border:0}.meta b{display:block;font-weight:500;font-size:14px;margin-top:2px}
+.sec{padding:36px 56px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:1fr 1.25fr;gap:36px}
+.sec h2{font:400 28px/1.2 Fraunces,serif;letter-spacing:-.01em;margin:8px 0 10px}
+.q{font-weight:600}.ans{color:var(--muted);margin-top:8px}
+.res{display:inline-flex;gap:8px;align-items:center;margin-top:16px;font:500 12px var(--mono);letter-spacing:.06em;color:var(--good);background:var(--good-bg);padding:6px 10px;border-radius:4px}
+.nums{display:flex;gap:28px;margin-top:20px}.nums b{display:block;font:400 34px Fraunces,serif;line-height:1}.nums div>span{font-size:12px;color:var(--muted)}
+.fig{border:1px solid var(--line);border-radius:4px;padding:16px;background:#fff}.cap{font:12px var(--mono);color:var(--muted);margin-top:8px}
+.chart{height:230px}
+.rbar{display:grid;grid-template-columns:62px 1fr 60px;align-items:center;gap:10px;font-size:13px;margin:10px 0}.rl{color:var(--muted)}
+.rt{height:10px;background:var(--grid);position:relative}.rt i{position:absolute;inset:0 auto 0 0;background:var(--good)}
+.rbar b{font:500 12px var(--mono);text-align:right}.rcap{display:flex;justify-content:space-between;font:11px var(--mono);color:var(--muted);padding:0 70px 0 72px}
+.lrow{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--grid)}.lrow b{font:500 12px var(--mono);color:var(--good)}
+.arm{height:190px}
+.legal{padding:22px 56px;font:11px var(--mono);color:var(--muted)}
+@media (max-width:700px){.top{padding:12px 16px;flex-wrap:wrap}nav{order:3;width:100%;margin:0}.wrap{grid-template-columns:1fr;padding:14px}.toc{display:none}
+.cover,.sec{grid-template-columns:1fr;padding:26px 20px}.stamp{width:120px;height:120px}.stamp div{width:100px;height:100px}.stamp b{font-size:28px}
+h1{font-size:32px}.meta{grid-template-columns:1fr 1fr}.meta div:first-child{padding-left:20px}.meta div{padding:12px 20px;border-bottom:1px solid var(--line)}.legal{padding:18px 20px}}
+</style></head><body>
+<header class="top"><div class="logo">Vigil</div><span class="sim">SIMULATED ROBOT ARM</span>
+<nav><a class="on">Report</a><a>Live</a><a>System</a><a>Policy</a></nav><a class="btn">Download PDF</a></header>
+<div class="wrap">
+  <aside class="toc"><div class="k">On this page</div><a class="on">Summary</a><a>01 · AI overload</a><a>02 · Sensor crash</a><a>03 · Rogue AI</a><a>Method &amp; limits</a><a>Raw captures</a></aside>
+  <article class="sheet">
+    <section class="cover">
+      <div><div class="k">Safety evidence report · No. 001</div>
+        <h1>A robot arm's safety loop, attacked three ways by its own AI.</h1>
+        <p>Vigil runs the arm's 100 ms loop beside an untrusted, simulated AI process on QNX 8.0, then records what really happened. Every figure below links to a raw capture.</p></div>
+      <div class="stamp"><div><b>3/3</b><span>CHECKS PASS</span></div></div>
+    </section>
+    <div class="meta"><div><span class="k">System</span><b>3-joint arm (simulated)</b></div><div><span class="k">Platform</span><b>QNX 8.0 · QEMU</b></div>
+      <div><span class="k">Captured</span><b>26 Nov 2026</b></div><div><span class="k">Runs</span><b>9 recordings</b></div></div>
+
+    <section class="sec">
+      <div><div class="k">Check 01 · AI overload</div><h2>The AI hogs the CPU. The arm still keeps time.</h2>
+        <p class="q">Does every arm step finish within 100 ms?</p>
+        <p class="ans">With the AI above the arm, <b style="color:var(--bad)"><span data-v="inv_misses"></span></b> of <span data-v="inv_cycles"></span> steps were missed. One priority change fixed it.</p>
+        <div class="res">● PASS · 0 MISSES IN <span data-v="runs_zero"></span> OF <span data-v="runs_n"></span> RUNS</div>
+        <div class="nums"><div><b><span data-v="runs"></span></b><span>misses, runs 0–3</span></div><div><b><span data-v="fix_max"></span> ms</b><span>worst lateness after the fix</span></div></div></div>
+      <div class="fig"><div class="chart" data-chart="timing"></div><p class="cap">Fig. 1 · lateness of every arm step, run 1, log scale</p></div>
+    </section>
+    <section class="sec">
+      <div><div class="k">Check 02 · Sensor crash</div><h2>The joint sensor dies. It is back before the next step.</h2>
+        <p class="ans">The guardian is the sensor's parent: QNX wakes it the moment the sensor dies, and it starts a fresh one.</p>
+        <div class="res">● PASS · <span data-v="rec_n"></span> OF <span data-v="rec_n"></span> CRASHES</div></div>
+      <div class="fig"><div data-chart="recovery"></div><p class="cap">Fig. 2 · death-to-restart time, against one arm step</p></div>
+    </section>
+    <section class="sec">
+      <div><div class="k">Check 03 · Rogue AI</div><h2>The AI tries to take over. QNX says no.</h2>
+        <p class="ans">A recorded least-privilege policy gives the AI only what it used in normal running. A runtime lock is a second layer.</p>
+        <div class="res">● PASS · <span data-v="denied"></span> OF 3 BLOCKED</div></div>
+      <div class="fig"><div data-chart="lock"></div><p class="cap">Fig. 3 · what vision_ai tried, enforced policy</p></div>
+    </section>
+    <p class="legal">SIMULATION · drives no hardware · the AI is a stand-in workload, no model runs · QNX 8.0 in QEMU on one laptop · the app's own deadlines, not a QNX benchmark</p>
+  </article>
+</div>
+<script src="../data.js"></script><script src="v2.js"></script></body></html>

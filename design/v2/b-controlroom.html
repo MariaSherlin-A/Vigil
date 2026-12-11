@@ -1,0 +1,94 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vigil v2 · B · Control room</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d0e0f;--paper:#151718;--panel:#191b1d;--ink:#f1efe9;--muted:#8d918f;--line:#26292b;--grid:#24272a;--good:#4fd6a0;--good-bg:#4fd6a01a;
+--bad:#ff7a62;--bad-bg:#ff7a621a;--neutral:#7f8a8f;--accent:#f2b45a;--arm:#d9d6cf;--arm-fill:#2a2d30;--mono:'Geist Mono',ui-monospace,monospace}
+*{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--ink);font:14px/1.5 Geist,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.top{display:flex;align-items:center;gap:20px;padding:14px 28px;border-bottom:1px solid var(--line)}
+.logo{font-weight:700;font-size:18px;letter-spacing:-.02em;display:flex;gap:10px;align-items:center}
+.logo i{width:10px;height:10px;border-radius:50%;background:var(--good);box-shadow:0 0 0 4px var(--good-bg),0 0 18px var(--good)}
+.sim{font:500 11px var(--mono);letter-spacing:.08em;color:var(--accent);border:1px solid #f2b45a55;padding:3px 8px;border-radius:6px}
+nav{display:flex;gap:4px;margin-left:10px}nav a{color:var(--muted);padding:7px 12px;border-radius:8px;font-weight:500}nav a.on{color:var(--ink);background:var(--panel)}
+.right{margin-left:auto;display:flex;gap:16px;align-items:center;font:12px var(--mono);color:var(--muted)}
+.btn{font:600 13px Geist;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:9px 14px;border-radius:9px}
+.btn.p{background:var(--ink);color:var(--bg)}
+.grid{display:grid;grid-template-columns:300px 1fr 330px;gap:16px;padding:20px 28px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px}
+.k{font:500 11px var(--mono);letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+.att{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.a{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;grid-template-columns:1fr auto;gap:2px 10px}
+.a b{font-size:15px;font-weight:600}.a span{color:var(--muted);font-size:13px;grid-column:1}.a em{grid-row:1/3;grid-column:2;align-self:center;font:500 12px var(--mono);font-style:normal;color:var(--bg);background:var(--accent);padding:6px 10px;border-radius:8px}
+.a.on{border-color:#ff7a6266;background:linear-gradient(180deg,#ff7a6212,transparent)}.a.on em{background:var(--bad)}
+.fix{margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
+.fix .a em{background:var(--good)}
+.stage{position:relative;padding:0;overflow:hidden;display:flex;flex-direction:column}
+.stage .hd{display:flex;justify-content:space-between;padding:18px 22px 0}
+.live{display:flex;gap:8px;align-items:center;font:12px var(--mono);color:var(--good)}.live i{width:7px;height:7px;border-radius:50%;background:var(--good)}
+.arm{height:330px;background:radial-gradient(ellipse at 50% 60%,#ffffff08,transparent 60%)}
+.chip{position:absolute;background:#0d0e0fcc;backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:10px;padding:8px 11px;font-size:12px;line-height:1.35}
+.chip b{display:block;font:500 12px var(--mono)}.chip span{color:var(--muted)}.chip.ai{border-color:#ff7a6266}.chip.ai b{color:var(--bad)}
+.read{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line)}
+.read div{padding:14px 20px;border-right:1px solid var(--line)}.read div:last-child{border:0}
+.read b{display:block;font:500 26px var(--mono);letter-spacing:-.02em;margin-top:4px}.read b small{font-size:13px;color:var(--muted);margin-left:4px}
+.g{color:var(--good)}.r{color:var(--bad)}
+.verdict{display:flex;align-items:center;gap:14px;margin:4px 0 16px}
+.ring{width:64px;height:64px;border-radius:50%;background:conic-gradient(var(--good) 0 100%);display:grid;place-items:center}
+.ring b{width:52px;height:52px;border-radius:50%;background:var(--paper);display:grid;place-items:center;font:600 17px var(--mono)}
+.verdict h2{font-size:20px;letter-spacing:-.01em;line-height:1.2}.verdict p{color:var(--muted);font-size:13px}
+.chk{border-top:1px solid var(--line);padding:14px 0}
+.chk .t{display:flex;justify-content:space-between;align-items:center}.chk .t b{font-size:15px}.pass{font:500 11px var(--mono);color:var(--good);background:var(--good-bg);padding:3px 8px;border-radius:6px}
+.chk p{color:var(--muted);font-size:13px;margin-top:2px}.chk .v{font:500 20px var(--mono);margin-top:6px}.chk .v small{font-size:12px;color:var(--muted);margin-left:6px}
+.wide{grid-column:1/4;padding:18px 22px}.wide .hd{display:flex;justify-content:space-between;margin-bottom:6px}
+.chart{height:220px}
+.legal{grid-column:1/4;font:11px var(--mono);color:var(--muted);padding:2px 2px 10px}
+@media (max-width:700px){.top{padding:12px 16px;flex-wrap:wrap;gap:10px}nav{order:3;width:100%;margin:0}.right span{display:none}
+.grid{grid-template-columns:1fr;padding:14px}.wide,.legal{grid-column:1}.stage{order:-2}.read{grid-template-columns:1fr 1fr}.read div:nth-child(2){border-right:0}
+.read div:nth-child(-n+2){border-bottom:1px solid var(--line)}.arm{height:240px}.chip{font-size:11px}}
+</style></head><body>
+<header class="top"><div class="logo"><i></i>Vigil</div><span class="sim">SIMULATED ROBOT ARM</span>
+<nav><a class="on">Control room</a><a>Evidence</a><a>System</a><a>Report</a></nav>
+<div class="right"><span>QNX 8.0 · QEMU · agent :5050</span><a class="btn">Export report</a></div></header>
+<div class="grid">
+  <section class="panel">
+    <div class="k">Attack the system</div>
+    <div class="att">
+      <div class="a on"><b>Overload the AI</b><span>vision_ai burns the CPU above the arm</span><em>Running</em></div>
+      <div class="a"><b>Crash the joint sensor</b><span>kill it and time the restart</span><em>Run</em></div>
+      <div class="a"><b>Let the AI go rogue</b><span>it tries to stop, slow or outrank the arm</span><em>Run</em></div>
+    </div>
+    <div class="fix"><div class="k">Apply the QNX fix</div>
+      <div class="att"><div class="a"><b>Raise the arm above the AI</b><span>priority 24 vs 18 · one call</span><em>Apply</em></div></div></div>
+  </section>
+
+  <section class="panel stage">
+    <div class="hd"><div class="k">Robot arm · live</div><div class="live"><i></i>streaming from QNX</div></div>
+    <div class="arm" data-chart="arm"></div>
+    <div class="chip" style="left:22px;top:64px"><b>arm_ctl</b><span>safety loop · every 100 ms</span></div>
+    <div class="chip ai" style="right:22px;top:64px"><b>vision_ai</b><span>simulated AI · CPU 100%</span></div>
+    <div class="chip" style="left:22px;top:270px"><b>joint_sensor</b><span>up · 3 restarts</span></div>
+    <div class="chip" style="right:22px;top:270px"><b>guardian</b><span>watching the sensor</span></div>
+    <div class="read">
+      <div><span class="k">Step lateness</span><b class="r"><span data-v="inv_max"></span><small>ms</small></b></div>
+      <div><span class="k">Missed steps</span><b class="r"><span data-v="inv_misses"></span><small>/ <span data-v="inv_cycles"></span></small></b></div>
+      <div><span class="k">Sensor restart</span><b><span data-v="rec_max"></span><small>ms</small></b></div>
+      <div><span class="k">AI attacks</span><b class="g">0<small>got through</small></b></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="verdict"><div class="ring"><b>3/3</b></div><div><h2>Ready to ship</h2><p>All checks pass on the recorded runs</p></div></div>
+    <div class="chk"><div class="t"><b>AI overload</b><span class="pass">PASS</span></div><p>Arm keeps every step with the fix</p>
+      <div class="v g"><span data-v="runs"></span><small>misses, runs 0–3</small></div></div>
+    <div class="chk"><div class="t"><b>Sensor crash</b><span class="pass">PASS</span></div><p>Back before the next step</p>
+      <div class="v"><span data-v="rec_max"></span> ms<small>worst of <span data-v="rec_n"></span></small></div></div>
+    <div class="chk"><div class="t"><b>Rogue AI</b><span class="pass">PASS</span></div><p>Policy + lock block every attempt</p>
+      <div class="v g"><span data-v="denied"></span>/3<small>blocked</small></div></div>
+  </section>
+
+  <section class="panel wide"><div class="hd"><div class="k">Every arm step · lateness, log scale</div><div class="k">run 1 · 26 Nov</div></div>
+    <div class="chart" data-chart="timing"></div></section>
+  <p class="legal">SIMULATION · drives no hardware · the AI is a stand-in workload, no model runs · the app's own deadlines, not a QNX benchmark</p>
+</div>
+<script src="../data.js"></script><script src="v2.js"></script></body></html>
