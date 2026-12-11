@@ -54,3 +54,7 @@ export function summarize(ev: Evidence): Summary {
     captured: 'December 2026',
   };
 }
+
+/** What each rogue-AI probe tries to do to the arm, in plain words. */
+export const ACT: Record<string, string> = { signal_arm: 'Stop the arm loop', reschedule_arm: 'Slow the arm loop down',
+  raise_own_priority: 'Jump above the arm' };

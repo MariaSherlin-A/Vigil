@@ -3,15 +3,21 @@ import Link from 'next/link';
 import { Nav, Footer } from '@/components/Chrome';
 import Video from '@/components/Video';
 import Arm3D from '@/components/Arm3D';
-import { MiniTiming, RecoveryBars, ACT } from '@/components/charts';
+import { MiniTiming, RecoveryBars } from '@/components/charts';
+import { ACT } from '@/lib/types';
 import { loadEvidence } from '@/lib/evidence';
 import { seriesOf } from '@/lib/series';
+import { readPolicy } from '@/lib/policy';
 
 export const dynamic = 'force-static';
 
 export default function Home() {
   const { ev, s } = loadEvidence();
   const run1 = ev.timing.find((t) => t.name === 'timing-run1')!;
+  const steps = ev.timing.flatMap((t) => t.phases).reduce((a, p) => a + p.cycles, 0);
+  const captures = ev.timing.length + ev.recovery.length + ev.lock.length + 1;
+  const policyLines = readPolicy()?.lines ?? 0;
+  const programs = ev.system.procs.filter((p) => p.vigil).length;
   const lock = (ev.lock.find((l) => l.name === 'lock-secure') ?? ev.lock[0]).probes;
   const pass = { timing: s.zeroRuns >= 3, rec: Number(s.recMaxMs) < s.periodMs && s.recArmMisses === 0, lock: s.denied === 3 };
   const passed = Object.values(pass).filter(Boolean).length;
@@ -54,21 +60,21 @@ export default function Home() {
         <p className="lede">We ran a robot arm&apos;s safety loop beside an untrusted, simulated AI on QNX 8.0, then attacked it. Every number is from a real run, with the raw capture one click away.</p></section>
 
       <section className="checks">
-        <article className="ck dk"><Video src="/media/gripper-arm.mp4" poster="/media/gripper-arm.jpg" />
+        <article className="ck dk plain">
           <div className="hd"><span className="k" style={{ color: '#ffffffb3' }}>01 · AI overload</span><span className={'pass' + (pass.timing ? '' : ' fail')}>{pass.timing ? 'PASS' : 'CHECK'}</span></div>
           <h3>The AI hogs<br />the processor.</h3><p className="q">Does the arm still finish every {s.periodMs} ms step on time?</p>
           <div className="glass"><div className="num">0<small>missed steps</small></div>
             <div className="cap">in {s.zeroRuns} of {s.fixedRuns.length} runs after one priority change ({s.fixedRuns.join(' · ')}) · {s.invMisses} missed before it</div>
             <div className="fig"><MiniTiming series={seriesOf(run1.phases)} periodUs={ev.period_us} /></div>
             <div className="how"><span>QNX priority scheduling</span><Link href="/evidence#timing">Replay →</Link></div></div></article>
-        <article className="ck dk"><Video src="/media/precision-pick.mp4" poster="/media/precision-pick.jpg" />
+        <article className="ck dk plain">
           <div className="hd"><span className="k" style={{ color: '#ffffffb3' }}>02 · Sensor crash</span><span className={'pass' + (pass.rec ? '' : ' fail')}>{pass.rec ? 'PASS' : 'CHECK'}</span></div>
           <h3>The joint sensor<br />dies.</h3><p className="q">Is it back before the arm&apos;s next step?</p>
           <div className="glass"><div className="num">{s.recMaxMs}<small>ms, slowest restart</small></div>
             <div className="cap">next step due in {s.periodMs} ms · the arm missed {s.recArmMisses} steps</div>
             <div style={{ marginTop: 14 }}><RecoveryBars us={s.recUs} scaleUs={ev.period_us} /></div>
             <div className="how"><span>QNX process restart</span><Link href="/evidence#recovery">Replay →</Link></div></div></article>
-        <article className="ck dk"><Video src="/media/hero-cobot.mp4" poster="/media/hero-cobot.jpg" style={{ transform: 'scaleX(-1)' }} />
+        <article className="ck dk plain">
           <div className="hd"><span className="k" style={{ color: '#ffffffb3' }}>03 · Rogue AI</span><span className={'pass' + (pass.lock ? '' : ' fail')}>{pass.lock ? 'PASS' : 'CHECK'}</span></div>
           <h3>The AI tries<br />to take over.</h3><p className="q">Can it stop, slow down or outrank the arm?</p>
           <div className="glass"><div className="num">{s.denied}/3<small>attacks blocked</small></div>
@@ -78,12 +84,11 @@ export default function Home() {
             <div className="how"><span>QNX security policy</span><Link href="/evidence#lock">Replay →</Link></div></div></article>
       </section>
 
-      <section className="band" aria-label="Key numbers">
-        <div><b className="r">{s.invMisses}</b><span>missed steps with the AI above the arm (of {s.invCycles})</span></div>
-        <div><b className="g">0</b><span>missed after the fix, in {s.zeroRuns} of {s.fixedRuns.length} runs</span></div>
-        <div><b>{s.recMaxMs}<small> ms</small></b><span>slowest sensor restart</span></div>
-        <div><b className="g">{s.denied}/3</b><span>AI attacks blocked</span></div>
-      </section>
+      <section className="band" aria-label="What was measured">
+        <div><b>{steps.toLocaleString('en-US')}</b><span>arm steps timed, every one in a raw capture</span></div>
+        <div><b>{captures}</b><span>recordings from QNX, replayable on the Evidence page</span></div>
+        <div><b>{policyLines}</b><span>lines of security policy, recorded by QNX, not written by hand</span></div>
+        <div><b>{programs}</b><span>QNX processes under test, each with its own priority and rights</span></div></section>
 
       <section className="console">
         <div className="twin"><Arm3D className="gl" accent={0xff5b1f} />

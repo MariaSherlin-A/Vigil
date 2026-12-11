@@ -74,6 +74,7 @@ code,.mono{font-family:var(--mono)}
 .ck .how{display:flex;justify-content:space-between;font-size:14px;margin-top:16px;padding-top:14px;border-top:1px solid #ffffff24}.ck .how span{color:#ffffff99}.ck .how a{font-weight:600}
 .dk{--grid:#ffffff22;--good:#7fe0b0;--bad:#ff8a66;--neutral:#ffffff66;--muted:#ffffff80;--line:#ffffff1f}
 .ck .fig{margin-top:16px}
+.ck.plain{background:radial-gradient(120% 70% at 90% 0%,#2b2b29 0%,#161615 55%,#111 100%)}.ck.plain:before{background:radial-gradient(50% 35% at 88% 6%,#ff5b1f2e,#0000)}.ck.plain .glass{background:#ffffff0a;border-color:#ffffff14;backdrop-filter:none}
 
 .rbar{display:grid;grid-template-columns:64px 1fr 66px;align-items:center;gap:10px;font-size:14px;margin:8px 0}.rl{color:var(--muted)}
 .rt{height:8px;background:var(--grid);border-radius:9px;position:relative;overflow:hidden}.rt i{position:absolute;inset:0 auto 0 0;background:var(--good);border-radius:9px}

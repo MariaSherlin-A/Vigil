@@ -95,8 +95,7 @@ export function RecoveryBars({ us, scaleUs = 100000 }: { us: number[]; scaleUs?:
   </div>;
 }
 
-export const ACT: Record<string, string> = { signal_arm: 'Stop the arm loop', reschedule_arm: 'Slow the arm loop down',
-  raise_own_priority: 'Jump above the arm' };
+import { ACT } from '@/lib/types';
 
 export function LockTable({ cols }: { cols: { title: string; probes: Probe[] | null }[] }) {
   const cell = (p: Probe[] | null, ph: string, a: string) => {
