@@ -1,0 +1,120 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vigil v2 · D · Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.170.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.170.0/examples/jsm/"}}</script>
+<style>
+:root{--bg:#f6efe4;--paper:#fffaf2;--tile:#ede3d4;--ink:#1b1512;--muted:#7a6f66;--line:#e4d8c6;--grid:#e9dfd0;--good:#1f8a5f;--good-bg:#dff0e5;
+--bad:#d9512f;--neutral:#a49685;--accent:#1f8a5f;--arm:#1b1512;--arm-fill:#ddd;--mono:'JetBrains Mono',ui-monospace,monospace;--r:40px}
+*{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--ink);font:17px/1.5 'Inter Tight',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.top{display:flex;align-items:center;justify-content:space-between;padding:26px 40px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:24px;letter-spacing:-.04em}
+.logo i{width:26px;height:26px;border-radius:50%;border:5px solid var(--ink);position:relative}.logo i:after{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--good)}
+.navr{display:flex;gap:8px;align-items:center}
+.pillnav{display:flex;background:var(--tile);border-radius:18px;padding:6px}.pillnav a{font-weight:600;font-size:15px;padding:10px 16px;border-radius:13px}
+.pillnav a.on{color:var(--good)}
+.cta{background:var(--ink);color:var(--bg);font-weight:600;font-size:15px;padding:16px 24px;border-radius:18px}
+.sim{font:500 11px var(--mono);letter-spacing:.08em;color:var(--muted);text-align:center;margin-top:6px}
+.hero{text-align:center;padding:40px 20px 54px}
+h1{font-size:86px;line-height:.98;font-weight:600;letter-spacing:-.055em}
+.sub{font-size:21px;color:var(--muted);max-width:640px;margin:22px auto 0;letter-spacing:-.01em}
+.stage{margin:0 32px;height:760px;border-radius:var(--r);overflow:hidden;position:relative;
+  background:radial-gradient(120% 90% at 60% 30%,#2c2a28 0%,#141312 55%,#0c0b0b 100%)}
+.stage .gl{position:absolute;inset:0}
+.ov{position:absolute;left:44px;bottom:40px;color:#fff}
+.ov .k{font:500 12px var(--mono);letter-spacing:.12em;color:#ffffff99;display:flex;gap:10px;align-items:center}
+.ov .k i{width:8px;height:8px;border-radius:50%;background:#4fe0a6;box-shadow:0 0 12px #4fe0a6}
+.ov h2{font-size:64px;font-weight:600;letter-spacing:-.05em;line-height:1;margin-top:12px}
+.ov h2 em{font-style:normal;color:#4fe0a6}
+.chips{position:absolute;right:36px;bottom:40px;display:flex;flex-direction:column;gap:10px;width:300px}
+.chip{background:#ffffff12;backdrop-filter:blur(14px);border:1px solid #ffffff1f;border-radius:20px;padding:14px 18px;color:#fff;display:flex;justify-content:space-between;align-items:center}
+.chip span{font-size:14px;color:#ffffffb3}.chip b{font:500 18px var(--mono)}.chip.ai b{color:#ff8a6a}.chip.ok b{color:#4fe0a6}
+.tagtl{position:absolute;left:44px;top:36px;display:flex;gap:8px}
+.tagtl span{font:500 12px var(--mono);color:#ffffffcc;border:1px solid #ffffff2e;border-radius:99px;padding:7px 12px}
+.sec{padding:140px 40px 40px;text-align:center}
+.sec h2{font-size:64px;line-height:1;font-weight:600;letter-spacing:-.05em}
+.sec p.sub{margin-top:18px}
+.verd{display:inline-flex;align-items:center;gap:10px;background:var(--good-bg);color:var(--good);font-weight:600;padding:10px 18px;border-radius:99px;margin-bottom:26px}
+.verd b{width:20px;height:20px;border-radius:50%;background:var(--good);display:grid;place-items:center}.verd b:after{content:"";width:8px;height:4px;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;padding:56px 32px 0;text-align:left}
+.card{background:var(--paper);border-radius:var(--r);padding:34px;min-height:520px;display:flex;flex-direction:column}
+.card .t{display:flex;justify-content:space-between;align-items:center;font:500 12px var(--mono);letter-spacing:.1em;color:var(--muted)}
+.pass{background:var(--good-bg);color:var(--good);padding:6px 12px;border-radius:99px;letter-spacing:.04em}
+.card h3{font-size:34px;line-height:1.05;font-weight:600;letter-spacing:-.04em;margin:26px 0 10px}
+.card p{color:var(--muted);font-size:16px}
+.num{margin-top:auto;padding-top:24px}.num b{display:block;font-size:72px;font-weight:600;letter-spacing:-.05em;line-height:1;color:var(--good)}.num>span{font-size:15px;color:var(--muted)}
+.fig{height:96px;margin-top:22px}
+.rbar{display:grid;grid-template-columns:62px 1fr 64px;align-items:center;gap:10px;font-size:14px;margin:10px 0}.rl{color:var(--muted)}
+.rt{height:10px;background:var(--grid);border-radius:9px;position:relative;overflow:hidden}.rt i{position:absolute;inset:0 auto 0 0;background:var(--good);border-radius:9px}
+.rbar b{font:500 13px var(--mono);text-align:right}.rcap{display:none}
+.lrow{display:flex;justify-content:space-between;font-size:15px;padding:11px 0;border-bottom:1px solid var(--line)}.lrow b{font-size:14px;color:var(--good)}
+.how{color:var(--ink);font-weight:600;font-size:15px;margin-top:22px;padding-top:18px;border-top:1px solid var(--line);display:flex;justify-content:space-between}
+.how span{color:var(--muted);font-weight:500}
+.try{margin:20px 32px 0;border-radius:var(--r);background:#141312;color:#fff;padding:64px;display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+.try h2{font-size:56px;line-height:1;font-weight:600;letter-spacing:-.05em}.try p{color:#ffffff99;margin-top:18px;font-size:18px}
+.btns{display:grid;gap:12px}.b{display:flex;justify-content:space-between;align-items:center;background:#ffffff0d;border:1px solid #ffffff1a;border-radius:22px;padding:20px 24px}
+.b b{font-size:19px;font-weight:600}.b span{display:block;color:#ffffff80;font-size:14px}.b em{font-style:normal;font-weight:600;font-size:14px;background:#4fe0a6;color:#0c0b0b;padding:10px 16px;border-radius:14px}
+.legal{text-align:center;font:12px var(--mono);color:var(--muted);padding:48px 20px 60px}
+@media (max-width:700px){.top{padding:16px}.pillnav{display:none}.cta{padding:12px 16px;font-size:14px}
+h1{font-size:46px}.sub{font-size:17px}.hero{padding:22px 16px 32px}.stage{margin:0 10px;height:640px;--r:28px}.gl{bottom:300px!important;top:50px!important}
+.ov{left:22px;bottom:186px}.ov h2{font-size:38px}.chips{left:16px;right:16px;width:auto;bottom:16px;gap:8px}.chip{padding:10px 14px}.tagtl{left:20px;top:20px}
+.sec{padding:80px 18px 20px}.sec h2{font-size:40px}.cards{grid-template-columns:1fr;padding:32px 10px 0}.card{min-height:0;padding:26px;--r:28px}.card h3{font-size:28px}.num b{font-size:56px}
+.try{margin:14px 10px 0;grid-template-columns:1fr;padding:30px 22px;gap:26px;--r:28px}.try h2{font-size:36px}}
+</style></head><body>
+<header class="top"><a class="logo"><i></i>vigil</a>
+  <div class="navr"><nav class="pillnav"><a class="on">Overview</a><a>Run a check</a><a>System</a><a>Report</a></nav><a class="cta">Export report</a></div></header>
+
+<section class="hero"><h1>Untrusted AI.<br>A robot that still keeps time.</h1>
+  <p class="sub">Vigil attacks a robot arm's safety loop with its own AI, on QNX, and shows you exactly what happened.</p></section>
+
+<section class="stage">
+  <div class="gl" id="arm"></div>
+  <div class="tagtl"><span>SIMULATED ARM · QNX 8.0</span><span>REPLAY · 26 NOV</span></div>
+  <div class="ov"><div class="k"><i></i>ARM_CTL · STEP EVERY 100 MS</div><h2>3 of 3 checks<br><em>pass.</em></h2></div>
+  <div class="chips">
+    <div class="chip ok"><span>Last step</span><b><span data-v="late_now"></span> ms late</b></div>
+    <div class="chip ai"><span>vision_ai (simulated)</span><b>CPU 100%</b></div>
+    <div class="chip ok"><span>Missed steps</span><b>0</b></div>
+  </div>
+</section>
+
+<section class="sec"><div class="verd"><b></b>Ready to ship</div>
+  <h2>Three ways to break a robot.<br>None of them worked.</h2>
+  <p class="sub">Every number comes from a real run on QNX, with the raw capture one click away.</p></section>
+
+<section class="cards">
+  <article class="card"><div class="t"><span>01 · AI OVERLOAD</span><span class="pass">PASS</span></div>
+    <h3>The AI hogs the CPU.</h3><p>Does the arm still finish every step on time?</p>
+    <div class="fig" data-chart="timing" data-mini></div>
+    <div class="num"><b>0</b><span>missed steps in <span data-v="runs_zero"></span> of <span data-v="runs_n"></span> runs · <span data-v="inv_misses"></span> before the fix</span></div>
+    <div class="how"><span>QNX priority scheduling</span>Replay →</div></article>
+  <article class="card"><div class="t"><span>02 · SENSOR CRASH</span><span class="pass">PASS</span></div>
+    <h3>The joint sensor dies.</h3><p>Is it back before the arm's next step?</p>
+    <div data-chart="recovery" style="margin-top:22px"></div>
+    <div class="num"><b><span data-v="rec_max"></span> ms</b><span>slowest restart · next step due in 100 ms</span></div>
+    <div class="how"><span>QNX process restart</span>Replay →</div></article>
+  <article class="card"><div class="t"><span>03 · ROGUE AI</span><span class="pass">PASS</span></div>
+    <h3>The AI tries to take over.</h3><p>Can it stop, slow or outrank the arm?</p>
+    <div data-chart="lock" style="margin-top:14px"></div>
+    <div class="num"><b><span data-v="denied"></span> / 3</b><span>attacks blocked by the policy</span></div>
+    <div class="how"><span>QNX security policy</span>Replay →</div></article>
+</section>
+
+<section class="try"><div><h2>Don't take our word for it.<br>Break it yourself.</h2>
+  <p>Start the arm on QNX in QEMU, then pick an attack. The arm, the numbers and the verdict update live.</p></div>
+  <div class="btns">
+    <div class="b"><div><b>Overload the AI</b><span>vision_ai burns the CPU</span></div><em>Run</em></div>
+    <div class="b"><div><b>Crash the joint sensor</b><span>kill it, time the restart</span></div><em>Run</em></div>
+    <div class="b"><div><b>Let the AI go rogue</b><span>it tries to stop the arm</span></div><em>Run</em></div>
+  </div></section>
+
+<p class="legal">SIMULATION · drives no hardware · the AI is a stand-in workload, no model runs · QNX 8.0 in QEMU on one laptop · the app's own deadlines, not a QNX benchmark</p>
+<script src="../data.js"></script><script src="v2.js"></script>
+<script type="module">
+import { mountArm } from './arm3d.js';
+const narrow = innerWidth < 700;
+mountArm(document.getElementById('arm'), { dark: true, accent: 0x4fe0a6,
+  cam: narrow ? [5.4, 3.4, 7.2] : [5.4, 3.2, 6.6], look: narrow ? [0.3, 1.8, 0] : [-1.2, 1.7, 0], fov: narrow ? 36 : 30, animate: !navigator.webdriver });
+document.body.dataset.ready = 1;
+</script></body></html>
