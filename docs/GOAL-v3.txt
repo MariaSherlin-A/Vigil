@@ -5,7 +5,7 @@ ONE LINE: Write down what your QNX system must never do; Vigil attacks it until 
 
 WHAT: vigil.yaml contract -> vigil run -> attacks -> report.json + JUnit XML + .kev trace + exit code (0 pass, 1 finding, 2 harness error). Measure with tracelogger/traceparser (fallback vigil_tick()); dumper cores; findings to slog2.
 Attacks: squeeze (tightest deadline held), escape (probe launched AS untrusted type tries every right the policy does not grant), hang (SIGSTOP: FAIL, add watchdog, PASS), crash, storm (priority sweep), wrong (CNN points outside safe zone; arm must refuse), policy check.
-Targets: robot arm; brake loop + infotainment AI (zero Vigil code changes); QNX services (worded as image setup findings).
+Targets: robot arm; brake loop + infotainment AI (no Vigil code changes); QNX services (image setup findings).
 
 GOALS (Claude alone, in order):
 G1 Kernel-trace test, verdict in NOTES.md. G2 Attack tools in C. G3 Measurement matches arm_ctl. G4 Hang FAIL->watchdog->PASS. G5 Escape per-right table. G5b Real small CNN in plain C, trained on synthetic frames we generate; AI proposes, safety decides. G6 Node runner. G7 Squeeze + policy check. G8 Second target. G9 QNX-services contract. G10 Website around findings. G11 Docs + Devpost draft. G12 Film: stills for Maria first. G13 Winner's bar below.
@@ -21,4 +21,4 @@ FINAL GATE: fresh clone -> README only -> build -> selftest passes -> site build
 SUBMISSION MUSTS: public repo, MIT LICENSE visible in About; build/run steps name QNX SDP 8.0, QEMU x86_64, qcc; video < 3 min public on YouTube, own music.
 MARIA ONLY: review, create public repo + say "push", YouTube, Devpost form, codelab URL.
 RULES: SIMULATION label (no hardware, synthetic frames; CNN real, state size + accuracy). Never benchmark QNX or compare OSes. No invented numbers. No compliance claims. No SDK files/images/licence key in git. Nothing published without Maria. Commits keep Co-Authored-By Claude. No emoji, no fake data, Pexels only.
-ENV: SDP D:\qnx800 (source env.sh); image.ps1 builds vm/vm-open/vm-secure; tools/boot.sh; agent TCP 5050 (keep dashboard/lib/agent.ts COMMAND in step); site Next 15.5.29 on port 3217. SDK has tracelogger, traceparser.h, slog2, dumper, pidin, hogs; NOT aps or ham.
+ENV: see PLAN section 8. Site on port 3217 (3100 = portfolio). SDK has NO aps or ham.
