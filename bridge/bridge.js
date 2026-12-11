@@ -1,5 +1,5 @@
 // Vigil bridge: connects to the agent running on QNX and prints its live JSON.
-// SIMULATION - not a medical device.
+// SIMULATION - drives no hardware.
 //   node bridge/bridge.js                               live view (one line per message)
 //   node bridge/bridge.js --capture NAME --script FILE  run a scenario, save raw output
 // A scenario is a JSON list of {"cmd": "..."} and {"wait": seconds} steps.

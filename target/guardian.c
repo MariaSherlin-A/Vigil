@@ -1,14 +1,14 @@
 /*
  * guardian.c - starts the sensor driver and restarts it when it dies.
  *
- * SIMULATION - not a medical device.
+ * SIMULATION - drives no hardware.
  *
  * QNX feature shown: MICROKERNEL FAULT ISOLATION. The driver is an ordinary
- * process, so when it crashes the kernel and the dosing loop carry on.
+ * process, so when it crashes the kernel and the arm loop carry on.
  * guardian is the driver's parent: waitpid() returns the moment it dies,
  * and guardian starts a new copy and times the recovery.
  *
- * Usage: guardian [-d path_to_flow_sensor] [-a alarm_limit_ms]
+ * Usage: guardian [-d path_to_joint_sensor] [-a alarm_limit_ms]
  */
 #include <errno.h>
 #include <fcntl.h>
@@ -27,7 +27,7 @@ extern char **environ;
 
 static vigil_guard_stats_t st;
 static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER; /* guards st */
-static const char *driver = "/system/bin/flow_sensor";
+static const char *driver = "/system/bin/joint_sensor";
 
 /* Start one copy of the driver; returns its pid or -1. */
 static pid_t start_driver(void)
@@ -42,12 +42,12 @@ static pid_t start_driver(void)
     return pid;
 }
 
-/* Wait until /dev/flow really answers a read. 1 = ready, 0 = gave up. */
+/* Wait until /dev/joints really answers a read. 1 = ready, 0 = gave up. */
 static int wait_ready(void)
 {
     char buf[64];
     for (int i = 0; i < 3000; i++) {            /* give up after about 3 s */
-        int fd = open("/dev/flow", O_RDONLY);
+        int fd = open("/dev/joints", O_RDONLY);
         if (fd >= 0) {
             ssize_t n = read(fd, buf, sizeof(buf));
             close(fd);
@@ -118,7 +118,7 @@ int main(int argc, char *argv[])
     pthread_setschedparam(pthread_self(), SCHED_FIFO, &sp);
     pthread_t t;
     pthread_create(&t, NULL, watch, NULL);
-    printf("guardian: watching flow_sensor pid %d (SIMULATION)\n", st.sensor_pid);
+    printf("guardian: watching joint_sensor pid %d (SIMULATION)\n", st.sensor_pid);
 
     for (;;) {
         vigil_msg_t msg;

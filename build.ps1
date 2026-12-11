@@ -7,9 +7,9 @@ $env:PATH = "$Sdp/host/win64/x86_64/usr/bin;$env:PATH"
 $out = "$PSScriptRoot/build"
 New-Item -ItemType Directory -Force $out | Out-Null
 $programs = [ordered]@{
-  flow_sensor = @('flow_sensor.c')
-  dose_ctl    = @('dose_ctl.c')
-  ward_sync   = @('ward_sync.c')
+  joint_sensor = @('joint_sensor.c')
+  arm_ctl    = @('arm_ctl.c')
+  vision_ai   = @('vision_ai.c')
   guardian    = @('guardian.c')
   agent       = @('agent.c', 'agent_sys.c')
 }

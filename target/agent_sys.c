@@ -1,7 +1,7 @@
 /*
  * agent_sys.c - how the agent looks at the running QNX system.
  *
- * SIMULATION - not a medical device.
+ * SIMULATION - drives no hardware.
  *
  * QNX features shown:
  *  - MESSAGE PASSING: name_open() + MsgSend() request/reply to our servers.
@@ -48,7 +48,7 @@ int sys_send(const char *name, int type, int arg, void *reply, size_t reply_len)
 static int is_ours(const char *n)
 {
     static const char *const names[] =
-        { "flow_sensor", "dose_ctl", "ward_sync", "guardian", "agent" };
+        { "joint_sensor", "arm_ctl", "vision_ai", "guardian", "agent" };
     for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); i++) {
         if (strcmp(n, names[i]) == 0) {
             return 1;

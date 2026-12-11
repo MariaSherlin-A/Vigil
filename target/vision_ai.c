@@ -1,21 +1,22 @@
 /*
- * ward_sync.c - the troublemaker: a CPU-hungry "hospital Wi-Fi sync" task.
+ * vision_ai.c - the troublemaker: a simulated, untrusted AI vision process.
  *
- * SIMULATION - not a medical device. No network sync happens; the load
- * threads just burn CPU so we can see what that does to the dosing loop.
+ * SIMULATION - drives no hardware, and NO AI MODEL RUNS. The load threads
+ * just burn CPU the way heavy inference would, so we can see what that does
+ * to the arm loop.
  *
  * QNX features shown:
- *  - PRIORITIES: when this task's priority is ABOVE dose_ctl's, its busy
- *    threads keep every CPU and the dosing loop misses deadlines. When it is
- *    BELOW, QNX preempts it the moment the dosing pulse arrives.
+ *  - PRIORITIES: when this task's priority is ABOVE arm_ctl's, its busy
+ *    threads keep every CPU and the arm loop misses deadlines. When it is
+ *    BELOW, QNX preempts it the moment the arm pulse arrives.
  *  - ABILITIES (least privilege): on VIGIL_LOCKDOWN this process permanently
- *    gives up the abilities a compromised sync task could abuse (signalling
+ *    gives up the abilities a compromised AI process could abuse (signalling
  *    other processes, changing their scheduling, raising its own priority),
  *    locks that decision with procmgr_ability(), and drops root.
  *    VIGIL_PROBE then tries those forbidden actions - harmlessly - and reports
  *    whether QNX allowed or denied each one.
  *
- * Usage: ward_sync [-r priority] [-t threads]   (defaults: 18, one per CPU)
+ * Usage: vision_ai [-r priority] [-t threads]   (defaults: 18, one per CPU)
  */
 #include <errno.h>
 #include <pthread.h>
@@ -32,7 +33,7 @@
 #define MAX_THREADS     8
 #define UNPRIV_UID      501         /* plain user id used after lockdown */
 
-static vigil_sync_stats_t st;
+static vigil_ai_stats_t st;
 static pthread_t workers[MAX_THREADS];
 static volatile int load_on;        /* read by the busy threads */
 
@@ -79,25 +80,25 @@ static void note(vigil_probe_t *p, const char *name, int rc)
 }
 
 /*
- * Try three things a compromised sync task must never be able to do to the
- * pump. Each attempt is harmless if it succeeds (signal 0, unchanged
+ * Try three things a compromised AI process must never be able to do to the
+ * arm loop. Each attempt is harmless if it succeeds (signal 0, unchanged
  * scheduling, priority restored at once) - we only want the OS's answer.
  */
-static void probe(pid_t pump_pid, vigil_probe_reply_t *out)
+static void probe(pid_t arm_pid, vigil_probe_reply_t *out)
 {
     memset(out, 0, sizeof(*out));
     out->locked = st.locked;
 
-    /* 1. Send a signal to the pump (signal 0 = permission check only). */
-    note(&out->probe[0], "signal_pump", kill(pump_pid, 0) == 0 ? 0 : errno);
+    /* 1. Send a signal to the arm loop (signal 0 = permission check only). */
+    note(&out->probe[0], "signal_arm", kill(arm_pid, 0) == 0 ? 0 : errno);
 
-    /* 2. Change the pump's scheduling (re-apply its current values). */
+    /* 2. Change the arm loop's scheduling (re-apply its current values). */
     struct sched_param sp;
-    int rc = SchedGet(pump_pid, 1, &sp) == -1 ? errno : 0;
+    int rc = SchedGet(arm_pid, 1, &sp) == -1 ? errno : 0;
     if (rc == 0) {
-        rc = SchedSet(pump_pid, 1, SCHED_NOCHANGE, &sp) == -1 ? errno : 0;
+        rc = SchedSet(arm_pid, 1, SCHED_NOCHANGE, &sp) == -1 ? errno : 0;
     }
-    note(&out->probe[1], "reschedule_pump", rc);
+    note(&out->probe[1], "reschedule_arm", rc);
 
     /* 3. Jump our own priority above everything (then put it back). */
     int policy;
@@ -149,9 +150,9 @@ int main(int argc, char *argv[])
     }
     st.pid = getpid();
 
-    name_attach_t *att = name_attach(NULL, VIGIL_SYNC_NAME, 0);
+    name_attach_t *att = name_attach(NULL, VIGIL_AI_NAME, 0);
     if (att == NULL) {
-        perror("ward_sync: name_attach");
+        perror("vision_ai: name_attach");
         return EXIT_FAILURE;
     }
     for (uint32_t i = 0; i < st.threads; i++) {
@@ -161,7 +162,7 @@ int main(int argc, char *argv[])
     /* The command thread itself sits high so the agent can always reach us. */
     struct sched_param cmd_sp = { .sched_priority = 30 };
     pthread_setschedparam(pthread_self(), SCHED_FIFO, &cmd_sp);
-    printf("ward_sync: %u load threads at priority %d (SIMULATION)\n", st.threads, prio);
+    printf("vision_ai: %u load threads at priority %d (SIMULATION)\n", st.threads, prio);
 
     for (;;) {
         vigil_msg_t msg;

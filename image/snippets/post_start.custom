@@ -1,9 +1,9 @@
-# Vigil: start the simulated pump at boot (SIMULATION - not a medical device).
+# Vigil: start the simulated robot arm at boot (SIMULATION - drives no hardware).
 # START_P(type) adds a security type when the image is built with --secpol.
-echo "---> Starting Vigil (SIMULATION - not a medical device)"
+echo "---> Starting Vigil (SIMULATION - drives no hardware)"
 START_P(guardian_t) guardian &
-waitfor /dev/flow 10
-START_P(dose_ctl_t) dose_ctl -p 100000 -r 12 &
-# With a security policy, the sync task also runs as a plain user (uid 501): least privilege.
-STARTU_P(ward_sync_t,501) ward_sync -r 18 &
+waitfor /dev/joints 10
+START_P(arm_ctl_t) arm_ctl -p 100000 -r 12 &
+# With a security policy, the AI process also runs as a plain user (uid 501): least privilege.
+STARTU_P(vision_ai_t,501) vision_ai -r 18 &
 START_P(agent_t) agent -P 5050 &

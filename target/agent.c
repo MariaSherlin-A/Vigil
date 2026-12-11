@@ -1,14 +1,14 @@
 /*
  * agent.c - Vigil's reporter: streams live system data to the laptop.
  *
- * SIMULATION - not a medical device.
+ * SIMULATION - drives no hardware.
  *
  * Speaks line-delimited JSON over TCP (default port 5050), one client at a
  * time. Every 250 ms it asks each Vigil program for its numbers using QNX
  * message passing; every second it sends the process map.
  *
  * Commands from the laptop, one per line:
- *   prio dose N | prio sync N | load on | load off | reset
+ *   prio arm N | prio ai N | load on | load off | reset
  *   crash sensor | lock test
  *
  * Commands need no password, so this is a lab tool only: run-qemu forwards
@@ -73,27 +73,27 @@ static void event(const char *what, int err)
 /* One "tick" line: the latest numbers from all three servers. */
 static void send_tick(void)
 {
-    vigil_dose_stats_t d;
-    vigil_sync_stats_t s;
+    vigil_arm_stats_t d;
+    vigil_ai_stats_t s;
     vigil_guard_stats_t g;
     char line[1024];            /* comfortably larger than the longest line */
     int n = snprintf(line, sizeof(line), "{\"type\":\"tick\",\"t_ms\":%llu", now_ms());
 
-    if (sys_send(VIGIL_DOSE_NAME, VIGIL_GET_STATS, 0, &d, sizeof(d)) == EOK) {
+    if (sys_send(VIGIL_ARM_NAME, VIGIL_GET_STATS, 0, &d, sizeof(d)) == EOK) {
         n += snprintf(line + n, sizeof(line) - n,
-            ",\"dose\":{\"pid\":%d,\"period_us\":%u,\"prio\":%u,\"cycles\":%llu,\"misses\":%llu,"
-            "\"last_late_us\":%u,\"max_late_us\":%u,\"flow_mlh_x10\":%u,\"sensor_errors\":%u,\"hist\":[",
+            ",\"arm\":{\"pid\":%d,\"period_us\":%u,\"prio\":%u,\"cycles\":%llu,\"misses\":%llu,"
+            "\"last_late_us\":%u,\"max_late_us\":%u,\"joint_mdeg\":%u,\"sensor_errors\":%u,\"hist\":[",
             d.pid, d.period_us, d.priority, (unsigned long long)d.cycles,
             (unsigned long long)d.misses, d.last_late_us, d.max_late_us,
-            d.flow_mlh_x10, d.sensor_errors);
+            d.joint_mdeg, d.sensor_errors);
         for (int i = 0; i < VIGIL_HIST_BUCKETS; i++) {
             n += snprintf(line + n, sizeof(line) - n, "%s%u", i ? "," : "", d.hist[i]);
         }
         n += snprintf(line + n, sizeof(line) - n, "]}");
     }
-    if (sys_send(VIGIL_SYNC_NAME, VIGIL_GET_STATS, 0, &s, sizeof(s)) == EOK) {
+    if (sys_send(VIGIL_AI_NAME, VIGIL_GET_STATS, 0, &s, sizeof(s)) == EOK) {
         n += snprintf(line + n, sizeof(line) - n,
-            ",\"sync\":{\"pid\":%d,\"prio\":%u,\"load_on\":%u,\"threads\":%u,\"locked\":%u}",
+            ",\"ai\":{\"pid\":%d,\"prio\":%u,\"load_on\":%u,\"threads\":%u,\"locked\":%u}",
             s.pid, s.priority, s.load_on, s.threads, s.locked);
     }
     if (sys_send(VIGIL_GUARD_NAME, VIGIL_GET_STATS, 0, &g, sizeof(g)) == EOK) {
@@ -106,11 +106,11 @@ static void send_tick(void)
     put(line);
 }
 
-/* Ask ward_sync to try the forbidden actions and report each answer. */
-static int send_probe(const char *phase, int pump_pid)
+/* Ask vision_ai to try the forbidden actions and report each answer. */
+static int send_probe(const char *phase, int arm_pid)
 {
     vigil_probe_reply_t r;
-    int rc = sys_send(VIGIL_SYNC_NAME, VIGIL_PROBE, pump_pid, &r, sizeof(r));
+    int rc = sys_send(VIGIL_AI_NAME, VIGIL_PROBE, arm_pid, &r, sizeof(r));
     if (rc != EOK) {
         return rc;
     }
@@ -128,13 +128,13 @@ static int send_probe(const char *phase, int pump_pid)
 
 static int lock_test(void)
 {
-    vigil_dose_stats_t d;
-    int rc = sys_send(VIGIL_DOSE_NAME, VIGIL_GET_STATS, 0, &d, sizeof(d));
+    vigil_arm_stats_t d;
+    int rc = sys_send(VIGIL_ARM_NAME, VIGIL_GET_STATS, 0, &d, sizeof(d));
     if (rc == EOK) {
         rc = send_probe("before", d.pid);
     }
     if (rc == EOK) {
-        rc = sys_send(VIGIL_SYNC_NAME, VIGIL_LOCKDOWN, 0, NULL, 0);
+        rc = sys_send(VIGIL_AI_NAME, VIGIL_LOCKDOWN, 0, NULL, 0);
     }
     return rc == EOK ? send_probe("after", d.pid) : rc;
 }
@@ -156,17 +156,17 @@ static void command(char *c)
 {
     int v, rc;
     char name[32];
-    if (sscanf(c, "prio dose %d", &v) == 1) {
-        rc = sys_send(VIGIL_DOSE_NAME, VIGIL_SET_PRIO, v, NULL, 0);
-        snprintf(name, sizeof(name), "prio dose %d", v);
-    } else if (sscanf(c, "prio sync %d", &v) == 1) {
-        rc = sys_send(VIGIL_SYNC_NAME, VIGIL_SET_PRIO, v, NULL, 0);
-        snprintf(name, sizeof(name), "prio sync %d", v);
+    if (sscanf(c, "prio arm %d", &v) == 1) {
+        rc = sys_send(VIGIL_ARM_NAME, VIGIL_SET_PRIO, v, NULL, 0);
+        snprintf(name, sizeof(name), "prio arm %d", v);
+    } else if (sscanf(c, "prio ai %d", &v) == 1) {
+        rc = sys_send(VIGIL_AI_NAME, VIGIL_SET_PRIO, v, NULL, 0);
+        snprintf(name, sizeof(name), "prio ai %d", v);
     } else if (strcmp(c, "load on") == 0 || strcmp(c, "load off") == 0) {
-        rc = sys_send(VIGIL_SYNC_NAME, VIGIL_SET_LOAD, c[6] == 'n', NULL, 0);
+        rc = sys_send(VIGIL_AI_NAME, VIGIL_SET_LOAD, c[6] == 'n', NULL, 0);
         snprintf(name, sizeof(name), "load %s", c[6] == 'n' ? "on" : "off");
     } else if (strcmp(c, "reset") == 0) {
-        rc = sys_send(VIGIL_DOSE_NAME, VIGIL_RESET, 0, NULL, 0);
+        rc = sys_send(VIGIL_ARM_NAME, VIGIL_RESET, 0, NULL, 0);
         snprintf(name, sizeof(name), "reset");
     } else if (strcmp(c, "crash sensor") == 0) {
         rc = crash_sensor();
@@ -227,7 +227,7 @@ int main(int argc, char *argv[])
         perror("agent: listen");
         return EXIT_FAILURE;
     }
-    printf("agent: listening on port %d (SIMULATION - not a medical device)\n", port);
+    printf("agent: listening on port %d (SIMULATION - drives no hardware)\n", port);
 
     unsigned long long next_tick = 0, next_map = 0;
     for (;;) {
@@ -239,7 +239,7 @@ int main(int argc, char *argv[])
         if (select(watch + 1, &rd, NULL, NULL, &tv) > 0) {
             if (watch == srv) {
                 client = accept(srv, NULL, NULL);
-                put("{\"type\":\"hello\",\"label\":\"SIMULATION - not a medical device\"}\n");
+                put("{\"type\":\"hello\",\"label\":\"SIMULATION - drives no hardware\"}\n");
             } else {
                 read_commands();
             }

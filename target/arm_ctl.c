@@ -1,15 +1,15 @@
 /*
- * dose_ctl.c - the simulated infusion pump's dosing loop.
+ * arm_ctl.c - the simulated robot arm's safety loop: one arm step every period.
  *
- * SIMULATION - not a medical device. No motor is driven; a "dose step" is
- * just a reading of /dev/flow and some bookkeeping.
+ * SIMULATION - drives no hardware. No motor moves; an "arm step" is just a
+ * reading of the joint angle from /dev/joints and some bookkeeping.
  *
  * QNX features shown:
  *  - TIMER PULSES: a periodic QNX timer sends this process a pulse (a tiny,
  *    non-blocking kernel message) every period. The loop wakes on each pulse.
  *  - REAL-TIME PRIORITIES: the pulse carries a priority, and the thread runs
  *    at that priority. A higher-priority thread always runs first, so if the
- *    dosing loop has the highest priority it is never late, however busy the
+ *    arm loop has the highest priority it is never late, however busy the
  *    rest of the system is. That is what Vigil proves.
  *  - MESSAGE PASSING: the same channel also receives commands from the Vigil
  *    agent (get stats, change priority) through name_attach()/MsgReceive().
@@ -17,9 +17,9 @@
  * How lateness is measured: cycle n is due at base + n * period (ClockCycles
  * time). "Late" = how long after that moment the cycle actually started.
  * "Deadline miss" = the cycle finished more than one period after it was due,
- * or a whole period went by with no cycle at all (a skipped dose).
+ * or a whole period went by with no cycle at all (a skipped step).
  *
- * Usage: dose_ctl [-p period_us] [-r priority]   (defaults: 100000 us, prio 12)
+ * Usage: arm_ctl [-p period_us] [-r priority]   (defaults: 100000 us, prio 12)
  */
 #include <errno.h>
 #include <fcntl.h>
@@ -33,7 +33,7 @@
 #include <sys/dispatch.h>
 #include "vigil.h"
 
-static vigil_dose_stats_t st;       /* everything the agent can ask for */
+static vigil_arm_stats_t st;       /* everything the agent can ask for */
 static int      chid;               /* our channel (from name_attach)   */
 static int      self_coid;          /* connection to our own channel    */
 static timer_t  timer_id;
@@ -41,7 +41,7 @@ static int      timer_ok;
 static uint64_t period_cyc;         /* period in ClockCycles units      */
 static uint64_t base_cyc;           /* when cycle 0 was due             */
 static uint64_t n_due;              /* index of the cycle being run     */
-static int      flow_fd = -1;       /* open handle to /dev/flow         */
+static int      joint_fd = -1;       /* open handle to /dev/joints         */
 
 /* Upper edges (us) of the lateness histogram buckets; the last is "more". */
 static const uint32_t hist_edge_us[VIGIL_HIST_BUCKETS - 1] =
@@ -58,7 +58,7 @@ static int arm_timer(void)
         timer_ok = 0;
     }
     if (timer_create(CLOCK_MONOTONIC, &ev, &timer_id) == -1) {
-        perror("dose_ctl: timer_create");
+        perror("arm_ctl: timer_create");
         return -1;
     }
     timer_ok = 1;
@@ -86,31 +86,31 @@ static int set_priority(int prio)
     return rc;
 }
 
-/* Read one flow value from the sensor driver (reconnecting if it restarted). */
-static void read_flow(void)
+/* Read the joint angle from the sensor driver (reconnecting if it restarted). */
+static void read_joint(void)
 {
     char buf[64];
-    if (flow_fd < 0) {
-        flow_fd = open("/dev/flow", O_RDONLY);
+    if (joint_fd < 0) {
+        joint_fd = open("/dev/joints", O_RDONLY);
     }
-    ssize_t r = (flow_fd >= 0) ? read(flow_fd, buf, sizeof(buf) - 1) : -1;
+    ssize_t r = (joint_fd >= 0) ? read(joint_fd, buf, sizeof(buf) - 1) : -1;
     if (r <= 0) {
         st.sensor_errors++;         /* driver gone: keep last value, count it */
-        if (flow_fd >= 0) {
-            close(flow_fd);
-            flow_fd = -1;
+        if (joint_fd >= 0) {
+            close(joint_fd);
+            joint_fd = -1;
         }
         return;
     }
     buf[r] = '\0';
     unsigned v;
-    if (sscanf(buf, "flow_mlh_x10=%u", &v) == 1) {
-        st.flow_mlh_x10 = v;
+    if (sscanf(buf, "joint_mdeg=%u", &v) == 1) {
+        st.joint_mdeg = v;
     }
 }
 
-/* One dosing cycle, run when the timer pulse arrives. */
-static void dose_cycle(void)
+/* One arm step, run when the timer pulse arrives. */
+static void arm_step(void)
 {
     uint64_t start = ClockCycles();
 
@@ -118,16 +118,16 @@ static void dose_cycle(void)
      * can arrive a hair before its nominal time.) */
     uint64_t now_n = (start - base_cyc + period_cyc / 10) / period_cyc;
     if (now_n <= n_due) {
-        return;                     /* this period's dose was already given */
+        return;                     /* this period's step already ran */
     }
-    uint64_t skipped = now_n - n_due - 1;   /* whole periods with no dose */
+    uint64_t skipped = now_n - n_due - 1;   /* whole periods with no step */
     uint64_t due = base_cyc + (n_due + 1) * period_cyc;     /* oldest one owed */
     uint64_t late_us = (start > due) ? vigil_cycles_to_us(start - due) : 0;
     st.misses += skipped;
     st.cycles += skipped + 1;
     n_due = now_n;
 
-    read_flow();                    /* the "dose step": sense, then act */
+    read_joint();                   /* the arm step: sense, then act */
 
     uint64_t done = ClockCycles();
     if (done > base_cyc + (now_n + 1) * period_cyc) {
@@ -170,20 +170,20 @@ int main(int argc, char *argv[])
     st.pid = getpid();
     period_cyc = (uint64_t)st.period_us * SYSPAGE_ENTRY(qtime)->cycles_per_sec / 1000000ULL;
 
-    /* Register "vigil_dose" so the agent can find us with name_open(). */
-    name_attach_t *att = name_attach(NULL, VIGIL_DOSE_NAME, 0);
+    /* Register "vigil_arm" so the agent can find us with name_open(). */
+    name_attach_t *att = name_attach(NULL, VIGIL_ARM_NAME, 0);
     if (att == NULL) {
-        perror("dose_ctl: name_attach");
+        perror("arm_ctl: name_attach");
         return EXIT_FAILURE;
     }
     chid = att->chid;
     /* A side-channel connection to ourselves: the timer sends pulses on it. */
     self_coid = ConnectAttach(0, 0, chid, _NTO_SIDE_CHANNEL, 0);
     if (self_coid == -1 || set_priority(prio) != EOK) {
-        perror("dose_ctl: setup");
+        perror("arm_ctl: setup");
         return EXIT_FAILURE;
     }
-    printf("dose_ctl: period %u us, priority %d (SIMULATION - not a medical device)\n",
+    printf("arm_ctl: period %u us, priority %d (SIMULATION - drives no hardware)\n",
            st.period_us, prio);
 
     for (;;) {
@@ -194,7 +194,7 @@ int main(int argc, char *argv[])
         }
         if (rcvid == 0) {                               /* a pulse */
             if (msg.pulse.code == VIGIL_PULSE_TICK) {
-                dose_cycle();
+                arm_step();
             } else if (msg.pulse.code == _PULSE_CODE_DISCONNECT) {
                 ConnectDetach(msg.pulse.scoid);         /* a client went away */
             }

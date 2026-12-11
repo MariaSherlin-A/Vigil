@@ -1,1 +1,1 @@
-[{"cmd":"prio dose 12"},{"cmd":"prio sync 18"},{"cmd":"load off"},{"cmd":"reset"},{"wait":30},{"cmd":"load on"},{"cmd":"reset"},{"wait":30},{"cmd":"prio dose 24"},{"cmd":"reset"},{"wait":60},{"cmd":"load off"},{"wait":2}]
+[{"cmd":"prio arm 12"},{"cmd":"prio ai 18"},{"cmd":"load off"},{"cmd":"reset"},{"wait":30},{"cmd":"load on"},{"cmd":"reset"},{"wait":30},{"cmd":"prio arm 24"},{"cmd":"reset"},{"wait":60},{"cmd":"load off"},{"wait":2}]
