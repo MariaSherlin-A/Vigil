@@ -1,41 +1,24 @@
-VIGIL v3 GOAL (QNX Hackathon, Dev Tooling track). Repo C:\Users\Sherlla\vigil. Read docs/PLAN-v3.md first.
+VIGIL v3 GOAL (QNX Hackathon, Developer Tooling & Host Tools). Repo C:\Users\Sherlla\vigil. Read docs/PLAN-v3.md first, esp. section 10 (winner's bar, from the official rules).
 Deadline 16 Dec 00:30 IST. Ready for Maria's review 15 Dec morning IST.
 
-ONE LINE: Write down what your QNX system must never do; Vigil attacks it until it finds where that breaks, and gives the evidence in QNX's own formats.
-Headline: "Find where your robot breaks, before it does." Never "proven safe".
+ONE LINE: Write down what your QNX system must never do; Vigil attacks it until it finds where that breaks, with evidence in QNX's own formats. Headline: "Find where your robot breaks, before it does." Never "proven safe".
 
-WHY: v2 (robot arm demo) fails a QNX jury: no real AI; self-made problem (AI set above arm, then fixed); attacker attacks itself; crashes only, no hangs; overclaims; one fixed scenario, not a tool; needs app code changes; own format, not QNX's; finds bugs we wrote.
+WHAT: vigil.yaml contract -> vigil run -> attacks -> report.json + JUnit XML + .kev trace + exit code (0 pass, 1 finding, 2 harness error). Measure with tracelogger/traceparser (fallback vigil_tick()); dumper cores; findings to slog2.
+Attacks: squeeze (tightest deadline held), escape (probe launched AS untrusted type tries every right the policy does not grant), hang (SIGSTOP: FAIL, add watchdog, PASS), crash, storm (priority sweep), wrong (CNN points outside safe zone; arm must refuse), policy check.
+Targets: robot arm; brake loop + infotainment AI (zero Vigil code changes); QNX services (worded as image setup findings).
 
-WHAT: contract (vigil.yaml) -> vigil run -> attacks -> report.json + .kev trace + exit code (0 = all pass).
-Measure with tracelogger + traceparser (no app changes); fallback vigil_tick(). Crash evidence: dumper core. Findings logged to slog2.
-Attacks:
-- squeeze: tighten deadline under AI load, report tightest period held
-- escape: probe launched AS the untrusted type (secpol_posix_spawnattr_settypeid) tries every right the policy does NOT grant
-- hang: SIGSTOP sensor; expect FAIL, add heartbeat watchdog to guardian, rerun PASS
-- crash: SIGKILL, restart time, core file
-- storm: CPU hog at a priority sweep, as untrusted type
-- policy check: flag over-broad rights in recorded secpol
-Targets: 1) robot arm (exists) 2) vehicle brake loop + infotainment AI, zero Vigil code changes 3) QNX's own services (slogger2, io-sock, serial), worded as image setup findings, never "QNX is broken".
+GOALS (Claude alone, in order):
+G1 Kernel-trace test, verdict in NOTES.md. G2 Attack tools in C. G3 Measurement matches arm_ctl. G4 Hang FAIL->watchdog->PASS. G5 Escape per-right table. G5b Real small CNN in plain C, trained on synthetic frames we generate; AI proposes, safety decides. G6 Node runner. G7 Squeeze + policy check. G8 Second target. G9 QNX-services contract. G10 Website around findings. G11 Docs + Devpost draft. G12 Film: stills for Maria first. G13 Winner's bar below.
 
-GOALS (in order, Claude alone):
-G1 Kernel-trace test (half day): trace arm 10 s, compare step timings with arm_ctl's. Match = trace-based; else vigil_tick(). Verdict in NOTES.md.
-G2 Agent attack tools in C: kill, stop/cont, storm at prio N, launch-as-type. build.ps1 clean -Werror.
-G3 Measurement = arm_ctl's counter.
-G4 Hang: FAIL capture, watchdog, PASS capture.
-G5 Escape: per-right result table; test-mode transition rule stated openly.
-G5b Real AI: small CNN in plain C (qcc, no framework), trained on laptop on synthetic camera frames we generate (part on conveyor -> position). vision_ai runs real inference per frame; arm follows it only inside safety limits; attack 'wrong' = model points outside safe zone, arm must refuse. Capture accuracy + inference time (QEMU).
-G6 Host runner (Node): vigil run contracts/arm.yaml -> report.json, .kev, exit 1 on FAIL, 0 after fixes; slog2; dumper.
-G7 Squeeze + policy check.
-G8 Second target, own contract.
-G9 QNX-services contract.
-G10 Website around findings: report viewer, FAIL->fix->PASS, contract shown, footage only as context. Check 1440 and 390.
-G11 Docs + Devpost draft (problem, tool, QNX features, findings, limits). Remove old names.
-G12 Film: script + ~5 stills for Maria first, then narration + Remotion render.
-Cut order: G9, then G5b back to CPU stand-in, then G8 as 2nd contract on same system, then G7 policy check, then vigil_tick() fallback. Never cut G4/G5.
-Timeline: 12 Dec G1-G5 + start G5b training; 13 Dec G5b, G6-G9 + captures; 14 Dec G10-G11 + stills; 15 Dec film, Devpost, review, submit.
+JUDGING: 4 equal criteria, ties go to Technological Implementation: Tech implementation / Design (complete product, not a proof of concept) / Potential impact (specific QNX market + why real-time) / Innovation & AI. Judges may score from text + video only. Bonus: Best use of QNX-specific tech, Best Codelab.
 
-MARIA ONLY: review, say "push", YouTube upload, Devpost form, re-read official rules.
+BACKEND BAR: B1 target agent as resource manager /dev/vigil + native message passing. B2 -Wall -Wextra -Werror, every syscall checked, bounded input. B3 tests: node --test, C tests, C-vs-Python CNN parity, tools/selftest.sh (exit 1 before fix, 0 after). B4 timeouts + guaranteed cleanup. B5 contract schema, line-numbered errors, vigil init. B6 versioned report schema + JUnit XML. B7 N runs: min/median/p99/max, environment block, Vigil overhead. B8 reproducible CNN training, accuracy, size, inference p50/p99. B9 ARCHITECTURE.md + design decisions + limits. B10 "Where QNX is used" table (file, function, API).
+FRONTEND BAR: F1 one language across CLI/site/film. F2 CLI live per-attack lines + summary. F3 first screen clear in 5 s. F4 report viewer: drop any report.json, attack cards, kernel-trace timeline, before/after diff. F5 contract validated in browser. F6 AA contrast, keyboard, reduced motion, states, Lighthouse scores written down. F7 static build for GitHub Pages. F8 every number links to its capture.
+Cut order: G9, G5b->CPU stand-in, G8 same system, G7 policy, B1->TCP agent, F5, vigil_tick(). Never cut G4, G5, B3, B4, B10, F3.
+Timeline: 12 Dec G1-G5+B1 · 13 Dec G5b, G6-G9, B2-B8 · 14 Dec G10-G11, F1-F8, stills · 15 Dec film, Devpost, final gate, review.
+FINAL GATE: fresh clone -> README only -> build -> selftest passes -> site builds -> every bar row has proof -> film < 3 min shows real QEMU run.
 
-RULES: SIMULATION label everywhere (no hardware, synthetic camera frames; AI is a real small CNN, say its size and accuracy, never more). Never benchmark QNX or compare OSes. Never invent numbers; all from docs/evidence. No SDK files, images or licence key in git. Nothing pushed/published without Maria. Commits keep Co-Authored-By Claude. No emoji or fake data; Pexels only.
-
-ENV: QNX SDP 8.0 D:\qnx800 (source env.sh). image.ps1 builds vm / vm-open / vm-secure; tools/boot.sh boots. Captures: tools/capture-*.sh, record-policy.sh, extract.py. Agent JSON on TCP 5050; keep dashboard/lib/agent.ts COMMAND in step with agent.c. Site: Next 15.5.29, port 3217 (3100 = portfolio). SDK has tracelogger, traceparser.h, slog2, dumper, qconn, pidin, hogs; NOT aps or ham.
+SUBMISSION MUSTS: public repo, MIT LICENSE visible in About; build/run steps name QNX SDP 8.0, QEMU x86_64, qcc; video < 3 min public on YouTube, own music.
+MARIA ONLY: review, create public repo + say "push", YouTube, Devpost form, codelab URL.
+RULES: SIMULATION label (no hardware, synthetic frames; CNN real, state size + accuracy). Never benchmark QNX or compare OSes. No invented numbers. No compliance claims. No SDK files/images/licence key in git. Nothing published without Maria. Commits keep Co-Authored-By Claude. No emoji, no fake data, Pexels only.
+ENV: SDP D:\qnx800 (source env.sh); image.ps1 builds vm/vm-open/vm-secure; tools/boot.sh; agent TCP 5050 (keep dashboard/lib/agent.ts COMMAND in step); site Next 15.5.29 on port 3217. SDK has tracelogger, traceparser.h, slog2, dumper, pidin, hogs; NOT aps or ham.
