@@ -24,7 +24,7 @@ const ease = Easing.bezier(0.22, 1, 0.36, 1);
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 const rise = (f: number, at: number, dur = 22) => interpolate(f, [at, at + dur], [0, 1], { ...clamp, easing: ease });
 
-type Line = { text: string; start: number; end: number; words: [string, number, number][] };
+type Line = { text: string; start: number; end: number; words: [string, number, number][]; silent?: boolean };
 const LINES = timing.lines as Line[];
 const sec = (s: number) => Math.round(s * FPS);
 /** Frame at which a word of line k is spoken (first match of the word's start). */
@@ -166,7 +166,7 @@ function Late() {
       <div style={micro(P.accent)}>Vigil turns the AI against the arm</div>
       <div style={{ ...micro(P.muted, 15), border: `1px solid ${P.line}`, padding: "7px 12px", borderRadius: 8 }}>Simulated arm · simulated AI</div></div>
     <div style={{ marginTop: 30 }}>
-      <SwingArm from={a + 20} dur={b - a - 50} late misses={misses} total={total} label="Run 1 · real capture · QNX 8.0 in QEMU" />
+      <SwingArm from={a + 20} dur={Math.max(60, at(2, "192") - (a + 20))} late misses={misses} total={total} label="Run 1 · real capture · QNX 8.0 in QEMU" />
     </div>
     <div style={{ position: "absolute", right: 100, bottom: 120, maxWidth: 640, opacity: fact, transform: `translateY(${(1 - fact) * 20}px)`, background: P.surface, borderRadius: 24, padding: "24px 30px", fontFamily: SANS, fontSize: 30, lineHeight: 1.25, color: P.ink }}>
       In a factory, late means <b style={{ color: P.bad, fontWeight: 600 }}>an arm that stops too late.</b></div>
@@ -267,7 +267,7 @@ function Next() {
   </AbsoluteFill>;
 }
 
-// ── 7. Close: one developer, one laptop, QNX 8.0 keeping safety in charge (the real boot) ───────────────────────────
+// ── 7. Close (music only): the real boot, vigil, Maria, built on QNX 8.0 ───────────────────────────
 function Close() {
   const f = useCurrentFrame();
   const a = sceneFrom(6);
@@ -275,7 +275,7 @@ function Close() {
   const now = Math.max(0, (f - a) / FPS - 0.2) * Math.max(1, last / 2.6);
   const shown = (data.boot as [number, string][]).filter(([t]) => t <= now);
   const ours = /arm_ctl|vision_ai|guardian|agent:|joint_sensor/;
-  const ty = rise(f, at(6, "thank") - 6), logo = rise(f, at(6, "qnx") - 10);
+  const logo = rise(f, a + 40);
   return <AbsoluteFill style={{ flexDirection: "row", padding: "100px 100px", gap: 70, alignItems: "center" }}>
     <div style={{ flex: "0 0 760px", height: 640, background: "#1b1b1a", borderRadius: 30, padding: "28px 32px", display: "flex", flexDirection: "column", border: "1px solid #ffffff14", opacity: rise(f, a) }}>
       <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 18 }}>
@@ -284,21 +284,20 @@ function Close() {
         {shown.slice(-21).map(([, l], i) => <div key={i} style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", color: ours.test(l) ? "#fff" : /Startup complete/.test(l) ? P.goodLight : undefined }}>{l}</div>)}</div>
     </div>
     <div style={{ flex: 1 }}>
-      <div style={{ ...micro(P.accent, 18), opacity: rise(f, a + 6) }}>Safety stays in charge</div>
-      <div style={{ ...head(84, "#fff"), marginTop: 22, opacity: rise(f, a + 14) }}>One developer.<br />One laptop.</div>
-      <div style={{ marginTop: 60, opacity: logo, transform: "scale(1.6)", transformOrigin: "left center" }}><Logo color="#fff" /></div>
-      <div style={{ ...micro("#ffffffa6", 20), marginTop: 30, opacity: logo }}>Maria · built on <b style={{ color: "#fff" }}>QNX 8.0</b></div>
-      <div style={{ ...head(72, "#fff"), marginTop: 46, opacity: ty, transform: `translateY(${(1 - ty) * 20}px)` }}>Thank you.</div>
+      <div style={{ opacity: logo, transform: "scale(2.6)", transformOrigin: "left center" }}><Logo color="#fff" /></div>
+      <div style={{ ...micro("#ffffffa6", 22), marginTop: 70, opacity: rise(f, a + 60) }}>Maria · built on <b style={{ color: "#fff" }}>QNX 8.0</b></div>
     </div>
     <div style={{ position: "absolute", top: 40, left: 0, right: 0, textAlign: "center", ...micro("#ffffff59", 13) }}>Simulated arm and AI · robot footage is illustrative (Pexels)</div>
   </AbsoluteFill>;
 }
 
 /** Subtitles: small black text on a light card, words light up as they are spoken. */
+/** Measured on the waveform: her voice starts ~80 ms before Whisper's word times, so subtitles lead by that much. */
+const SUB_LEAD = 0.08;
 function Subs() {
   const f = useCurrentFrame();
-  const t = f / FPS;
-  const line = LINES.find((l) => t >= l.start - 0.1 && t <= l.end + 0.5);
+  const t = f / FPS + SUB_LEAD;
+  const line = LINES.find((l) => !l.silent && t >= l.start - 0.1 && t <= l.end + 0.5);
   if (!line) return null;
   const chunks: [string, number, number][][] = [];
   let cur: [string, number, number][] = [];

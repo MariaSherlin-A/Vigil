@@ -5,7 +5,7 @@
 # Writes out/qnx-voice.mp4 (subtitled) and out/qnx-voice-clean.mp4.
 set -e
 cd "$(dirname "$0")/.."
-if [ -n "$1" ]; then python scripts/voice-qnx.py "$1"; else python scripts/voice-qnx.py --estimate; fi
+if [ -n "$1" ]; then python scripts/voice-take.py "$1" medium; else python scripts/voice-qnx.py --estimate; fi
 node scripts/score-voice.mjs
 npx remotion render src/index.ts Voice out/qnx-voice-picture.mp4 --codec h264 --crf 16 --muted --gl=angle
 npx remotion render src/index.ts Voice out/qnx-voice-clean-picture.mp4 --codec h264 --crf 16 --muted --gl=angle --props='{"clean":true}'
