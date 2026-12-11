@@ -23,7 +23,7 @@ G2 Agent attack tools in C: kill, stop/cont, storm at prio N, launch-as-type. bu
 G3 Measurement = arm_ctl's counter.
 G4 Hang: FAIL capture, watchdog, PASS capture.
 G5 Escape: per-right result table; test-mode transition rule stated openly.
-G5b Real AI: small CNN in plain C (qcc, no framework), trained on laptop on synthetic camera frames we generate (part on conveyor -> position). vision_ai runs real inference per frame; arm follows it. Capture accuracy + inference time (QEMU).
+G5b Real AI: small CNN in plain C (qcc, no framework), trained on laptop on synthetic camera frames we generate (part on conveyor -> position). vision_ai runs real inference per frame; arm follows it only inside safety limits; attack 'wrong' = model points outside safe zone, arm must refuse. Capture accuracy + inference time (QEMU).
 G6 Host runner (Node): vigil run contracts/arm.yaml -> report.json, .kev, exit 1 on FAIL, 0 after fixes; slog2; dumper.
 G7 Squeeze + policy check.
 G8 Second target, own contract.
