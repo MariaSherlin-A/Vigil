@@ -1,0 +1,218 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vigil · Physical AI, proven safe on QNX</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.170.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.170.0/examples/jsm/"}}</script>
+<style>
+/* Palette taken from the reference robotics sites: Agility / 1X warm paper, Figure near-black, Fauna signal orange. */
+:root{--paper:#EEECE7;--surface:#F8F7F4;--tile:#E4E1DA;--ink:#1F1F1D;--muted:#6F6D67;--line:#D8D4CB;--grid:#E6E3DC;
+--accent:#FF5B1F;--good:#2F7A55;--good-bg:#DDEBE2;--bad:#D94A26;--neutral:#9A968D;--dark:#121212;--arm:#1F1F1D;--arm-fill:#ddd;
+--mono:'JetBrains Mono',ui-monospace,monospace;--r:32px}
+*{box-sizing:border-box;margin:0}body{background:var(--paper);color:var(--ink);font:17px/1.5 'Inter Tight',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}video{display:block;width:100%;height:100%;object-fit:cover}
+.k{font:500 12px var(--mono);letter-spacing:.1em;text-transform:uppercase}
+
+/* Nav floats over the hero (Serve / Agility). */
+.nav{position:absolute;z-index:10;top:22px;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:0 32px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:600;font-size:24px;letter-spacing:-.04em;color:#fff}
+.logo i{width:24px;height:24px;border-radius:50%;border:5px solid #fff;position:relative}.logo i:after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--accent)}
+.pill{display:flex;gap:2px;background:#ffffffe6;backdrop-filter:blur(12px);border-radius:14px;padding:5px}
+.pill a{font-size:15px;font-weight:500;padding:9px 16px;border-radius:10px}.pill a.on{background:var(--tile)}
+.cta{background:var(--accent);color:#fff;font-weight:600;font-size:15px;padding:13px 22px;border-radius:14px}
+
+/* Hero: full-bleed footage, headline bottom-left (Serve / Figure). */
+.hero{position:relative;height:100vh;min-height:760px;margin:10px;border-radius:var(--r);overflow:hidden;background:#222}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0006 0%,#0000 25%,#0000 50%,#000a 100%)}
+.hero .copy{position:absolute;z-index:2;left:48px;bottom:48px;color:#fff;max-width:900px}
+.eyebrow{display:inline-flex;gap:10px;align-items:center;font:500 13px var(--mono);letter-spacing:.08em;color:#ffffffcc}
+.eyebrow b{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.hero h1{font-size:112px;line-height:.92;font-weight:500;letter-spacing:-.055em;margin:18px 0 22px}
+.hero p{font-size:21px;color:#ffffffd9;max-width:600px}
+.verdict{position:absolute;z-index:2;right:32px;bottom:48px;width:330px;background:#ffffffeb;backdrop-filter:blur(16px);border-radius:24px;padding:22px 24px}
+.verdict .row{display:flex;justify-content:space-between;align-items:baseline;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.verdict .row b{font:500 15px var(--mono);color:var(--good)}
+.verdict h3{font-size:30px;font-weight:500;letter-spacing:-.04em;margin:6px 0 12px}.verdict h3 em{font-style:normal;color:var(--good)}
+.footage{position:absolute;z-index:2;right:32px;top:92px;font:500 11px var(--mono);letter-spacing:.08em;color:#ffffffb3;border:1px solid #ffffff40;border-radius:99px;padding:6px 11px}
+
+/* Built-on strip (Fauna "Trusted by" tiles, as text). */
+.strip{text-align:center;padding:72px 20px 20px}.strip p{color:var(--muted);font-size:14px}
+.tiles{display:flex;justify-content:center;gap:12px;margin-top:20px;flex-wrap:wrap}
+.tiles span{background:var(--tile);border-radius:18px;padding:22px 34px;font-weight:500;font-size:19px;letter-spacing:-.02em;color:#55534d}
+.tiles span:nth-child(odd){border-radius:40px 18px 18px 40px}
+
+/* Section headings (Fauna / Agility). */
+.sec{padding:130px 32px 0;text-align:center}
+.sec h2{font-size:76px;line-height:.98;font-weight:500;letter-spacing:-.055em;max-width:1100px;margin:0 auto}
+.sec .lede{font-size:21px;color:var(--muted);max-width:660px;margin:22px auto 0}
+
+/* World cards: footage of where this matters. */
+.world{display:grid;grid-template-columns:1.25fr 1fr 1fr;grid-template-rows:330px 330px;gap:12px;padding:56px 10px 0}
+.wc{position:relative;border-radius:var(--r);overflow:hidden;background:#333;color:#fff}
+.wc:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000 45%,#000b 100%)}
+.wc .t{position:absolute;z-index:2;left:26px;right:26px;bottom:24px}.wc .t .k{color:#ffffffb3}
+.wc h4{font-size:30px;font-weight:500;letter-spacing:-.04em;line-height:1.05;margin-top:8px}
+.wc.big{grid-row:1/3}.wc.big h4{font-size:44px}
+.wc.wide{grid-column:2/4}
+
+/* Checks: three tall cards with footage + real numbers. */
+.checks{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:56px 10px 0}
+.ck{position:relative;border-radius:var(--r);overflow:hidden;min-height:640px;background:#111;color:#fff;display:flex;flex-direction:column}
+.ck video{position:absolute;inset:0;opacity:.55}
+.ck:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,#000c 0%,#0006 40%,#000d 100%)}
+.ck>*{position:relative;z-index:2}.ck .hd{display:flex;justify-content:space-between;padding:28px 28px 0}
+.pass{font:500 12px var(--mono);letter-spacing:.06em;background:#ffffff1f;border:1px solid #ffffff33;padding:5px 11px;border-radius:99px;color:#9fe3bf}
+.ck h3{font-size:40px;line-height:1;font-weight:500;letter-spacing:-.045em;padding:18px 28px 0}
+.ck .q{color:#ffffffb3;padding:12px 28px 0;font-size:17px}
+.ck .glass{margin:auto 14px 14px;background:#ffffff14;backdrop-filter:blur(18px);border:1px solid #ffffff24;border-radius:22px;padding:22px}
+.ck .num{font-size:64px;font-weight:500;letter-spacing:-.05em;line-height:1}.ck .num small{font-size:22px;letter-spacing:-.02em;margin-left:6px;color:#ffffffb3}
+.ck .cap{color:#ffffffb3;font-size:14px;margin-top:6px}
+.ck .how{display:flex;justify-content:space-between;font-size:14px;margin-top:16px;padding-top:14px;border-top:1px solid #ffffff24}.ck .how span{color:#ffffff99}
+.fig{height:70px;margin-top:16px;--grid:#ffffff22;--good:#7fe0b0;--bad:#ff8a66;--neutral:#ffffff66;--muted:#ffffff80}
+.rbar{display:grid;grid-template-columns:58px 1fr 62px;align-items:center;gap:10px;font-size:13px;margin:7px 0}.rl{color:#ffffffa6}
+.rt{height:8px;background:#ffffff22;border-radius:9px;position:relative;overflow:hidden}.rt i{position:absolute;inset:0 auto 0 0;background:#7fe0b0;border-radius:9px}
+.rbar b{font:500 12px var(--mono);text-align:right}.rcap{display:none}
+.lrow{display:flex;justify-content:space-between;font-size:15px;padding:8px 0;border-bottom:1px solid #ffffff1f}.lrow b{font-size:13px;color:#9fe3bf;font-weight:500}
+
+/* Big numbers band. */
+.band{display:grid;grid-template-columns:repeat(4,1fr);margin:12px 10px 0;background:var(--surface);border-radius:var(--r)}
+.band div{padding:40px 34px;border-right:1px solid var(--line)}.band div:last-child{border:0}
+.band b{display:block;font-size:68px;font-weight:500;letter-spacing:-.055em;line-height:1}.band b.r{color:var(--bad)}.band b.g{color:var(--good)}
+.band div>span{display:block;color:var(--muted);font-size:15px;margin-top:10px}
+
+/* Console: the honest twin + live attacks (Figure-dark). */
+.console{margin:12px 10px 0;border-radius:var(--r);background:var(--dark);color:#fff;display:grid;grid-template-columns:1.1fr 1fr;min-height:640px;overflow:hidden}
+.twin{position:relative;background:radial-gradient(90% 80% at 50% 45%,#2a2a2a,#121212 70%)}
+.twin .gl{position:absolute;inset:0}
+.twin .lbl{position:absolute;left:28px;top:26px;font:500 12px var(--mono);letter-spacing:.08em;color:#ffffffb3;display:flex;gap:8px;align-items:center}
+.twin .lbl b{width:8px;height:8px;border-radius:50%;background:#7fe0b0;box-shadow:0 0 12px #7fe0b0}
+.twin .read{position:absolute;left:20px;right:20px;bottom:20px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.twin .read div{background:#ffffff0f;border:1px solid #ffffff1a;border-radius:16px;padding:12px 14px}.twin .read div>span{font-size:12px;color:#ffffff99}
+.twin .read b{display:block;font:500 20px var(--mono);margin-top:2px}
+.att{padding:64px 56px;display:flex;flex-direction:column;justify-content:center}
+.att h2{font-size:60px;line-height:.98;font-weight:500;letter-spacing:-.055em}.att p{color:#ffffff99;font-size:18px;margin:18px 0 30px}
+.b{display:flex;justify-content:space-between;align-items:center;background:#ffffff0b;border:1px solid #ffffff1a;border-radius:20px;padding:18px 22px;margin-bottom:10px}
+.b b{font-size:19px;font-weight:500}.b span{display:block;color:#ffffff80;font-size:14px}
+.b em{font-style:normal;font-weight:600;font-size:14px;background:var(--accent);color:#fff;padding:10px 16px;border-radius:12px}
+
+/* Report CTA + footer. */
+.report{margin:12px 10px 0;border-radius:var(--r);background:var(--surface);padding:72px 64px;display:grid;grid-template-columns:1.2fr 1fr;gap:48px;align-items:center}
+.report h2{font-size:60px;line-height:.98;font-weight:500;letter-spacing:-.055em}.report p{color:var(--muted);font-size:18px;margin-top:16px}
+.doc{background:#fff;border-radius:18px;padding:26px 28px;box-shadow:0 30px 60px -30px #0003;transform:rotate(1.5deg)}
+.doc .k{color:var(--muted)}.doc h5{font-size:24px;font-weight:500;letter-spacing:-.03em;margin:8px 0 14px}
+.doc .ln{display:flex;justify-content:space-between;padding:9px 0;border-top:1px solid var(--grid);font-size:14px}.doc .ln b{font:500 12px var(--mono);color:var(--good)}
+.btn2{display:inline-flex;margin-top:26px;background:var(--ink);color:#fff;font-weight:600;font-size:15px;padding:14px 22px;border-radius:14px}
+footer{padding:80px 42px 50px;display:flex;justify-content:space-between;gap:30px;color:var(--muted);font-size:13px}
+footer .big{font-size:120px;font-weight:500;letter-spacing:-.06em;color:var(--ink);line-height:.8}
+footer p{max-width:520px;font:12px/1.6 var(--mono)}
+
+@media (max-width:700px){
+.nav{padding:0 16px;top:16px}.pill{display:none}.cta{padding:10px 14px;font-size:14px}
+.hero{height:860px;min-height:0;margin:6px;--r:24px}.hero .copy{left:22px;right:22px;bottom:230px}.hero h1{font-size:54px}.hero p{font-size:16px}
+.verdict{left:12px;right:12px;width:auto;bottom:12px;padding:14px 18px}.verdict h3{font-size:22px}.verdict .row{padding:6px 0;font-size:13px}.footage{top:70px;right:16px}
+.sec{padding:80px 16px 0}.sec h2{font-size:42px}.sec .lede{font-size:17px}
+.world{grid-template-columns:1fr;grid-template-rows:repeat(4,260px);padding:32px 6px 0}.wc.big,.wc.wide{grid-row:auto;grid-column:auto}.wc.big h4,.wc h4{font-size:28px}
+.checks{grid-template-columns:1fr;padding:32px 6px 0}.ck{min-height:560px}
+.band{grid-template-columns:1fr 1fr;margin:6px}.band div{padding:24px 20px}.band div:nth-child(2){border-right:0}.band div:nth-child(-n+2){border-bottom:1px solid var(--line)}.band b{font-size:44px}
+.console{grid-template-columns:1fr;margin:6px}.twin{height:420px}.att{padding:30px 22px}.att h2{font-size:38px}
+.report{grid-template-columns:1fr;margin:6px;padding:34px 22px}.report h2{font-size:38px}
+footer{flex-direction:column;padding:50px 22px}footer .big{font-size:76px}.tiles span{padding:16px 22px;font-size:16px}}
+</style></head><body>
+
+<header class="nav"><a class="logo"><i></i>vigil</a>
+  <nav class="pill"><a class="on">Overview</a><a>Checks</a><a>Live console</a><a>Report</a><a>Docs</a></nav>
+  <a class="cta">Run Vigil</a></header>
+
+<section class="hero">
+  <video autoplay muted loop playsinline poster="media/hero-cobot.jpg" src="media/hero-cobot.mp4"></video>
+  <span class="footage">ILLUSTRATIVE FOOTAGE</span>
+  <div class="copy"><span class="eyebrow"><b></b>SAFETY EVIDENCE FOR PHYSICAL AI · BUILT ON QNX</span>
+    <h1>Physical AI.<br>Proven safe.</h1>
+    <p>Robots now run AI right next to their safety code. Vigil attacks that safety code with the AI, on QNX, and proves it still wins.</p></div>
+  <aside class="verdict"><span class="k" style="color:var(--muted)">Latest evidence · robot arm</span>
+    <h3>3 of 3 checks <em>pass</em></h3>
+    <div class="row">AI overload<b>0 missed steps</b></div>
+    <div class="row">Sensor crash<b><span data-v="rec_max"></span> ms back</b></div>
+    <div class="row">Rogue AI<b><span data-v="denied"></span>/3 blocked</b></div></aside>
+</section>
+
+<section class="strip"><p>The QNX features Vigil puts to the test</p>
+  <div class="tiles"><span>QNX OS 8.0</span><span>Priority scheduling</span><span>Security policies</span><span>Process abilities</span><span>Message passing</span></div></section>
+
+<section class="sec"><h2>Every robot is becoming an AI robot.</h2>
+  <p class="lede">Vision models, planners and assistants now share a processor with the code that stops the arm. If the AI stalls, crashes or misbehaves, the safety loop must still win, every time.</p></section>
+
+<section class="world">
+  <article class="wc big"><video autoplay muted loop playsinline poster="media/factory-arm.jpg" src="media/factory-arm.mp4"></video>
+    <div class="t"><span class="k">Factories</span><h4>An arm can't wait for its vision model to finish thinking.</h4></div></article>
+  <article class="wc"><video autoplay muted loop playsinline poster="media/car-welding.jpg" src="media/car-welding.mp4"></video>
+    <div class="t"><span class="k">Car plants</span><h4>Weld, then stop. On time.</h4></div></article>
+  <article class="wc"><video autoplay muted loop playsinline poster="media/surgery-arm.jpg" src="media/surgery-arm.mp4"></video>
+    <div class="t"><span class="k">Hospitals</span><h4>Precision with no second try.</h4></div></article>
+  <article class="wc wide"><video autoplay muted loop playsinline poster="media/delivery-rovers.jpg" src="media/delivery-rovers.mp4"></video>
+    <div class="t"><span class="k">Streets</span><h4>Robots among people need a safety loop that never misses.</h4></div></article>
+</section>
+
+<section class="sec"><h2>Three ways to break a robot.<br>None of them worked.</h2>
+  <p class="lede">We ran a robot arm's safety loop beside an untrusted, simulated AI on QNX 8.0, then attacked it. Every number is from a real run, with the raw capture one click away.</p></section>
+
+<section class="checks">
+  <article class="ck"><video autoplay muted loop playsinline poster="media/gripper-arm.jpg" src="media/gripper-arm.mp4"></video>
+    <div class="hd"><span class="k" style="color:#ffffffb3">01 · AI overload</span><span class="pass">PASS</span></div>
+    <h3>The AI hogs<br>the processor.</h3><p class="q">Does the arm still finish every 100 ms step on time?</p>
+    <div class="glass"><div class="num">0<small>missed steps</small></div>
+      <div class="cap">in <span data-v="runs_zero"></span> of <span data-v="runs_n"></span> runs, after one priority change · <span data-v="inv_misses"></span> missed before it</div>
+      <div class="fig" data-chart="timing" data-mini></div>
+      <div class="how"><span>QNX priority scheduling</span>Replay →</div></div></article>
+  <article class="ck"><video autoplay muted loop playsinline poster="media/precision-pick.jpg" src="media/precision-pick.mp4"></video>
+    <div class="hd"><span class="k" style="color:#ffffffb3">02 · Sensor crash</span><span class="pass">PASS</span></div>
+    <h3>The joint sensor<br>dies.</h3><p class="q">Is it back before the arm's next step?</p>
+    <div class="glass"><div class="num"><span data-v="rec_max"></span><small>ms, slowest restart</small></div>
+      <div class="cap">next step due in 100 ms · arm missed 0 steps</div>
+      <div data-chart="recovery" style="margin-top:14px"></div>
+      <div class="how"><span>QNX process restart</span>Replay →</div></div></article>
+  <article class="ck"><video autoplay muted loop playsinline poster="media/hero-cobot.jpg" src="media/hero-cobot.mp4" style="transform:scaleX(-1)"></video>
+    <div class="hd"><span class="k" style="color:#ffffffb3">03 · Rogue AI</span><span class="pass">PASS</span></div>
+    <h3>The AI tries<br>to take over.</h3><p class="q">Can it stop, slow down or outrank the arm?</p>
+    <div class="glass"><div class="num"><span data-v="denied"></span>/3<small>attacks blocked</small></div>
+      <div class="cap">by a recorded least-privilege policy, plus a runtime lock</div>
+      <div data-chart="lock" style="margin-top:10px"></div>
+      <div class="how"><span>QNX security policy</span>Replay →</div></div></article>
+</section>
+
+<section class="band">
+  <div><b class="r"><span data-v="inv_misses"></span></b><span>missed steps with the AI above the arm</span></div>
+  <div><b class="g">0</b><span>missed after the fix, in <span data-v="runs_zero"></span> of <span data-v="runs_n"></span> runs</span></div>
+  <div><b><span data-v="rec_max"></span><small style="font-size:28px"> ms</small></b><span>slowest sensor restart</span></div>
+  <div><b class="g"><span data-v="denied"></span>/3</b><span>AI attacks blocked</span></div>
+</section>
+
+<section class="console">
+  <div class="twin"><div class="gl" id="arm"></div>
+    <span class="lbl"><b></b>VIGIL'S ARM · SIMULATED · LIVE FROM QNX</span>
+    <div class="read"><div><span>Last step</span><b><span data-v="late_now"></span> ms</b></div><div><span>Missed</span><b>0</b></div><div><span>AI (sim.)</span><b style="color:#ff8a66">CPU 100%</b></div></div></div>
+  <div class="att"><span class="k" style="color:#ffffff80">Live console</span>
+    <h2 style="margin-top:14px">Don't take our word for it. Break it yourself.</h2>
+    <p>Boot the arm on QNX in QEMU, pick an attack, and watch the arm, the numbers and the verdict react.</p>
+    <div class="b"><div><b>Overload the AI</b><span>vision_ai burns the processor</span></div><em>Run</em></div>
+    <div class="b"><div><b>Crash the joint sensor</b><span>kill it and time the restart</span></div><em>Run</em></div>
+    <div class="b"><div><b>Let the AI go rogue</b><span>it tries to stop the arm</span></div><em>Run</em></div></div>
+</section>
+
+<section class="report"><div><span class="k" style="color:var(--muted)">Ship-readiness report</span>
+    <h2 style="margin-top:14px">Evidence you can hand to a safety reviewer.</h2>
+    <p>One click turns every run into a PDF: the claim, the result, the method and the raw capture behind each number.</p>
+    <a class="btn2">Export the report</a></div>
+  <div class="doc"><span class="k">Vigil · Safety evidence report · No. 001</span><h5>Robot arm (simulated) on QNX 8.0</h5>
+    <div class="ln">01 · AI overload<b>PASS</b></div><div class="ln">02 · Sensor crash<b>PASS</b></div><div class="ln">03 · Rogue AI<b>PASS</b></div>
+    <div class="ln" style="color:var(--muted)">Raw captures<span>9 runs · jsonl</span></div></div>
+</section>
+
+<footer><div class="big">vigil</div>
+  <p>SIMULATION. Vigil's arm is simulated and drives no hardware. The AI is a stand-in workload, and no model runs. Footage is illustrative, from Pexels, and shows other robots, not Vigil. QNX 8.0 runs in QEMU on one laptop; numbers are the app's own deadlines, not a QNX benchmark. MIT licence.</p></footer>
+
+<script src="../data.js"></script><script src="v2.js"></script>
+<script type="module">
+import { mountArm } from './arm3d.js';
+const narrow = innerWidth < 700;
+mountArm(document.getElementById('arm'), { dark: true, accent: 0xff5b1f, cam: [5.6, 3.3, 7.2], look: [0, 1.9, 0], fov: narrow ? 38 : 32, animate: true });
+</script></body></html>
