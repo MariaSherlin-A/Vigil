@@ -99,6 +99,7 @@ Record the result, either way, in `docs/NOTES.md`.
 | G3 | Measurement: trace-based (or `vigil_tick()` fallback) | Deadline misses per run computed from trace/lib match arm_ctl's own counter |
 | G4 | Hang test: FAIL captured, heartbeat watchdog added to guardian, PASS captured | Both captures in docs/evidence, before/after in the report |
 | G5 | Escape test: probe launched as vision_ai_t tries every non-granted right | Per-right result table; uses the test-mode transition rule, stated openly |
+| G5b | **Real AI model in vision_ai.** Small CNN in plain C (no framework, builds with qcc). Trained on the laptop (Python) on synthetic camera frames we generate ourselves (part on a conveyor → its position), so no dataset licence. vision_ai runs real inference on every frame; arm_ctl moves toward the model's answer. Weights exported as C arrays. | Runs on QEMU; accuracy on a held-out synthetic set and per-frame inference time captured (labelled QEMU); the arm visibly follows the model |
 | G6 | Runner on host (Node): `vigil run contracts/arm.yaml` → report.json, .kev, exit code; slog2 entries on target; dumper core on crash | Exit code 1 on the FAIL run, 0 after fixes |
 | G7 | Squeeze + policy check | Tightest held period reported with "QEMU" label; policy findings listed |
 | G8 | Second target (brake loop + infotainment AI) with its own contract | Runs with zero Vigil code changes |
@@ -107,9 +108,9 @@ Record the result, either way, in `docs/NOTES.md`.
 | G11 | Docs: README, QNX_EVIDENCE, NOTES, CHECKLIST, codelab, Devpost draft (problem → tool → QNX features used → findings → limits) | Old names (dose_ctl, ward_sync, flow_sensor) gone; no claim without evidence |
 | G12 | Film: script + ~5 stills for Maria's review first, then narration + Remotion render | Maria approves stills before rendering |
 
-**Cut order if time runs short:** G9 → G8 becomes a second contract on the same system → G7 policy check → trace measurement falls back to `vigil_tick()`. Never cut G4 or G5.
+**Cut order if time runs short:** G9 → G5b falls back to the CPU stand-in (Vigil works either way) → G8 becomes a second contract on the same system → G7 policy check → trace measurement falls back to `vigil_tick()`. Never cut G4 or G5.
 
-**Timeline:** 12 Dec G1–G5 · 13 Dec G6–G9 + all captures · 14 Dec G10–G11 + film stills · 15 Dec film, Devpost draft, Maria's review, submit.
+**Timeline:** 12 Dec G1–G5 (+ start G5b training) · 13 Dec G5b, G6–G9 + all captures · 14 Dec G10–G11 + film stills · 15 Dec film, Devpost draft, Maria's review, submit.
 
 ## 6. Maria only
 
@@ -117,7 +118,7 @@ Review the site and stills · say "push" · YouTube upload (public) · Devpost f
 
 ## 7. Rules (unchanged, all still hold)
 
-- **SIMULATION** label everywhere: the arm, the brake loop and the AI are simulated and drive no hardware; no AI model runs.
+- **SIMULATION** label everywhere: the arm and the brake loop are simulated and drive no hardware; the camera frames are synthetic. Once G5b lands, vision_ai runs a **real** (small) neural network: say exactly that, with its size and accuracy, never more.
 - Never benchmark QNX or compare it with Linux or any other OS. Numbers are the app's own deadlines on QEMU.
 - Never invent a number. Every figure comes from a capture in `docs/evidence`.
 - No QNX SDK files, binaries, images or the licence key in git.

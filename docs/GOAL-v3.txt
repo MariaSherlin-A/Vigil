@@ -1,0 +1,41 @@
+VIGIL v3 GOAL (QNX Hackathon, Dev Tooling track). Repo C:\Users\Sherlla\vigil. Read docs/PLAN-v3.md first.
+Deadline 16 Dec 00:30 IST. Ready for Maria's review 15 Dec morning IST.
+
+ONE LINE: Write down what your QNX system must never do; Vigil attacks it until it finds where that breaks, and gives the evidence in QNX's own formats.
+Headline: "Find where your robot breaks, before it does." Never "proven safe".
+
+WHY: v2 (robot arm demo) fails a QNX jury: no real AI; self-made problem (AI set above arm, then fixed); attacker attacks itself; crashes only, no hangs; overclaims; one fixed scenario, not a tool; needs app code changes; own format, not QNX's; finds bugs we wrote.
+
+WHAT: contract (vigil.yaml) -> vigil run -> attacks -> report.json + .kev trace + exit code (0 = all pass).
+Measure with tracelogger + traceparser (no app changes); fallback vigil_tick(). Crash evidence: dumper core. Findings logged to slog2.
+Attacks:
+- squeeze: tighten deadline under AI load, report tightest period held
+- escape: probe launched AS the untrusted type (secpol_posix_spawnattr_settypeid) tries every right the policy does NOT grant
+- hang: SIGSTOP sensor; expect FAIL, add heartbeat watchdog to guardian, rerun PASS
+- crash: SIGKILL, restart time, core file
+- storm: CPU hog at a priority sweep, as untrusted type
+- policy check: flag over-broad rights in recorded secpol
+Targets: 1) robot arm (exists) 2) vehicle brake loop + infotainment AI, zero Vigil code changes 3) QNX's own services (slogger2, io-sock, serial), worded as image setup findings, never "QNX is broken".
+
+GOALS (in order, Claude alone):
+G1 Kernel-trace test (half day): trace arm 10 s, compare step timings with arm_ctl's. Match = trace-based; else vigil_tick(). Verdict in NOTES.md.
+G2 Agent attack tools in C: kill, stop/cont, storm at prio N, launch-as-type. build.ps1 clean -Werror.
+G3 Measurement = arm_ctl's counter.
+G4 Hang: FAIL capture, watchdog, PASS capture.
+G5 Escape: per-right result table; test-mode transition rule stated openly.
+G5b Real AI: small CNN in plain C (qcc, no framework), trained on laptop on synthetic camera frames we generate (part on conveyor -> position). vision_ai runs real inference per frame; arm follows it. Capture accuracy + inference time (QEMU).
+G6 Host runner (Node): vigil run contracts/arm.yaml -> report.json, .kev, exit 1 on FAIL, 0 after fixes; slog2; dumper.
+G7 Squeeze + policy check.
+G8 Second target, own contract.
+G9 QNX-services contract.
+G10 Website around findings: report viewer, FAIL->fix->PASS, contract shown, footage only as context. Check 1440 and 390.
+G11 Docs + Devpost draft (problem, tool, QNX features, findings, limits). Remove old names.
+G12 Film: script + ~5 stills for Maria first, then narration + Remotion render.
+Cut order: G9, then G5b back to CPU stand-in, then G8 as 2nd contract on same system, then G7 policy check, then vigil_tick() fallback. Never cut G4/G5.
+Timeline: 12 Dec G1-G5 + start G5b training; 13 Dec G5b, G6-G9 + captures; 14 Dec G10-G11 + stills; 15 Dec film, Devpost, review, submit.
+
+MARIA ONLY: review, say "push", YouTube upload, Devpost form, re-read official rules.
+
+RULES: SIMULATION label everywhere (no hardware, synthetic camera frames; AI is a real small CNN, say its size and accuracy, never more). Never benchmark QNX or compare OSes. Never invent numbers; all from docs/evidence. No SDK files, images or licence key in git. Nothing pushed/published without Maria. Commits keep Co-Authored-By Claude. No emoji or fake data; Pexels only.
+
+ENV: QNX SDP 8.0 D:\qnx800 (source env.sh). image.ps1 builds vm / vm-open / vm-secure; tools/boot.sh boots. Captures: tools/capture-*.sh, record-policy.sh, extract.py. Agent JSON on TCP 5050; keep dashboard/lib/agent.ts COMMAND in step with agent.c. Site: Next 15.5.29, port 3217 (3100 = portfolio). SDK has tracelogger, traceparser.h, slog2, dumper, qconn, pidin, hogs; NOT aps or ham.
