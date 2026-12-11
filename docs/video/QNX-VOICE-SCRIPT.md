@@ -1,24 +1,26 @@
-# "Building on QNX 8.0": 30–60 s video for the QNX team (draft 2, 11 Dec 2026)
+# "Building on QNX 8.0": 30–60 s video for the QNX team (draft 3, 11 Dec 2026)
 
-Not the demo video. **Maria's own voice** (audio only), over real project footage. ~115 words ≈ 50 s at a calm pace.
+Not the demo video. **Maria's own voice** (audio only). Plain words: cause → consequence → fix, shown on screen.
 Every number is from the real captures in docs/evidence. Line 6 is a plan and is worded as one.
+No overclaims: no "proven", no "like a safety team".
 
 | # | Spoken line (Maria) | On screen |
 |---|---|---|
-| 1 | What happens when the AI inside a robot goes wrong? I wanted to find out, so I built Vigil on QNX 8.0. | Robot arm footage (Pexels, "illustrative footage") → title "Vigil · built on QNX 8.0" |
-| 2 | I'm Maria, building solo with no board: QNX runs in QEMU on my laptop. | Real QEMU boot of the Vigil image |
-| 3 | In Vigil, the AI attacks the robot arm's safety loop: it hogs the processor, crashes the sensor, tries to take over. | Three attack cards, one per beat |
-| 4 | QNX held. After one priority change, the arm missed zero steps in four runs, and every takeover was blocked. | Real chart: red misses → green zero; "3/3 blocked" |
-| 5 | The best part? I didn't write that security policy. QNX's secpolgenerate watched my system and wrote it for me. | The real recorded policy scrolling, "504 lines, recorded by QNX" |
-| 6 | Next: a real neural network on the arm, and Vigil as a tool any QNX developer can point at their own system. | Plan card: "Next: real AI model · contract → attacks → evidence" |
-| 7 | QNX 8.0 let one person test a robot like a safety team would. Thank you. | End card: "Vigil · Maria · built on QNX 8.0" |
+| 1 | What happens when the AI inside a robot goes wrong? I built Vigil on QNX 8.0 to find out. | Robot footage (illustrative) with the question → vigil title |
+| 2 | Picture a robot arm. Its AI camera finds parts; its safety code stops the arm on time. One computer runs both. | Factory-arm footage (illustrative) with two labels, then "one computer runs both" |
+| 3 | So I made the AI misbehave. It got so busy, the safety code missed its deadline 192 times. In a factory, that's an arm that stops too late. | Drawn arm overshooting its stop line in red, "LATE"; counter to the real 192 of 297 (run 1) |
+| 4 | One QNX setting, safety first, and it never missed a deadline again. Four runs out of four. | The arm stops exactly on the line, "ON TIME", 0; real run-1 chart drawing |
+| 5 | When the AI tried to stop the safety code, QNX refused, with a policy QNX wrote itself by watching my system. | "Stop the safety code." → "Refused by QNX." → 504 lines, real policy scrolling |
+| 6 | Next, a real neural network, so Vigil can show safety stays in charge even when the AI is slow, crashes, or wrong. | "Next · in progress, not finished"; the three cases |
+| 7 | A small, simulated test, built alone on a laptop. QNX 8.0 made that possible. Thank you. | Real QEMU boot console; vigil · Maria · built on QNX 8.0 |
+
+Accuracy notes
+- Line 3: 192 of 297 steps missed the 100 ms deadline in run 1 (timing-run1.jsonl).
+- Line 4: "never missed a deadline" (not "never late"): steps still ran up to 23.7 ms behind, always inside the deadline. 0 misses in runs 0–3.
+- Line 5: 3 of 3 takeover attempts blocked by the recorded policy alone (lock-secure.jsonl); the policy is 504 lines from secpolgenerate.
 
 ## Recording tips (phone, 5 minutes)
-- Quiet room, soft furnishings (a bedroom is better than a kitchen). Phone 20–30 cm from your mouth, slightly to the side.
-- Voice recorder app, not a video. Read each line, pause 2 seconds, move on. Re-read any line you stumble on; I'll pick the best take.
-- Speak a little slower than feels natural, and smile on line 1 and line 7.
-- Send the file to the laptop (any format: m4a, mp3, wav, ogg). Put it in `C:\Users\Sherlla\vigil\video\voice\`.
-
-## Rules
-- "Simulated" is on screen whenever the arm or the current AI process shows. Footage of other robots is labelled "illustrative footage".
-- No benchmarks, no comparisons with other OSes. Line 6 is a plan.
+- Quiet room with soft furnishings. Phone 20–30 cm away, slightly to the side. Voice recorder app.
+- Read each line, pause 2 seconds. Re-read any line you stumble on; the last take of each line is used automatically.
+- Calm, a little slower than normal. Must total under 60 s: the finish script reports the length.
+- Put the file (m4a, mp3, wav, ogg) in `C:\Users\Sherlla\vigil\video\voice\`.
