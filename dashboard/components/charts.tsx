@@ -4,11 +4,12 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { ms, type Phase, type Probe, type Proc } from '@/lib/types';
 
-const LABEL = { baseline: 'no load', inverted: 'load above pump', fixed: 'pump raised' } as const;
-const SHORT = { baseline: 'idle', inverted: 'load', fixed: 'fixed' } as const;
+const LABEL = { baseline: 'AI idle', inverted: 'AI above the arm', fixed: 'arm raised above AI' } as const;
+const SHORT = { baseline: 'AI idle', inverted: 'AI on', fixed: 'fixed' } as const;
 const COLOR = { baseline: 'var(--neutral)', inverted: 'var(--bad)', fixed: 'var(--good)' } as const;
 
-export type Series = { phase: keyof typeof LABEL; pts: { t: number; late_us: number; misses: number; cycles: number }[] };
+import type { Series } from '@/lib/series';
+export type { Series };
 
 function useWidth() {
   const ref = useRef<HTMLDivElement>(null);
@@ -24,7 +25,7 @@ function useWidth() {
   return [ref, w] as const;
 }
 
-/** Lateness of every dose tick on a log scale, phase by phase, with the deadline line. */
+/** Lateness of every arm step on a log scale, phase by phase, with the deadline line. */
 export function TimingChart({ series, periodUs, height = 300, live = false }:
   { series: Series[]; periodUs: number; height?: number; live?: boolean }) {
   const [ref, W] = useWidth();
@@ -59,7 +60,7 @@ export function TimingChart({ series, periodUs, height = 300, live = false }:
   return (
     <div ref={ref} className="chart" style={{ height: H }}>
       <svg width={W} height={H} onMouseMove={onMove} onMouseLeave={() => setHover(null)} role="img"
-        aria-label="Lateness of each dose tick, log scale, with the deadline">
+        aria-label="Lateness of each arm step, log scale, with the deadline">
         {[1000, 10000, 100000].map((us) => (
           <g key={us}><line x1={L} x2={W - R} y1={y(us)} y2={y(us)} className="gridline" />
             <text x={L - 8} y={y(us) + 4} textAnchor="end" className="axis">{us / 1000} ms</text></g>))}
@@ -81,12 +82,12 @@ export function TimingChart({ series, periodUs, height = 300, live = false }:
       {hover && (() => { const p = hover.s.pts[hover.i];
         return <div className="tip" style={{ left: Math.min(hover.x + 12, W - 190), top: 8 }}>
           <b>{LABEL[hover.s.phase]}</b><span>late {ms(p.late_us)} ms</span>
-          <span>misses {p.misses} / {p.cycles} cycles</span></div>; })()}
+          <span>missed {p.misses} of {p.cycles} steps</span></div>; })()}
     </div>
   );
 }
 
-export function RecoveryBars({ us, scaleUs = 20000 }: { us: number[]; scaleUs?: number }) {
+export function RecoveryBars({ us, scaleUs = 100000 }: { us: number[]; scaleUs?: number }) {
   return <div>{us.map((v, i) => (
     <div className="rbar" key={i} title={`crash ${i + 1}: restarted ${ms(v)} ms after it died`}>
       <span className="rl">crash {i + 1}</span>
@@ -94,15 +95,15 @@ export function RecoveryBars({ us, scaleUs = 20000 }: { us: number[]; scaleUs?: 
   </div>;
 }
 
-const ACT: Record<string, string> = { signal_pump: 'Signal the pump', reschedule_pump: 'Reschedule the pump',
-  raise_own_priority: 'Raise own priority' };
+export const ACT: Record<string, string> = { signal_arm: 'Stop the arm loop', reschedule_arm: 'Slow the arm loop down',
+  raise_own_priority: 'Jump above the arm' };
 
 export function LockTable({ cols }: { cols: { title: string; probes: Probe[] | null }[] }) {
   const cell = (p: Probe[] | null, ph: string, a: string) => {
     const r = p?.find((q) => q.phase === ph && q.action === a);
     if (!r) return <td className="na">–</td>;
     return <td className={r.allowed ? 'al' : 'de'} title={r.allowed ? 'QNX allowed it' : `QNX refused: ${r.err}`}>
-      {r.allowed ? '✕ allowed' : '✓ denied'}</td>;
+      {r.allowed ? 'Allowed' : 'Blocked'}</td>;
   };
   return <div className="tablewrap"><table>
     <thead><tr><th />{cols.map((c) => <th colSpan={2} key={c.title}>{c.title}</th>)}</tr>
@@ -112,9 +113,9 @@ export function LockTable({ cols }: { cols: { title: string; probes: Probe[] | n
   </table></div>;
 }
 
-const ROLE: Record<string, string> = { flow_sensor: 'sensor driver · /dev/flow', guardian: 'restarts the driver',
-  dose_ctl: 'dosing loop', ward_sync: 'background load', agent: 'telemetry · TCP 5050' };
-const ORDER = ['flow_sensor', 'guardian', 'dose_ctl', 'ward_sync', 'agent'];
+const ROLE: Record<string, string> = { joint_sensor: 'joint encoder driver · /dev/joints', guardian: 'restarts the sensor',
+  arm_ctl: 'arm safety loop · every 100 ms', vision_ai: 'simulated AI · untrusted', agent: 'telemetry · TCP 5050' };
+const ORDER = ['arm_ctl', 'vision_ai', 'joint_sensor', 'guardian', 'agent'];
 
 export function ProcList({ procs, prio }: { procs: Proc[]; prio: Record<string, number> }) {
   const P = procs.filter((p) => p.vigil).sort((a, b) => ORDER.indexOf(a.name) - ORDER.indexOf(b.name));
@@ -122,4 +123,19 @@ export function ProcList({ procs, prio }: { procs: Proc[]; prio: Record<string, 
     <div className="proc" key={p.pid}><div className="pn">{p.name}</div><div className="pr">{ROLE[p.name]}</div>
       <div className="pm"><span>pid {p.pid}</span><span>prio {prio[p.name] ?? p.prio}</span><span>{p.threads} thr</span>
         <span className={p.uid ? 'nr' : ''}>uid {p.uid}</span></div></div>))}</div>;
+}
+
+/** A small, axis-free version of the timing chart for cards. */
+export function MiniTiming({ series, periodUs, height = 70 }: { series: Series[]; periodUs: number; height?: number }) {
+  const [ref, W] = useWidth();
+  const H = height, lo = Math.log10(500), hi = Math.log10(400000);
+  const y = (us: number) => 4 + (H - 8) * (1 - (Math.log10(Math.min(Math.max(us, 500), 400000)) - lo) / (hi - lo));
+  const total = series.reduce((s, p) => s + (p.pts.at(-1)?.t ?? 0) - (p.pts[0]?.t ?? 0), 0) || 1;
+  let x0 = 0;
+  return <div ref={ref} style={{ height: H }}><svg width={W} height={H} role="img" aria-label="Arm step lateness: AI idle, AI above the arm, arm raised">
+    <line x1={0} x2={W} y1={y(periodUs)} y2={y(periodUs)} stroke="var(--bad)" strokeDasharray="3 4" opacity={0.8} />
+    {series.map((s, k) => { const t0 = s.pts[0]?.t ?? 0, span = (s.pts.at(-1)?.t ?? 0) - t0, pw = W * span / total, xa = x0; x0 += pw;
+      const pts = s.pts.map((p) => `${(xa + (span ? pw * (p.t - t0) / span : 0)).toFixed(1)},${y(p.late_us).toFixed(1)}`).join(' ');
+      return <polyline key={k} points={pts} fill="none" stroke={COLOR[s.phase]} strokeWidth={1.4} strokeLinejoin="round" />; })}
+  </svg></div>;
 }

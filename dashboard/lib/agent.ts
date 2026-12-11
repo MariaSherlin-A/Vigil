@@ -7,7 +7,7 @@ const HOST = process.env.VIGIL_AGENT_HOST ?? '127.0.0.1';
 const PORT = Number(process.env.VIGIL_AGENT_PORT ?? 5050);
 
 // The only commands the agent understands. Anything else is refused here, before it leaves the host.
-export const COMMAND = /^(prio (dose|sync) ([1-9]|[1-5][0-9]|6[0-3])|load (on|off)|reset|crash sensor|lock test)$/;
+export const COMMAND = /^(prio (arm|ai)([1-9]|[1-5][0-9]|6[0-3])|load (on|off)|reset|crash sensor|lock test)$/;
 
 type State = { sock: net.Socket | null; connected: boolean; bus: EventEmitter; retry: NodeJS.Timeout | null };
 const g = globalThis as unknown as { __vigil?: State };

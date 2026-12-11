@@ -6,7 +6,7 @@ import path from 'node:path';
 export type PolicyRule = { type: string; program: string; attach: string[]; abilities: string[] };
 
 const PROGRAM: Record<string, string> = {
-  guardian_t: 'guardian (+ flow_sensor)', dose_ctl_t: 'dose_ctl', ward_sync_t: 'ward_sync', agent_t: 'agent',
+  guardian_t: 'guardian (+ joint_sensor)', arm_ctl_t: 'arm_ctl', vision_ai_t: 'vision_ai (simulated AI)', agent_t: 'agent',
 };
 
 export function readPolicy(): { rules: PolicyRule[]; lines: number } | null {
@@ -20,5 +20,5 @@ export function readPolicy(): { rules: PolicyRule[]; lines: number } | null {
     };
     return { type, program: PROGRAM[type], attach: block('allow_attach'), abilities: block('allow') };
   });
-  return { rules, lines: text.split('\n').length };
+  return { rules, lines: text.trimEnd().split('\n').length };
 }
