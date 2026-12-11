@@ -1,6 +1,6 @@
 {
  "audio": null,
- "seconds": 60.635,
+ "seconds": 61.019,
  "lines": [
   {
    "text": "What happens when the AI inside a robot goes wrong? I built Vigil on QNX 8.0 to find out.",
@@ -105,9 +105,9 @@
    ]
   },
   {
-   "text": "Picture a robot arm. Its AI camera finds parts; its safety code stops the arm on time. One computer runs both.",
+   "text": "Picture a robot arm. Its AI camera finds parts; its safety code stops it on time. One computer runs both.",
    "start": 8.908,
-   "end": 16.985,
+   "end": 16.6,
    "words": [
     [
      "Picture",
@@ -175,599 +175,604 @@
      13.908
     ],
     [
-     "the",
+     "it",
      13.908,
      14.292
     ],
     [
-     "arm",
+     "on",
      14.292,
      14.677
     ],
     [
-     "on",
+     "time.",
      14.677,
      15.062
     ],
     [
-     "time.",
+     "One",
      15.062,
      15.446
     ],
     [
-     "One",
+     "computer",
      15.446,
      15.831
     ],
     [
-     "computer",
+     "runs",
      15.831,
      16.215
     ],
     [
-     "runs",
+     "both.",
      16.215,
      16.6
-    ],
-    [
-     "both.",
-     16.6,
-     16.985
     ]
    ]
   },
   {
    "text": "So I made the AI misbehave. It got so busy, the safety code missed its deadline 192 times. In a factory, that's an arm that stops too late.",
-   "start": 17.335,
-   "end": 28.104,
+   "start": 16.95,
+   "end": 27.719,
    "words": [
     [
      "So",
+     16.95,
+     17.335
+    ],
+    [
+     "I",
      17.335,
      17.719
     ],
     [
-     "I",
+     "made",
      17.719,
      18.104
     ],
     [
-     "made",
+     "the",
      18.104,
      18.488
     ],
     [
-     "the",
+     "AI",
      18.488,
      18.873
     ],
     [
-     "AI",
+     "misbehave.",
      18.873,
      19.258
     ],
     [
-     "misbehave.",
+     "It",
      19.258,
      19.642
     ],
     [
-     "It",
+     "got",
      19.642,
      20.027
     ],
     [
-     "got",
+     "so",
      20.027,
      20.412
     ],
     [
-     "so",
+     "busy,",
      20.412,
      20.796
     ],
     [
-     "busy,",
+     "the",
      20.796,
      21.181
     ],
     [
-     "the",
+     "safety",
      21.181,
      21.565
     ],
     [
-     "safety",
+     "code",
      21.565,
      21.95
     ],
     [
-     "code",
+     "missed",
      21.95,
      22.335
     ],
     [
-     "missed",
+     "its",
      22.335,
      22.719
     ],
     [
-     "its",
+     "deadline",
      22.719,
      23.104
     ],
     [
-     "deadline",
+     "192",
      23.104,
      23.488
     ],
     [
-     "192",
+     "times.",
      23.488,
      23.873
     ],
     [
-     "times.",
+     "In",
      23.873,
      24.258
     ],
     [
-     "In",
+     "a",
      24.258,
      24.642
     ],
     [
-     "a",
+     "factory,",
      24.642,
      25.027
     ],
     [
-     "factory,",
+     "that's",
      25.027,
      25.412
     ],
     [
-     "that's",
+     "an",
      25.412,
      25.796
     ],
     [
-     "an",
+     "arm",
      25.796,
      26.181
     ],
     [
-     "arm",
+     "that",
      26.181,
      26.565
     ],
     [
-     "that",
+     "stops",
      26.565,
      26.95
     ],
     [
-     "stops",
+     "too",
      26.95,
      27.335
     ],
     [
-     "too",
+     "late.",
      27.335,
      27.719
-    ],
-    [
-     "late.",
-     27.719,
-     28.104
     ]
    ]
   },
   {
    "text": "One QNX setting, safety first, and it never missed a deadline again. Four runs out of four.",
-   "start": 28.454,
-   "end": 34.992,
+   "start": 28.069,
+   "end": 34.608,
    "words": [
     [
      "One",
+     28.069,
+     28.454
+    ],
+    [
+     "QNX",
      28.454,
      28.838
     ],
     [
-     "QNX",
+     "setting,",
      28.838,
      29.223
     ],
     [
-     "setting,",
+     "safety",
      29.223,
      29.608
     ],
     [
-     "safety",
+     "first,",
      29.608,
      29.992
     ],
     [
-     "first,",
+     "and",
      29.992,
      30.377
     ],
     [
-     "and",
+     "it",
      30.377,
      30.762
     ],
     [
-     "it",
+     "never",
      30.762,
      31.146
     ],
     [
-     "never",
+     "missed",
      31.146,
      31.531
     ],
     [
-     "missed",
+     "a",
      31.531,
      31.915
     ],
     [
-     "a",
+     "deadline",
      31.915,
      32.3
     ],
     [
-     "deadline",
+     "again.",
      32.3,
      32.685
     ],
     [
-     "again.",
+     "Four",
      32.685,
      33.069
     ],
     [
-     "Four",
+     "runs",
      33.069,
      33.454
     ],
     [
-     "runs",
+     "out",
      33.454,
      33.838
     ],
     [
-     "out",
+     "of",
      33.838,
      34.223
     ],
     [
-     "of",
+     "four.",
      34.223,
      34.608
-    ],
-    [
-     "four.",
-     34.608,
-     34.992
     ]
    ]
   },
   {
-   "text": "When the AI tried to stop the safety code, QNX refused, with a policy QNX wrote itself by watching my system.",
-   "start": 35.342,
-   "end": 43.419,
+   "text": "When the AI tried to stop the safety code, QNX refused, with a policy QNX wrote by watching my system.",
+   "start": 34.958,
+   "end": 42.65,
    "words": [
     [
      "When",
+     34.958,
+     35.342
+    ],
+    [
+     "the",
      35.342,
      35.727
     ],
     [
-     "the",
+     "AI",
      35.727,
      36.112
     ],
     [
-     "AI",
+     "tried",
      36.112,
      36.496
     ],
     [
-     "tried",
+     "to",
      36.496,
      36.881
     ],
     [
-     "to",
+     "stop",
      36.881,
      37.265
     ],
     [
-     "stop",
+     "the",
      37.265,
      37.65
     ],
     [
-     "the",
+     "safety",
      37.65,
      38.035
     ],
     [
-     "safety",
+     "code,",
      38.035,
      38.419
     ],
     [
-     "code,",
+     "QNX",
      38.419,
      38.804
     ],
     [
-     "QNX",
+     "refused,",
      38.804,
      39.188
     ],
     [
-     "refused,",
+     "with",
      39.188,
      39.573
     ],
     [
-     "with",
+     "a",
      39.573,
      39.958
     ],
     [
-     "a",
+     "policy",
      39.958,
      40.342
     ],
     [
-     "policy",
+     "QNX",
      40.342,
      40.727
     ],
     [
-     "QNX",
+     "wrote",
      40.727,
      41.112
     ],
     [
-     "wrote",
+     "by",
      41.112,
      41.496
     ],
     [
-     "itself",
+     "watching",
      41.496,
      41.881
     ],
     [
-     "by",
+     "my",
      41.881,
      42.265
     ],
     [
-     "watching",
+     "system.",
      42.265,
      42.65
-    ],
-    [
-     "my",
-     42.65,
-     43.035
-    ],
-    [
-     "system.",
-     43.035,
-     43.419
     ]
    ]
   },
   {
    "text": "Next, a real neural network, so Vigil can show safety stays in charge even when the AI is slow, crashes, or wrong.",
-   "start": 43.769,
-   "end": 52.231,
+   "start": 43.0,
+   "end": 51.462,
    "words": [
     [
      "Next,",
+     43.0,
+     43.385
+    ],
+    [
+     "a",
+     43.385,
+     43.769
+    ],
+    [
+     "real",
      43.769,
      44.154
     ],
     [
-     "a",
+     "neural",
      44.154,
      44.538
     ],
     [
-     "real",
+     "network,",
      44.538,
      44.923
     ],
     [
-     "neural",
+     "so",
      44.923,
      45.308
     ],
     [
-     "network,",
+     "Vigil",
      45.308,
      45.692
     ],
     [
-     "so",
+     "can",
      45.692,
      46.077
     ],
     [
-     "Vigil",
+     "show",
      46.077,
      46.462
     ],
     [
-     "can",
+     "safety",
      46.462,
      46.846
     ],
     [
-     "show",
+     "stays",
      46.846,
      47.231
     ],
     [
-     "safety",
+     "in",
      47.231,
      47.615
     ],
     [
-     "stays",
+     "charge",
      47.615,
      48.0
     ],
     [
-     "in",
+     "even",
      48.0,
      48.385
     ],
     [
-     "charge",
+     "when",
      48.385,
      48.769
     ],
     [
-     "even",
+     "the",
      48.769,
      49.154
     ],
     [
-     "when",
+     "AI",
      49.154,
      49.538
     ],
     [
-     "the",
+     "is",
      49.538,
      49.923
     ],
     [
-     "AI",
+     "slow,",
      49.923,
      50.308
     ],
     [
-     "is",
+     "crashes,",
      50.308,
      50.692
     ],
     [
-     "slow,",
+     "or",
      50.692,
      51.077
     ],
     [
-     "crashes,",
+     "wrong.",
      51.077,
      51.462
-    ],
-    [
-     "or",
-     51.462,
-     51.846
-    ],
-    [
-     "wrong.",
-     51.846,
-     52.231
     ]
    ]
   },
   {
-   "text": "A small, simulated test, built alone on a laptop. QNX 8.0 made that possible. Thank you.",
-   "start": 52.581,
-   "end": 58.735,
+   "text": "One developer, one laptop, and QNX 8.0 keeping safety in charge. Imagine what a team could build. Thank you.",
+   "start": 51.812,
+   "end": 59.119,
    "words": [
     [
-     "A",
+     "One",
+     51.812,
+     52.196
+    ],
+    [
+     "developer,",
+     52.196,
+     52.581
+    ],
+    [
+     "one",
      52.581,
      52.965
     ],
     [
-     "small,",
+     "laptop,",
      52.965,
      53.35
     ],
     [
-     "simulated",
+     "and",
      53.35,
      53.735
     ],
     [
-     "test,",
+     "QNX",
      53.735,
      54.119
     ],
     [
-     "built",
+     "8.0",
      54.119,
      54.504
     ],
     [
-     "alone",
+     "keeping",
      54.504,
      54.888
     ],
     [
-     "on",
+     "safety",
      54.888,
      55.273
     ],
     [
-     "a",
+     "in",
      55.273,
      55.658
     ],
     [
-     "laptop.",
+     "charge.",
      55.658,
      56.042
     ],
     [
-     "QNX",
+     "Imagine",
      56.042,
      56.427
     ],
     [
-     "8.0",
+     "what",
      56.427,
      56.812
     ],
     [
-     "made",
+     "a",
      56.812,
      57.196
     ],
     [
-     "that",
+     "team",
      57.196,
      57.581
     ],
     [
-     "possible.",
+     "could",
      57.581,
      57.965
     ],
     [
-     "Thank",
+     "build.",
      57.965,
      58.35
     ],
     [
-     "you.",
+     "Thank",
      58.35,
      58.735
+    ],
+    [
+     "you.",
+     58.735,
+     59.119
     ]
    ]
   }

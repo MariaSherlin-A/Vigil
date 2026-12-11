@@ -17,12 +17,12 @@ OUT_WAV = os.path.join(ROOT, 'public', 'voice', 'voice.wav')
 
 LINES = [
     "What happens when the AI inside a robot goes wrong? I built Vigil on QNX 8.0 to find out.",
-    "Picture a robot arm. Its AI camera finds parts; its safety code stops the arm on time. One computer runs both.",
+    "Picture a robot arm. Its AI camera finds parts; its safety code stops it on time. One computer runs both.",
     "So I made the AI misbehave. It got so busy, the safety code missed its deadline 192 times. In a factory, that's an arm that stops too late.",
     "One QNX setting, safety first, and it never missed a deadline again. Four runs out of four.",
-    "When the AI tried to stop the safety code, QNX refused, with a policy QNX wrote itself by watching my system.",
+    "When the AI tried to stop the safety code, QNX refused, with a policy QNX wrote by watching my system.",
     "Next, a real neural network, so Vigil can show safety stays in charge even when the AI is slow, crashes, or wrong.",
-    "A small, simulated test, built alone on a laptop. QNX 8.0 made that possible. Thank you.",
+    "One developer, one laptop, and QNX 8.0 keeping safety in charge. Imagine what a team could build. Thank you.",
 ]
 LEAD, GAP, TAIL = 0.6, 0.35, 1.9
 GAP_AFTER = {0: 1.0}   # hold the title card after the first line   # seconds: before the first line, between lines, after the last

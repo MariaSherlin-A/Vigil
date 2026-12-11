@@ -259,7 +259,7 @@ function Next() {
     <div style={{ flex: "0 0 700px", display: "flex", flexDirection: "column" }}>
       <div style={{ display: "flex", gap: 18, alignItems: "center", opacity: rise(f, a) }}>
         <span style={{ ...micro("#fff", 16), background: P.accent, padding: "8px 14px", borderRadius: 8 }}>Next</span>
-        <span style={micro(P.muted, 16)}>In progress, not finished</span></div>
+        <span style={micro(P.muted, 16)}>In progress</span></div>
       <h2 style={{ ...head(96, P.ink), marginTop: 40, opacity: rise(f, nn - 8) }}>A real neural<br />network.</h2>
       <div style={{ display: "flex", alignItems: "center", gap: 26, marginTop: 50 }}>
         {layers.map((n, i) => <div key={i} style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -276,7 +276,7 @@ function Next() {
   </AbsoluteFill>;
 }
 
-// ── 7. Close: a small, simulated test, built alone on a laptop (the real boot) ───────────────────────────
+// ── 7. Close: one developer, one laptop, QNX 8.0 keeping safety in charge (the real boot) ───────────────────────────
 function Close() {
   const f = useCurrentFrame();
   const a = sceneFrom(6);
@@ -293,8 +293,8 @@ function Close() {
         {shown.slice(-21).map(([, l], i) => <div key={i} style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", color: ours.test(l) ? "#fff" : /Startup complete/.test(l) ? P.goodLight : undefined }}>{l}</div>)}</div>
     </div>
     <div style={{ flex: 1 }}>
-      <div style={{ ...micro("#ffffff8c", 18), opacity: rise(f, a + 6) }}>A small, simulated test</div>
-      <div style={{ ...head(84, "#fff"), marginTop: 22, opacity: rise(f, a + 14) }}>Built alone,<br />on a laptop.</div>
+      <div style={{ ...micro(P.accent, 18), opacity: rise(f, a + 6) }}>Safety stays in charge</div>
+      <div style={{ ...head(84, "#fff"), marginTop: 22, opacity: rise(f, a + 14) }}>One developer.<br />One laptop.</div>
       <div style={{ marginTop: 60, opacity: logo, transform: "scale(1.6)", transformOrigin: "left center" }}><Logo color="#fff" /></div>
       <div style={{ ...micro("#ffffffa6", 20), marginTop: 30, opacity: logo }}>Maria · built on <b style={{ color: "#fff" }}>QNX 8.0</b></div>
       <div style={{ ...head(72, "#fff"), marginTop: 46, opacity: ty, transform: `translateY(${(1 - ty) * 20}px)` }}>Thank you.</div>
