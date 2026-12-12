@@ -116,8 +116,8 @@ export function Trace({ lab, dur }: { lab: Lab | null; dur: number }) {
       <Eyebrow text="The kernel trace of the hang attack, before the fixes" />
       <Sim text="Recorded from Vigil's website · real trace" />
     </div>
-    <div style={{ position: "absolute", left: X, top: Y, width: 1920 * S, height: 1080 * S, borderRadius: 24, overflow: "hidden", boxShadow: "0 40px 90px -40px #0006" }}>
-      {lab && <OffthreadVideo src={staticFile("rec/v3/lab.mp4")} muted style={{ width: "100%", height: "100%" }} />}
+    <div style={{ position: "absolute", left: X, top: Y, width: 1920 * S, height: 890 * S, borderRadius: 24, overflow: "hidden"   /* cropped under the lab: the next section stays out */, boxShadow: "0 40px 90px -40px #0006" }}>
+      {lab && <OffthreadVideo src={staticFile("rec/v3/lab.mp4")} muted style={{ width: 1920 * S, height: 1080 * S }} />}
     </div>
     {lab?.boxes.lane && <Callout {...tr(lab.boxes.lane)} label="joint_sensor frozen: the loop waits on it" tone="bad" at={sec(3)} until={sec(8)} side="top" />}
     {/* no tag here: the page itself prints the number, and a tag would cover it */}
