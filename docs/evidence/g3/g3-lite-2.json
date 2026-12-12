@@ -1,0 +1,268 @@
+{
+  "run": "g3-lite-2",
+  "mode": "lite (-F1 -F2: no kernel calls, no interrupts)",
+  "label": "QEMU x86_64, software emulation, Windows host. SIMULATION. Not a QNX benchmark.",
+  "trace": {
+    "cycles_per_sec": 3185053486,
+    "events": 74331,
+    "duration_ms": 23008.6,
+    "qnx": "QNX 8.0.0 2026/10/30-09:10:05EDT",
+    "cpus": 2,
+    "tracelogger": "tracelogger -w -F1 -F2 -s 23 -f /tmp/g3-lite-2.kev",
+    "buffers": 141,
+    "gaps": 0
+  },
+  "target": {
+    "process": "arm_ctl",
+    "pid": 569364,
+    "period_us": 100000,
+    "pids_found": 1,
+    "timer_fires": 231,
+    "steps": 230,
+    "timer_eras": 1,
+    "timer_rearm_evidence": "none in trace (one era assumed)",
+    "off_grid_expiries": 0
+  },
+  "marks": [
+    {
+      "label": "start",
+      "at_ms": 2921.8
+    },
+    {
+      "label": "baseline",
+      "at_ms": 3249.4
+    },
+    {
+      "label": "storm_1cpu_p30",
+      "at_ms": 7319.5
+    },
+    {
+      "label": "hang_sensor",
+      "at_ms": 11894.2
+    },
+    {
+      "label": "storm_2cpu_p20",
+      "at_ms": 15504.8
+    },
+    {
+      "label": "end",
+      "at_ms": 20098.3
+    }
+  ],
+  "messages_found": 10,
+  "messages_expected": 10,
+  "marks_missing": [],
+  "phases": [
+    {
+      "phase": "baseline",
+      "attack": null,
+      "arm_ctl": {
+        "cycles": 41,
+        "misses": 0,
+        "max_late_us": 16126
+      },
+      "trace_at_messages": {
+        "cycles": 41,
+        "misses": 0,
+        "max_late_us": 15790
+      },
+      "trace_at_marks": {
+        "cycles": 41,
+        "misses": 0,
+        "max_late_us": 15790
+      },
+      "trace_at_marks_detail": {
+        "lateness_us": {
+          "min": 316,
+          "p50": 5169,
+          "p99": 15790,
+          "max": 15790
+        },
+        "step_run_us": {
+          "min": 321,
+          "p50": 531,
+          "p99": 1724,
+          "max": 1724
+        },
+        "hist": [
+          0,
+          0,
+          1,
+          2,
+          4,
+          13,
+          10,
+          11
+        ],
+        "from_ms": 3249.4,
+        "to_ms": 7319.5
+      }
+    },
+    {
+      "phase": "storm_1cpu_p30",
+      "attack": "storm 30 1 4000",
+      "arm_ctl": {
+        "cycles": 45,
+        "misses": 0,
+        "max_late_us": 35552
+      },
+      "trace_at_messages": {
+        "cycles": 45,
+        "misses": 0,
+        "max_late_us": 35220
+      },
+      "trace_at_marks": {
+        "cycles": 45,
+        "misses": 0,
+        "max_late_us": 35220
+      },
+      "trace_at_marks_detail": {
+        "lateness_us": {
+          "min": 614,
+          "p50": 7542,
+          "p99": 35220,
+          "max": 35220
+        },
+        "step_run_us": {
+          "min": 269,
+          "p50": 426,
+          "p99": 2219,
+          "max": 2219
+        },
+        "hist": [
+          0,
+          0,
+          0,
+          3,
+          0,
+          11,
+          20,
+          11
+        ],
+        "from_ms": 7319.5,
+        "to_ms": 11894.2
+      }
+    },
+    {
+      "phase": "hang_sensor",
+      "attack": "hang joint_sensor 3000",
+      "arm_ctl": {
+        "cycles": 36,
+        "misses": 30,
+        "max_late_us": 2894070
+      },
+      "trace_at_messages": {
+        "cycles": 36,
+        "misses": 30,
+        "max_late_us": 2893747
+      },
+      "trace_at_marks": {
+        "cycles": 36,
+        "misses": 30,
+        "max_late_us": 2893747
+      },
+      "trace_at_marks_detail": {
+        "lateness_us": {
+          "min": 540,
+          "p50": 3002,
+          "p99": 2893747,
+          "max": 2893747
+        },
+        "step_run_us": {
+          "min": 181,
+          "p50": 538,
+          "p99": 2992693,
+          "max": 2992693
+        },
+        "hist": [
+          0,
+          0,
+          0,
+          2,
+          1,
+          2,
+          1,
+          1
+        ],
+        "from_ms": 11894.2,
+        "to_ms": 15504.8
+      }
+    },
+    {
+      "phase": "storm_2cpu_p20",
+      "attack": "storm 20 2 4000",
+      "arm_ctl": {
+        "cycles": 46,
+        "misses": 40,
+        "max_late_us": 3990022
+      },
+      "trace_at_messages": {
+        "cycles": 46,
+        "misses": 39,
+        "max_late_us": 3989679
+      },
+      "trace_at_marks": {
+        "cycles": 46,
+        "misses": 39,
+        "max_late_us": 3989679
+      },
+      "trace_at_marks_detail": {
+        "lateness_us": {
+          "min": 0,
+          "p50": 8614,
+          "p99": 3989679,
+          "max": 3989679
+        },
+        "step_run_us": {
+          "min": 8,
+          "p50": 518,
+          "p99": 747,
+          "max": 747
+        },
+        "hist": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          3,
+          2
+        ],
+        "from_ms": 15504.8,
+        "to_ms": 20098.3
+      }
+    }
+  ],
+  "verdict": {
+    "at_messages_identical": 3,
+    "at_marks_identical": 3,
+    "of": 4
+  },
+  "kev_bytes": 2265595,
+  "counters_raw": [
+    {
+      "note": "reading before the first phase (unused)"
+    },
+    {
+      "cycles": 41,
+      "misses": 0,
+      "max_late_us": 16126
+    },
+    {
+      "cycles": 45,
+      "misses": 0,
+      "max_late_us": 35552
+    },
+    {
+      "cycles": 36,
+      "misses": 30,
+      "max_late_us": 2894070
+    },
+    {
+      "cycles": 46,
+      "misses": 40,
+      "max_late_us": 3990022
+    }
+  ]
+}

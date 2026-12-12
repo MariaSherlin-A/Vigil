@@ -7,6 +7,8 @@
 ## v3 G1: can a QNX kernel trace measure deadlines without changing the program? (12 Dec 2026)
 
 **Verdict: yes. Vigil v3 measures from kernel traces; the `vigil_tick()` fallback is not needed.**
+*(Re-checked after G3 refined the step rules: the mirror method is still 149/149. The generic method is 148/149;
+the last checkpoint of run 2's window A reads 69 misses against arm_ctl's 68. See G3 for why.)*
 At every one of 149 checkpoints over two runs, the deadline counts computed only from the kernel trace
 were identical to the counts arm_ctl keeps about itself. The worst-lateness figure agreed within 68 µs.
 
@@ -47,9 +49,11 @@ Trace events used: `SYSTEM :TIMER pid:X` (timer expiry), `COMM :REC_PULSE pid:X`
 - Size: run 1 was 9.9 MB, 245,976 events in 26 s; run 2 was 10.8 MB, 267,122 events (full wide trace, every class).
 
 ### What the test taught us (each one changes the design)
-1. **Polling the target changes the result.** In window A, 99.1 % (run 1) and 89.5 % (run 2) of arm_ctl's steps
-   started within 2 ms after the agent sent it a message. In window B the share was 25.9 % and 27.7 %, roughly what you'd
-   expect from the agent's 250 ms timer lining up with the arm's 100 ms timer. The agent runs at priority 40, and while
+1. **Polling the target changes the result.** In window A, 100 % (run 1, 77 of 77) and 93.4 % (run 2, 71 of 76) of
+   arm_ctl's steps started within 2 ms after the agent sent it a message. In window B the share was 7.6 % and 9.3 %.
+   (First published here as 99.1 / 89.5 % against 25.9 / 27.7 %. Those counts still included the disconnect pulses that
+   follow every poll, which G3 showed are not steps. The corrected figures come from the final step rules,
+   `docs/evidence/g1/*-observer.json`.) The agent runs at priority 40, and while
    arm_ctl serves a message it runs at the sender's priority (QNX priority inheritance). So in the bad setup the starved
    arm mostly ran *because Vigil polled it*. The v1/v2 numbers, measured by polling, hid part of the failure.
    **Rule for v3: no polling of the target during an attack. Measure from the trace only.** (`runner/g1-observer.mjs`)
@@ -70,6 +74,74 @@ Trace events used: `SYSTEM :TIMER pid:X` (timer expiry), `COMM :REC_PULSE pid:X`
 - Single-threaded periodic loop driven by a timer pulse. A thread woken another way (a semaphore, a condvar,
   `InterruptWait`) needs another start event. This is not done yet; the report will say which wake source was used.
 - Numbers are from QEMU in software emulation on a Windows host, which stalls the guest at times. They are not hardware figures and not QNX benchmarks.
+
+## v3 G3: measuring attacks from the trace, with no polling (12 Dec 2026)
+
+**Result:** per attack phase, cycles (periods due) computed from the kernel trace were identical to arm_ctl's own
+counters in 12 of 12 phases. Misses were identical in 11 of 12; the one difference is a single miss.
+Together with G1: cycles agree at all 161 comparison points, and misses differ by one at 2 of them.
+
+### How a measured run works now
+- The runner tells the agent `quiet on`, so nothing polls the target during the run (G1 lesson 1).
+- `trace <s> <name>`: the agent starts `tracelogger` at priority 50 and uploads the .kev with `curl -T` when it ends
+  (`target/agent_atk.c` `atk_trace`, `start_upload`). The file is deleted from the target after a successful upload.
+  Default mode is **lite**: `-F1 -F2` turns off the kernel-call and interrupt classes. `full` keeps every class.
+- `mark <phase>`: the agent writes a user string event into the same kernel trace (`TraceEvent(_NTO_TRACE_INSERTUSRSTREVENT, 86, label)`).
+  So the attack phases are inside QNX's own evidence. traceprinter shows them as `USREVENT :EVENT:86`.
+  The agent's slog2 lines also appear in the trace as `SYSTEM :SLOG2`.
+- Host: `runner/lib/agent.mjs` (TCP client), `runner/lib/receiver.mjs` (upload receiver, 127.0.0.1:8765),
+  `runner/lib/measure.mjs` (traceprinter, then phases), `runner/measure-cli.mjs`.
+
+### The validation (`runner/g3-validate.mjs`, `docs/evidence/g3/`)
+One traced run of 23 s with four phases: baseline; storm 1 CPU at priority 30; hang joint_sensor for 3 s; storm 2 CPUs at priority 20.
+At each phase edge the runner sends `mark`, then `stats` (one read of arm_ctl's counters), then `reset`, then the attack.
+The trace is cut where arm_ctl replied to `stats` and `reset` (its `REPLY_MESSAGE`), so each phase covers exactly
+the interval arm_ctl's own counters covered. The trace is also cut at the marks, which is what reports use.
+
+| Run | Mode | baseline | storm 1 CPU p30 | hang sensor 3 s | storm 2 CPU p20 |
+|---|---|---|---|---|---|
+| lite-1 | arm_ctl / trace | 40/0 / 40/0 | 46/0 / 46/0 | 36/30 / 36/30 | 46/40 / 46/40 |
+| lite-2 | arm_ctl / trace | 41/0 / 41/0 | 45/0 / 45/0 | 36/30 / 36/30 | 46/40 / **46/39** |
+| full-1 | arm_ctl / trace | 40/0 / 40/0 | 46/0 / 46/0 | 36/29 / 36/29 | 46/40 / 46/40 |
+
+(cycles/misses; trace cut at arm_ctl's replies.) Cut at the marks, cycles move by at most 1 at a phase edge, because a step
+can fall between a mark and the reply after it. No buffers lost in any run.
+- Size for 23 s: lite 2.26 MB / 74,029 events, full 4.56 MB / 120,547 events.
+- **What the attacks found** on the simulated arm (QEMU, 100 ms period, arm at priority 12):
+  - a storm on 1 CPU above the arm costs no deadlines, because the arm runs on the other CPU;
+  - a storm on both CPUs costs 39 to 40 deadlines in 4 s;
+  - **a 3 s hang of joint_sensor costs 29 to 30 deadlines**: arm_ctl's own read from the frozen driver blocks it.
+    So a hung driver is not only invisible to the crash supervisor; it stalls the safety loop. This feeds G4.
+
+### Why the one difference
+arm_ctl counts a pulse that arrives within 10 % of a period before a deadline as belonging to the next period (its own slack rule).
+The generic base, taken from the kernel's timer expiries, sits up to one clock tick (≤ 1 ms) after arm_ctl's own base
+(measured in G1: 0.4 to 1.0 ms). In lite-2 a catch-up step landed 10.3 ms before a deadline by the trace's base, which is
+under 10 ms by arm_ctl's. So the two put it in neighbouring periods: cycles stay equal and one miss moves.
+Vigil reports this tolerance; it does not shift its base to hide it.
+
+### What the real runs taught (each one is now a rule in `runner/lib/steps.mjs`, with a unit test)
+1. **Only timer pulses start a step.** A client's `name_close()` sends the server a disconnect pulse. Counting it made fake steps.
+   A step now starts only on a pulse received on the timer's connection (the `scoid` of `SND_PULSE_EXE`).
+2. **A step ends when the thread goes back for its next item** (its MsgReceive call in a full trace, the next pulse or message
+   it receives, or blocking). Waiting for a block alone missed the late finish of the step stuck on the frozen sensor:
+   when it returned, 29 pulses were queued, so it never blocked.
+3. **Timer re-arms only from `timer_settime`.** Under QEMU, timer expiries jitter by tens of ms once both vCPUs are busy
+   (88 to 132 ms intervals seen). Two rules that tried to detect a re-arm from expiry times both split runs that had none,
+   and corrupted the counts. Now eras split only at the program's own `timer_settime` calls (full trace). A lite trace is
+   one era, and `off_grid_expiries` in the result warns if expiries look re-armed.
+4. **"Started work" without kernel calls.** The G1 preemption rule needs to know whether the thread had started its own code.
+   In a lite trace this is shown by events only the thread itself can cause (`SND_MESSAGE`, `SND_PULSE`, `REPLY_MESSAGE`).
+5. **Marks: wait, and decode words.** User events sent in about the first 1.5 s after tracelogger starts were lost while kernel
+   events were kept, so the runner waits 3 s and writes a throwaway `start` mark. A label whose length is a multiple of 4
+   ("baseline") is stored without its NUL, and traceprinter then prints no `STR:`. The label is decoded from the data words.
+   A run with a missing phase mark is a harness error, not a result (G6).
+6. `-Werror` caught a possible string truncation in the new upload code (`-Wformat-truncation`). Fixed with explicit field widths.
+
+**Tests:** `node --test runner/test/`: 9 pass (trace reader and deadline rules, from hand-written traceprinter excerpts).
+
+**Limits:** a target that re-arms its own timer during a lite trace is measured on its first grid (use `full`).
+One thread per target, woken by a timer pulse. The generic lateness reads up to one clock tick low.
 
 ## v3 G2: the attack tools (12 Dec 2026)
 

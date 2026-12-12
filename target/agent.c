@@ -18,6 +18,10 @@
  *                                untrusted security type and user (vg_storm)
  *   probe [as <type>] [uid <n>]  launch Vigil's probe as that type (vg_probe)
  *   status | release             list / stop every running attack
+ *   trace <s> <name> [full]      kernel trace for s seconds, then upload to the host
+ *   mark <label>                 a labelled user event in the running trace
+ *   quiet on|off | stats         stop / start the 4-per-second polling; one poll now
+ *                                (polling changes what is measured: see NOTES, G1)
  *   Simulated arm demo: prio arm N | prio ai N | load on | load off | reset
  *                       crash sensor | lock test
  * When the laptop disconnects, every attack it started is released at once.
@@ -26,7 +30,7 @@
  * the port to 127.0.0.1 on the laptop and nowhere else, and /dev/vigil is
  * root-only (mode 0600).
  *
- * Usage: agent [-P port]
+ * Usage: agent [-P port] [-U upload_url]   (default http://10.0.2.2:8765)
  */
 #include <arpa/inet.h>
 #include <errno.h>
@@ -52,6 +56,7 @@ static char big[32768];             /* process-map line */
  * commands and write to the laptop. */
 static pthread_mutex_t g_lock = PTHREAD_MUTEX_INITIALIZER;
 static volatile sig_atomic_t quit_now;
+static int quiet;                   /* 1: no periodic polling of the target (during a measured run) */
 
 static unsigned long long now_ms(void)
 {
@@ -245,6 +250,19 @@ static void run_command(const char *line, char *out, size_t len, int origin)
         (void)atk_storm(a, b, c, type, uid, origin, out, len);
     } else if (strcmp(tok[0], "probe") == 0 && options(tok, n, 1, &type, &uid)) {
         (void)atk_probe(type, uid, origin, out, len);
+    } else if ((n == 3 || n == 4) && strcmp(tok[0], "trace") == 0 &&
+               num(tok[1], 1, VG_MAX_TRACE_S, &a) && ok_name(tok[2]) &&
+               (n == 3 || strcmp(tok[3], "full") == 0)) {
+        (void)atk_trace(a, tok[2], n == 4, origin, out, len);
+    } else if (n == 2 && strcmp(tok[0], "mark") == 0 && ok_name(tok[1])) {
+        (void)atk_mark(tok[1], out, len);
+    } else if (n == 2 && strcmp(tok[0], "quiet") == 0 &&
+               (strcmp(tok[1], "on") == 0 || strcmp(tok[1], "off") == 0)) {
+        quiet = strcmp(tok[1], "on") == 0;
+        event_into(out, len, quiet ? "quiet on" : "quiet off", EOK);
+    } else if (n == 1 && strcmp(tok[0], "stats") == 0) {
+        send_tick();                        /* exactly one poll, now */
+        event_into(out, len, "stats", EOK);
     } else if (n == 1 && strcmp(tok[0], "status") == 0) {
         (void)atk_status(out, len);
     } else if (n == 1 && strcmp(tok[0], "release") == 0) {
@@ -341,9 +359,11 @@ static void read_commands(void)
 int main(int argc, char *argv[])
 {
     int port = 5050, opt, on = 1;
-    while ((opt = getopt(argc, argv, "P:")) != -1) {
+    while ((opt = getopt(argc, argv, "P:U:")) != -1) {
         if (opt == 'P') {
             port = atoi(optarg);
+        } else if (opt == 'U') {
+            atk_set_upload(optarg);         /* where traces are uploaded */
         }
     }
     if (port < 1 || port > 65535) {
@@ -406,6 +426,7 @@ int main(int argc, char *argv[])
         if (ready > 0 && FD_ISSET(watch, &rd)) {
             if (watch == srv) {
                 client = accept(srv, NULL, NULL);
+                quiet = 0;                  /* every new client starts with live data */
                 if (client >= 0) {
                     put("{\"type\":\"hello\",\"label\":\"SIMULATION - drives no hardware\"}\n");
                 }
@@ -418,11 +439,11 @@ int main(int argc, char *argv[])
         }
         atk_reap(put_line);
         unsigned long long t = now_ms();
-        if (client >= 0 && t >= next_tick) {
+        if (client >= 0 && !quiet && t >= next_tick) {
             next_tick = t + 250;
             send_tick();
         }
-        if (client >= 0 && t >= next_map) {
+        if (client >= 0 && !quiet && t >= next_map) {
             next_map = t + 1000;
             if (sys_proc_json(big, sizeof(big)) == EOK) {
                 put(big);

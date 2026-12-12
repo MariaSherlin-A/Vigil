@@ -12,6 +12,9 @@
 #include <sys/iomsg.h>
 
 #define VG_BIN          "/system/bin/"      /* where the image installs our programs  */
+#define VG_SYS_BIN      "/system/bin/"      /* QNX tools we use: tracelogger, curl     */
+#define VG_MARK_CODE    0x56                /* user event code of Vigil phase marks    */
+#define VG_MAX_TRACE_S  120                 /* longest trace the agent will record     */
 #define VG_MAX_MS       60000               /* no attack may last longer than this     */
 #define VG_NAME_MAX     32                  /* process and type names, with the NUL    */
 #define VG_CMD_MAX      128                 /* one command line, with the NUL          */

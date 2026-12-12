@@ -25,7 +25,9 @@
 #include <string.h>
 #include <time.h>
 #include <unistd.h>
+#include <sys/neutrino.h>
 #include <sys/slog2.h>
+#include <sys/trace.h>
 #include <sys/wait.h>
 #include <secpol/secpol.h>
 #include "agent_atk.h"
@@ -41,13 +43,16 @@ typedef struct {
     int      origin;
     pid_t    helper;
     pid_t    target;            /* hang only: the frozen process */
-    char     kind[8];           /* hang | storm | probe */
+    char     kind[8];           /* hang | storm | probe | trace | upload */
+    char     file[64];          /* trace / upload: the .kev on the target */
+    char     name[VG_NAME_MAX]; /* trace / upload: the capture name      */
     char     what[64];
     uint64_t t0_ms;
 } atk_t;
 
 static atk_t atks[ATK_MAX];
 static int pipe_r = -1, pipe_w = -1;
+static char upload_url[96] = "http://10.0.2.2:8765";   /* QEMU user net: the host */
 static slog2_buffer_t slog_buf;
 static int slog_ok;
 
@@ -119,11 +124,9 @@ static atk_t *slot(void)
 
 /* Start one helper. type: security type name or NULL; uid: 0 = keep root.
  * *policy_applied says whether a policy was in force to apply the type. */
-static int spawn_tool(const char *tool, char *const argv[], const char *type, long uid,
-                      pid_t *pid, int *policy_applied)
+static int spawn_path(const char *path, char *const argv[], const char *type, long uid,
+                      int prio, pid_t *pid, int *policy_applied)
 {
-    char path[64];
-    snprintf(path, sizeof(path), VG_BIN "%s", tool);
     posix_spawnattr_t at;
     posix_spawn_file_actions_t fa;
     int rc = posix_spawnattr_init(&at);
@@ -140,6 +143,21 @@ static int spawn_tool(const char *tool, char *const argv[], const char *type, lo
     if (rc == EOK && uid > 0) {
         rc = posix_spawnattr_setcred(&at, (uid_t)uid, (gid_t)uid);
         xf |= POSIX_SPAWN_SETCRED;
+    }
+    if (rc == EOK && prio > 0) {                /* e.g. tracelogger above any storm */
+        struct sched_param sp = { .sched_priority = prio };
+        rc = posix_spawnattr_setschedparam(&at, &sp);
+        if (rc == EOK) {
+            rc = posix_spawnattr_setschedpolicy(&at, SCHED_RR);
+        }
+        if (rc == EOK) {
+            short fl = 0;
+            rc = posix_spawnattr_getflags(&at, &fl);
+            if (rc == EOK) {
+                rc = posix_spawnattr_setflags(&at, fl | POSIX_SPAWN_SETSCHEDPARAM |
+                                                   POSIX_SPAWN_SETSCHEDULER);
+            }
+        }
     }
     if (rc == EOK) {
         rc = posix_spawnattr_setxflags(&at, xf);
@@ -159,6 +177,14 @@ static int spawn_tool(const char *tool, char *const argv[], const char *type, lo
     (void)posix_spawn_file_actions_destroy(&fa);
     (void)posix_spawnattr_destroy(&at);
     return rc;
+}
+
+static int spawn_tool(const char *tool, char *const argv[], const char *type, long uid,
+                      pid_t *pid, int *policy_applied)
+{
+    char path[64];
+    snprintf(path, sizeof(path), VG_BIN "%s", tool);
+    return spawn_path(path, argv, type, uid, 0, pid, policy_applied);
 }
 
 /* Append a JSON result for a started attack. */
@@ -261,6 +287,90 @@ int atk_probe(const char *type, long uid, int origin, char *out, size_t len)
     return started(out, len, rc, "probe", helper, 0, type, uid, policy);
 }
 
+void atk_set_upload(const char *url)
+{
+    snprintf(upload_url, sizeof(upload_url), "%s", url);
+}
+
+/* Kernel trace for `seconds`, then upload to the host (see atk_reap). tracelogger runs at
+ * priority 50 so a storm below it cannot starve it into losing events (G1). */
+int atk_trace(long seconds, const char *name, int full, int origin, char *out, size_t len)
+{
+    char what[64], file[64], secs[16];
+    pid_t helper = 0;
+    int policy = 0;
+    snprintf(what, sizeof(what), "trace %ld %s", seconds, name);
+    snprintf(file, sizeof(file), "/tmp/%s.kev", name);
+    snprintf(secs, sizeof(secs), "%ld", seconds);
+    for (int i = 0; i < ATK_MAX; i++) {
+        if (atks[i].used && strcmp(atks[i].kind, "trace") == 0) {
+            return started(out, len, EBUSY, what, 0, 0, NULL, 0, 0);   /* one at a time */
+        }
+    }
+    /* full: every class (as in G1). Default: kernel calls and interrupts off (-F1, -F2),
+     * which keeps thread states, timers, pulses, messages and our marks. */
+    char *argv_full[] = { "tracelogger", "-w", "-s", secs, "-f", file, NULL };
+    char *argv_lite[] = { "tracelogger", "-w", "-F1", "-F2", "-s", secs, "-f", file, NULL };
+    int rc = spawn_path(VG_SYS_BIN "tracelogger", full ? argv_full : argv_lite, NULL, 0, 50,
+                        &helper, &policy);
+    if (rc == EOK) {
+        rc = track("trace", what, helper, 0, origin);
+    }
+    if (rc == EOK) {
+        for (int i = 0; i < ATK_MAX; i++) {
+            if (atks[i].used && atks[i].helper == helper) {
+                snprintf(atks[i].file, sizeof(atks[i].file), "%s", file);
+                snprintf(atks[i].name, sizeof(atks[i].name), "%s", name);
+            }
+        }
+    }
+    return started(out, len, rc, what, helper, 0, NULL, 0, policy);
+}
+
+/* After a trace: curl -T the file to the host's receiver. */
+static void start_upload(const atk_t *done, void (*emit)(const char *line))
+{
+    /* Copy first: track() below may reuse the finished trace's slot (`done`). */
+    const atk_t copy = *done;
+    const atk_t *t = &copy;
+    char url[192], what[64];
+    pid_t helper = 0;
+    int policy = 0;
+    snprintf(url, sizeof(url), "%.95s/%.31s.kev", upload_url, t->name);
+    snprintf(what, sizeof(what), "upload %.31s", t->name);
+    char file[64];
+    snprintf(file, sizeof(file), "%.63s", t->file);
+    char *argv[] = { "curl", "-s", "-f", "-m", "120", "-T", file, url, NULL };
+    int rc = spawn_path(VG_SYS_BIN "curl", argv, NULL, 0, 0, &helper, &policy);
+    if (rc == EOK) {
+        rc = track("upload", what, helper, 0, t->origin);
+    }
+    if (rc == EOK) {
+        for (int i = 0; i < ATK_MAX; i++) {
+            if (atks[i].used && atks[i].helper == helper) {
+                snprintf(atks[i].file, sizeof(atks[i].file), "%.63s", t->file);
+                snprintf(atks[i].name, sizeof(atks[i].name), "%.31s", t->name);
+            }
+        }
+    }
+    char line[256], tagged[272];
+    started(line, sizeof(line), rc, what, helper, 0, NULL, 0, 0);
+    /* Not a reply to a command: tag it "auto" so the host does not take it for one. */
+    snprintf(tagged, sizeof(tagged), "{\"type\":\"auto\",%s", line + strlen("{\"type\":\"attack\","));
+    emit(tagged);
+}
+
+int atk_mark(const char *label, char *out, size_t len)
+{
+    /* A user string event in the kernel trace: the attack phases live inside QNX's own
+     * evidence. Returns quietly if no trace is running. */
+    int rc = (TraceEvent(_NTO_TRACE_INSERTUSRSTREVENT, VG_MARK_CODE, label) == -1) ? errno : EOK;
+    snprintf(out, len, "{\"type\":\"mark\",\"t_ms\":%llu,\"label\":\"%s\",\"ok\":true,"
+             "\"in_trace\":%s}", (unsigned long long)now_ms(), label, rc == EOK ? "true" : "false");
+    atk_log("mark %s", label);
+    return EOK;
+}
+
 int atk_status(char *out, size_t len)
 {
     size_t pos = (size_t)snprintf(out, len, "{\"type\":\"status\",\"t_ms\":%llu,\"running\":[",
@@ -334,6 +444,11 @@ void atk_reap(void (*emit)(const char *line))
                     rescued ? " (target resumed by the agent)" : "");
             emit(line);
             a->used = 0;
+            if (strcmp(a->kind, "trace") == 0 && code == 0) {
+                start_upload(a, emit);
+            } else if (strcmp(a->kind, "upload") == 0 && code == 0 && a->file[0] != '\0') {
+                (void)unlink(a->file);          /* uploaded: free the target's /tmp */
+            }
         }
     }
 }

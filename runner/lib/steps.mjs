@@ -3,8 +3,10 @@
 //
 // From the trace we take, for the target process:
 //   timer expiry   SYSTEM :TIMER pid:<target>          (the kernel fired its periodic timer)
-//   step start     COMM   :REC_PULSE pid:<target>      (the thread received the timer pulse)
-//   step end       THREAD :THRECEIVE pid:<target>      (it blocked again, waiting for the next)
+//   step start     COMM   :REC_PULSE pid:<target>      (the thread received the timer pulse;
+//                  only on the timer's connection, from SND_PULSE_EXE scoid)
+//   step end       the thread goes back for its next item: its MsgReceive call (full trace),
+//                  the next pulse/message it receives, or THREAD :THRECEIVE (it blocked)
 //
 // Deadline rule (the same one arm_ctl applies to itself, so the two can be compared):
 //   step n is due at base + n * period. Lateness = start - due.
@@ -18,12 +20,24 @@
 
 export const HIST_EDGES_US = [100, 250, 500, 1000, 2000, 5000, 10000];
 
+// COMM events that only the running thread itself can cause (not interrupt-driven deliveries).
+const ACTIVITY = new Set(['SND_MESSAGE', 'SND_PULSE', 'REPLY_MESSAGE', 'SND_PULSE_DIS']);
+
 // Walk the timeline once and collect everything the target did.
 export function collect(events, pid) {
   const running = new Map();            // cpu -> "pid/tid" now on that CPU
   const out = { fires: [], steps: [], msgs: [], settimes: [], tid: null };
   const pendingMsg = new Map();         // cpu -> time of REC_MESSAGE for the target
+  let timerScoid = null;
   let open = null;                      // step in progress
+  // A step ends the first time the thread goes back for its next item: its MsgReceive call
+  // (full trace), the next pulse or message it receives, or blocking (THRECEIVE). Waiting for
+  // a block alone missed steps that ran straight on into queued pulses (seen in G3's hang).
+  const close = (t) => {
+    open.end = t;
+    out.steps.push(open);
+    open = null;
+  };
   for (const e of events) {
     const epid = e.f.pid !== undefined ? Number(e.f.pid) : null;
     if (e.cls === 'THREAD' && e.name === 'THRUNNING') {
@@ -38,20 +52,24 @@ export function collect(events, pid) {
     const mine = (running.get(e.cpu) || '').startsWith(pid + '/');
     if (e.cls === 'SYSTEM' && e.name === 'TIMER' && epid === pid) {
       out.fires.push(e.t);
-    } else if (e.cls === 'COMM' && e.name === 'REC_PULSE' && epid === pid) {
-      if (open) out.steps.push(open);   // never blocked in between: close at the next start
+    } else if (e.cls === 'COMM' && e.name === 'SND_PULSE_EXE' && epid === pid) {
+      timerScoid = e.f.scoid;           // the connection the kernel delivers timer pulses on
+    } else if (e.cls === 'COMM' && e.name === 'REC_PULSE' && epid === pid &&
+               (timerScoid === null || e.f.scoid === timerScoid)) {
+      // Only timer pulses start a step. Other pulses (e.g. the disconnect pulse a client's
+      // name_close() sends) are not work; counting them made fake steps (seen in G3).
+      if (open) close(e.t);             // went straight on to the next pulse: that ends the step
       // resume: if the thread is preempted after receiving the pulse but before its first
       // kernel call, its own code has not run yet, so its step really starts when it runs again.
       open = { start: e.t, end: null, calls: 0, preempted: false, resume: null };
       const r = running.get(e.cpu);
       if (r) out.tid = r.split('/')[1];
     } else if (e.cls === 'THREAD' && e.name === 'THRECEIVE' && epid === pid) {
-      if (open && (out.tid === null || String(e.f.tid) === out.tid)) {
-        open.end = e.t;
-        out.steps.push(open);
-        open = null;
-      }
+      if (open && (out.tid === null || String(e.f.tid) === out.tid)) close(e.t);
+    } else if (e.cls === 'COMM' && e.name === 'REC_PULSE' && epid === pid) {
+      if (open) close(e.t);             // another kind of pulse: the thread is back in MsgReceive
     } else if (e.cls === 'COMM' && e.name === 'REC_MESSAGE' && epid === pid) {
+      if (open) close(e.t);             // a message: likewise
       pendingMsg.set(e.cpu, e.t);       // the target received a message; its contents follow
     } else if (pendingMsg.has(e.cpu) && e.cls === 'KER_EXIT' && e.name.startsWith('MSG_RECEIVEV')) {
       // Only a MsgReceive return that follows REC_MESSAGE pid:<target> on the same CPU is ours.
@@ -59,8 +77,13 @@ export function collect(events, pid) {
       if (e.f.rmsg0 !== undefined) out.msgs.push({ t: pendingMsg.get(e.cpu), type: e.f.rmsg0 & 0xffff });
       pendingMsg.delete(e.cpu);
     } else if (mine && e.cls === 'KER_CALL') {
-      if (open && !e.name.startsWith('MSG_RECEIVE')) open.calls++;
+      if (open && e.name.startsWith('MSG_RECEIVE')) close(e.t);   // full trace: exact end
+      else if (open) open.calls++;
       if (e.name.startsWith('TIMER_SETTIME')) out.settimes.push(e.t);
+    } else if (mine && open && e.cls === 'COMM' && ACTIVITY.has(e.name)) {
+      // The thread's own code is running (it sent something). Used when the trace has no
+      // kernel-call class (tracelogger -F1), so the preemption rule still works.
+      open.calls++;
     }
   }
   if (open) out.steps.push(open);
@@ -113,4 +136,87 @@ export function percentile(sorted, p) {
   if (sorted.length === 0) return null;
   const i = Math.min(sorted.length - 1, Math.ceil((p / 100) * sorted.length) - 1);
   return sorted[Math.max(0, i)];
+}
+
+// Split the timer expiries into eras: a new era starts where the program re-armed its timer,
+// shown by its own timer_settime calls (KER_CALL, only in a full trace). Guessing re-arms from
+// the expiry times alone was tried and failed: under QEMU, expiries jitter by tens of ms and two
+// different rules both split runs that had no re-arm (G3). Without kernel calls the whole trace
+// is one era; phaseJumps() reports expiries that look like a re-arm, as a warning only.
+export function timerEras(fires, P, settimes = []) {
+  if (fires.length === 0) return [];
+  const eras = [{ start: fires[0], fires: [] }];
+  let si = 0;
+  while (si < settimes.length && settimes[si] <= fires[0]) si++;
+  for (const f of fires) {
+    if (si < settimes.length && f > settimes[si]) {
+      eras.push({ start: f, fires: [] });
+      while (si < settimes.length && settimes[si] < f) si++;
+    }
+    eras[eras.length - 1].fires.push(f);
+  }
+  return eras.filter((e) => e.fires.length > 0);
+}
+
+// Expiries more than a quarter period off the grid of the first one (a re-arm, or heavy jitter).
+export function phaseJumps(fires, P) {
+  if (fires.length === 0) return 0;
+  let n = 0;
+  for (const f of fires) {
+    const r = (f - fires[0]) % P;
+    const off = r > P / 2n ? P - r : r;
+    if (off > P / 4n) n++;
+  }
+  return n;
+}
+
+// One record per step that counted (arm_ctl's rule, generic base per era):
+//   { t, skipped, late_us, end_late }  - t is when the step started (resume time if preempted
+//   before it did anything). skipped periods and a late finish are misses.
+export function stepRecords(steps, fires, P, cyclesPerUs, settimes = []) {
+  const eras = timerEras(fires, P, settimes);
+  const recs = [];
+  eras.forEach((era, i) => {
+    const end = i + 1 < eras.length ? eras[i + 1].start : null;
+    const base = baseFromFires(era.fires, P, era.start, end ?? era.fires[era.fires.length - 1] + 1n);
+    if (base === null) return;
+    let nDue = 0n;
+    for (const step of steps) {
+      const t = step.resume ?? step.start;
+      if (t < era.start - P || (end !== null && t >= end)) continue;
+      const nowN = (t - base + P / 10n) / P;
+      if (nowN <= nDue) continue;
+      const due = base + (nDue + 1n) * P;
+      recs.push({
+        t,
+        skipped: Number(nowN - nDue - 1n),
+        late_us: Math.floor(t > due ? Number(t - due) / cyclesPerUs : 0),
+        end_late: step.end !== null && step.end > base + (nowN + 1n) * P,
+        run_us: step.end !== null ? Number(step.end - step.start) / cyclesPerUs : null,
+      });
+      nDue = nowN;
+    }
+  });
+  return { eras: eras.length, recs };
+}
+
+// Deadline results for the records whose step started in [from, to).
+export function summarize(recs, from, to) {
+  const sel = recs.filter((r) => r.t >= from && r.t < to);
+  const hist = new Array(HIST_EDGES_US.length + 1).fill(0);
+  let cycles = 0, misses = 0;
+  const late = [], run = [];
+  for (const r of sel) {
+    cycles += r.skipped + 1;
+    misses += r.skipped + (r.end_late ? 1 : 0);
+    late.push(r.late_us);
+    if (r.run_us !== null) run.push(r.run_us);
+    let b = 0;
+    while (b < HIST_EDGES_US.length && r.late_us >= HIST_EDGES_US[b]) b++;
+    hist[b]++;
+  }
+  late.sort((a, b) => a - b);
+  run.sort((a, b) => a - b);
+  const q = (arr) => (arr.length ? { min: arr[0], p50: percentile(arr, 50), p99: percentile(arr, 99), max: arr[arr.length - 1] } : null);
+  return { cycles, misses, lateness_us: q(late), step_run_us: q(run.map((x) => Math.round(x))), hist };
 }

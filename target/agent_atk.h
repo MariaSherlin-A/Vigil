@@ -18,6 +18,14 @@ int atk_storm(long prio, long threads, long ms, const char *type, long uid, int 
 int atk_probe(const char *type, long uid, int origin, char *out, size_t len);
 int atk_status(char *out, size_t len);
 
+/* Kernel trace for `seconds` into /tmp/<name>.kev, then upload it to the host
+ * (curl -T <url>/<name>.kev). full: all event classes; else no kernel calls/interrupts. */
+int atk_trace(long seconds, const char *name, int full, int origin, char *out, size_t len);
+void atk_set_upload(const char *url);
+
+/* Put a labelled user event into the running kernel trace. */
+int atk_mark(const char *label, char *out, size_t len);
+
 /* Stop every running attack started from `origin` (or all, with origin < 0):
  * SIGTERM to each helper, and SIGCONT straight to any process a hang froze. */
 int atk_release(int origin, char *out, size_t len);
