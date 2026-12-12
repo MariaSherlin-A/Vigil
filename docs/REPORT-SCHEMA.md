@@ -68,3 +68,17 @@ it is neither folded into the misses nor hidden (an emulated timer jitters by mi
 `0` every rule held, `1` at least one `FAIL`, `2` at least one `ERROR` (an error wins over a failure).
 In `junit.xml` each result is a `<testcase classname="vigil.<target>" name="<id>">`; `FAIL` becomes
 `<failure type="vigil.finding">`, `ERROR` becomes `<error type="vigil.harness_error">`.
+
+## Timelines: `vigil-timeline/1`
+
+Beside each trace `<name>.kev` Vigil writes `<name>.timeline.json` for the report viewer
+(`vigil run` does it after measuring; `vigil timeline <dir>` re-creates them for stored evidence).
+Every value comes from the same measurement as the verdict. Times are ms from the trace's first event.
+
+| field | meaning |
+|---|---|
+| `source` | the trace file it came from |
+| `process`, `period_ms`, `rule` | the deadline process, its period and the deadline rule |
+| `marks[]` | `{label, at_ms}`: Vigil's phase marks (the moment each attack phase began) |
+| `steps[]` | one per timer expiry: `t` expiry, `s` step start (null: no step), `run_ms`, `late_ms` (start - expiry), `miss` 0/1 |
+| `lanes[]` | `{process, role, cpu_share, spans}`. `spans` are `[from_ms, to_ms, state]` at 0.1 ms resolution, state `run`, `ready` (wants a CPU), `stopped` (SIGSTOP), `gone` (no thread left); a gap means blocked (waiting). `role`: `deadline`, `stopped`, `restarted`, `ended`, `started` or `busy`, chosen from the trace alone |

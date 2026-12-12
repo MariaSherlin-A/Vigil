@@ -19,6 +19,9 @@ import { HarnessError } from './lib/session.mjs';
 import { loadContract, formatErrors, STARTER } from './lib/contract.mjs';
 import { ATTACK_FUNCS, attackId, settle } from './lib/attacks.mjs';
 import { buildReport, combineRuns, junitXml, exitCode, VIGIL_VERSION } from './lib/report.mjs';
+import { measureKev } from './lib/measure.mjs';
+import { buildTimeline, timelinePath } from './lib/timeline.mjs';
+import zlib from 'node:zlib';
 
 const HELP = `Vigil ${VIGIL_VERSION}: find where your QNX system breaks, before it does.
 
@@ -27,6 +30,7 @@ Usage:
   vigil check <contract.yaml>           check a contract; errors name the line
   vigil init [file]                     write a commented starter contract (default vigil.yaml)
   vigil agent "<command>"               send one command to the target's agent, print the reply
+  vigil timeline <evidence dir>         (re)write the viewer's timeline for each trace in a report
 
 Options for run:
   --out <dir>       where the report and evidence go (default vigil-out/<target>-<time>)
@@ -169,6 +173,41 @@ async function cmdRun(o) {
   return exitCode(results);
 }
 
+// Timelines for stored evidence: each .kev (or .kev.gz) a report names is measured again with
+// the same code as `vigil run` and written as <name>.timeline.json beside it.
+function cmdTimeline(o) {
+  const dir = o._[1];
+  if (!dir || !fs.existsSync(path.join(dir, 'report.json'))) { console.error('usage: vigil timeline <dir with report.json>'); return 2; }
+  const rep = JSON.parse(fs.readFileSync(path.join(dir, 'report.json'), 'utf8'));
+  const proc = rep.contract.deadline.process;
+  let n = 0;
+  for (const res of rep.results) for (const run of res.runs ?? []) for (const ev of run.evidence ?? []) {
+    if (!ev.endsWith('.kev')) continue;
+    const raw = path.join(dir, ev), gz = raw + '.gz';
+    let kev = raw, tmp = null;
+    if (!fs.existsSync(raw)) {
+      if (!fs.existsSync(gz)) continue;
+      tmp = path.join(os.tmpdir(), `vigil-${process.pid}-${path.basename(ev)}`);
+      fs.writeFileSync(tmp, zlib.gunzipSync(fs.readFileSync(gz)));
+      kev = tmp;
+    }
+    // squeeze traces are one per period, named ...-<period>ms.kev
+    const sq = res.attack === 'squeeze' ? /-(\d+)ms\.kev$/.exec(ev) : null;
+    const period_us = (sq ? Number(sq[1]) : rep.contract.deadline.period_ms) * 1000;
+    try {
+      const m = measureKev(kev, { process: proc, period_us });
+      const tl = buildTimeline(m, { source: path.basename(ev) });
+      fs.writeFileSync(timelinePath(raw), JSON.stringify(tl));
+      console.log(`  ${path.basename(timelinePath(raw)).padEnd(48)} ${tl.steps.length} steps, ${tl.lanes.map((l) => l.process).join(', ')}`);
+      n++;
+    } finally {
+      if (tmp) for (const f of [tmp, tmp.replace(/\.kev$/, '.txt')]) fs.rmSync(f, { force: true });
+    }
+  }
+  console.log(`${n} timeline${n === 1 ? '' : 's'} written in ${dir}`);
+  return 0;
+}
+
 function cmdCheck(o) {
   const file = o._[1];
   if (!file) { console.error('usage: vigil check <contract.yaml>'); return 2; }
@@ -212,5 +251,6 @@ else if (sub === 'run') code = await cmdRun(o);
 else if (sub === 'check') code = cmdCheck(o);
 else if (sub === 'init') code = cmdInit(o);
 else if (sub === 'agent') code = await cmdAgent(o);
+else if (sub === 'timeline') code = cmdTimeline(o);
 else { console.error(`unknown command "${sub}". Try: vigil --help`); code = 2; }
 process.exit(code);

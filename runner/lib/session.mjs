@@ -7,7 +7,9 @@
 // The trace is uploaded by the agent, printed with traceprinter and measured per phase.
 // A missing phase mark makes the run a harness error (thrown), never a result.
 import { sleep } from './agent.mjs';
+import fs from 'node:fs';
 import { measureText, printKev } from './measure.mjs';
+import { buildTimeline, timelinePath } from './timeline.mjs';
 
 export class HarnessError extends Error {}
 
@@ -40,5 +42,7 @@ export async function tracedRun({ agent, rx, name, phases, process: proc, period
   const m = measureText(text, { process: proc, period_us });
   const missing = ['start', ...phases.map((p) => p.label), 'end'].filter((l) => !m.marks.some((x) => x.label === l));
   if (missing.length) throw new HarnessError(`marks missing from the trace: ${missing.join(', ')}`);
+  // The report viewer's timeline (steps, marks, thread lanes), next to the trace it came from.
+  fs.writeFileSync(timelinePath(kev), JSON.stringify(buildTimeline(m, { source: kev.split(/[\\/]/).pop() })));
   return { kev, measure: m, finalStats, started };
 }
