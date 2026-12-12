@@ -57,11 +57,17 @@ ability network/admin allow { root };
 ability network/jailroot allow { root nonroot };
 
 # === Rules for type agent_t ============
+allow_attach agent_t {
+    /dev/vigil
+};
 allow agent_t self:ability {
+    pathspace
+    spawn
     prot_exec
     map_fixed
+    public_channel
     xprocess_query:20-22,24-25,29-30,33-34,37-38,43-44,47-48,501
-    channel_connect:io_sock_t,guardian_t,arm_ctl_t,vision_ai_t
+    channel_connect:slogger_t,devb_t,random_t,pipe_t,io_sock_t,guardian_t,arm_ctl_t,vision_ai_t
     network/jailroot
 };
 
@@ -83,6 +89,7 @@ allow console_t self:ability {
     prot_exec
     pgrp
     map_fixed
+    channel_connect:devb_t,pipe_t,agent_t
 };
 
 # === Rules for type default ============
@@ -296,6 +303,7 @@ allow io_sock_t self:ability {
     prot_exec
     interrupt:256-258
     io:0
+    signal:13
     map_fixed
     public_channel
     able_create
@@ -309,6 +317,7 @@ derive_type io_sock_t run io_sock_t__run;
 allow io_sock_t__run self:ability {
     nonroot
     getid
+    signal:13
     channel_connect:devb_t,io_usb_t
 };
 

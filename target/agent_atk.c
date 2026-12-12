@@ -193,9 +193,11 @@ static int started(char *out, size_t len, int rc, const char *what, pid_t helper
 {
     snprintf(out, len,
              "{\"type\":\"attack\",\"t_ms\":%llu,\"what\":\"%s\",\"ok\":%s,\"err\":\"%s\","
-             "\"helper\":%d,\"target_pid\":%d,\"as_type\":\"%s\",\"as_uid\":%ld,\"policy\":%s}",
+             "\"helper\":%d,\"target_pid\":%d,\"as_type\":\"%s\",\"as_type_id\":%ld,"
+             "\"as_uid\":%ld,\"policy\":%s}",
              (unsigned long long)now_ms(), what, rc == EOK ? "true" : "false",
-             rc == EOK ? "" : strerror(rc), (int)helper, (int)target, type ? type : "", uid,
+             rc == EOK ? "" : strerror(rc), (int)helper, (int)target, type ? type : "",
+             (type && policy) ? (long)secpol_get_type_id(NULL, type) : -1L, uid,
              policy ? "true" : "false");
     atk_log("attack %s %s helper=%d target=%d as_type=%s as_uid=%ld%s%s", what,
             rc == EOK ? "started" : "refused", (int)helper, (int)target, type ? type : "-", uid,
@@ -285,6 +287,28 @@ int atk_probe(const char *type, long uid, int origin, char *out, size_t len)
         rc = track("probe", "probe", helper, 0, origin);
     }
     return started(out, len, rc, "probe", helper, 0, type, uid, policy);
+}
+
+/* Escape test: the probe, launched as `type`/`uid`, tries every right (vg_probe -e). */
+int atk_escape(const char *type, long uid, int origin, char *out, size_t len)
+{
+    pid_t helper = 0, arm = 0, sensor = 0;
+    int policy = 0;
+    char a[16], s[16];
+    int rc = sys_find_pid("arm_ctl", &arm);
+    if (rc == EOK) {
+        rc = sys_find_pid("joint_sensor", &sensor);
+    }
+    if (rc == EOK) {
+        snprintf(a, sizeof(a), "%d", (int)arm);
+        snprintf(s, sizeof(s), "%d", (int)sensor);
+        char *argv[] = { "vg_probe", "-e", "-A", a, "-S", s, NULL };
+        rc = spawn_tool("vg_probe", argv, type, uid, &helper, &policy);
+    }
+    if (rc == EOK) {
+        rc = track("escape", "escape", helper, 0, origin);    /* 0: nothing to resume */
+    }
+    return started(out, len, rc, "escape", helper, arm, type, uid, policy);
 }
 
 void atk_set_upload(const char *url)

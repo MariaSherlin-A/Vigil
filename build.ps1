@@ -17,7 +17,7 @@ $programs = [ordered]@{
   vg_probe    = @('vg_probe.c')
   vgctl       = @('vgctl.c')
 }
-$libs_for = @{ agent = @('-lsocket', '-lslog2', '-lsecpol'); vg_probe = @('-lsecpol') }
+$libs_for = @{ agent = @('-lsocket', '-lslog2', '-lsecpol'); vg_probe = @('-lsecpol', '-lsocket') }
 $failed = 0
 foreach ($p in $programs.Keys) {
   $src = @($programs[$p] | ForEach-Object { "$PSScriptRoot/target/$_" })

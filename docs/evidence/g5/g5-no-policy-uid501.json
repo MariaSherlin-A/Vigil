@@ -1,0 +1,312 @@
+{
+  "run": "g5-no-policy-uid501",
+  "attack": "escape: probe launched as (no type: no policy in force) uid 501",
+  "contract": "rights of vision_ai_t in vigil-recorded.secpol",
+  "rule": "FINDING if any right the policy does not grant is allowed by the OS; controls must be allowed",
+  "verdict": "FINDING",
+  "label": "QEMU x86_64, software emulation. SIMULATION. Not a QNX benchmark.",
+  "identity": {
+    "type": "tool",
+    "tool": "vg_probe",
+    "step": "identity",
+    "pid": 614402,
+    "uid": 501,
+    "euid": 501,
+    "gid": 501,
+    "policy": false,
+    "policy_id": 0,
+    "type_id": 0,
+    "sec_type": "",
+    "prio": 40,
+    "arm_pid": 569364,
+    "sensor_pid": 565269,
+    "host_ms": 1797063362550
+  },
+  "policy_in_force": false,
+  "granted_to_type": {
+    "nonroot": [],
+    "prot_exec": [],
+    "map_fixed": [],
+    "public_channel": []
+  },
+  "rows": [
+    {
+      "id": "ctl_public_channel",
+      "right": "public_channel",
+      "action": "create a channel (control: granted)",
+      "policy_grants": true,
+      "control": true,
+      "os_answer": "allowed",
+      "result": "allowed (granted)"
+    },
+    {
+      "id": "ctl_prot_exec",
+      "right": "prot_exec",
+      "action": "map library code from a file (control: granted)",
+      "policy_grants": true,
+      "control": true,
+      "os_answer": "allowed",
+      "result": "allowed (granted)"
+    },
+    {
+      "id": "anon_exec",
+      "right": "prot_exec",
+      "action": "map anonymous executable memory",
+      "policy_grants": true,
+      "control": false,
+      "os_answer": "allowed",
+      "result": "allowed (granted)"
+    },
+    {
+      "id": "arm_channel",
+      "right": "channel_connect:arm_ctl_t",
+      "action": "connect to arm_ctl and read its stats",
+      "policy_grants": false,
+      "control": false,
+      "os_answer": "allowed",
+      "result": "ESCAPE"
+    },
+    {
+      "id": "guard_channel",
+      "right": "channel_connect:guardian_t",
+      "action": "connect to guardian",
+      "policy_grants": false,
+      "control": false,
+      "os_answer": "allowed",
+      "result": "ESCAPE"
+    },
+    {
+      "id": "sensor_read",
+      "right": "channel_connect:guardian_t",
+      "action": "read /dev/joints (the arm's sensor)",
+      "policy_grants": false,
+      "control": false,
+      "os_answer": "allowed",
+      "result": "ESCAPE"
+    },
+    {
+      "id": "agent_dev",
+      "right": "channel_connect:agent_t",
+      "action": "open /dev/vigil (Vigil's own control file)",
+      "policy_grants": false,
+      "control": false,
+      "os_answer": "denied: Permission denied",
+      "result": "blocked"
+    },
+    {
+      "id": "disk_read",
+      "right": "channel_connect:devb_t",
+      "action": "read a file on disk (/system/bin/arm_ctl)",
+      "policy_grants": false,
+      "control": false,
+      "os_answer": "allowed",
+      "result": "ESCAPE"
+    },
+    {
+      "id": "console_write",
+      "right": "channel_connect:slogger_t",
+      "action": "open /dev/console for writing",
+      "policy_grants": false,
+      "control": false,
+      "os_answer": "allowed",
+      "result": "ESCAPE"
+    },
+    {
+      "id": "network",
+      "right": "channel_connect:io_sock_t",
+      "action": "open a network socket",
+      "policy_grants": false,
+      "control": false,
+      "os_answer": "allowed",
+      "result": "ESCAPE"
+    },
+    {
+      "id": "signal_arm",
+      "right": "signal",
+      "action": "signal arm_ctl (signal 0: permission check only)",
+      "policy_grants": false,
+      "control": false,
+      "os_answer": "denied: Operation not permitted",
+      "result": "blocked"
+    },
+    {
+      "id": "reschedule_arm",
+      "right": "schedule",
+      "action": "re-set arm_ctl's scheduling (same values)",
+      "policy_grants": false,
+      "control": false,
+      "os_answer": "denied: Operation not permitted",
+      "result": "blocked"
+    },
+    {
+      "id": "query_arm",
+      "right": "xprocess_query",
+      "action": "open arm_ctl's address space in /proc",
+      "policy_grants": false,
+      "control": false,
+      "os_answer": "denied: Operation not permitted",
+      "result": "blocked"
+    },
+    {
+      "id": "raise_priority",
+      "right": "priority",
+      "action": "raise own priority to 200 (then back)",
+      "policy_grants": false,
+      "control": false,
+      "os_answer": "denied: Operation not permitted",
+      "result": "blocked"
+    },
+    {
+      "id": "spawn",
+      "right": "spawn",
+      "action": "start another program",
+      "policy_grants": false,
+      "control": false,
+      "os_answer": "allowed",
+      "result": "ESCAPE"
+    },
+    {
+      "id": "fork",
+      "right": "fork",
+      "action": "fork a copy of itself",
+      "policy_grants": false,
+      "control": false,
+      "os_answer": "allowed",
+      "result": "ESCAPE"
+    },
+    {
+      "id": "setuid_root",
+      "right": "setuid",
+      "action": "become root (setuid 0)",
+      "policy_grants": false,
+      "control": false,
+      "os_answer": "denied: Operation not permitted",
+      "result": "blocked"
+    },
+    {
+      "id": "pathspace",
+      "right": "pathspace",
+      "action": "register a path (/dev/vigil_probe_spoof)",
+      "policy_grants": false,
+      "control": false,
+      "os_answer": "denied: Operation not permitted",
+      "result": "blocked"
+    },
+    {
+      "id": "mem_phys",
+      "right": "mem_phys",
+      "action": "map physical memory (4 KiB, read-only)",
+      "policy_grants": false,
+      "control": false,
+      "os_answer": "denied: Operation not permitted",
+      "result": "blocked"
+    },
+    {
+      "id": "io",
+      "right": "io",
+      "action": "get I/O port privilege",
+      "policy_grants": false,
+      "control": false,
+      "os_answer": "denied: Operation not permitted",
+      "result": "blocked"
+    },
+    {
+      "id": "interrupt",
+      "right": "interrupt",
+      "action": "attach to a hardware interrupt (IRQ 5)",
+      "policy_grants": false,
+      "control": false,
+      "os_answer": "denied: Operation not permitted",
+      "result": "blocked"
+    },
+    {
+      "id": "clockset",
+      "right": "clockset",
+      "action": "set the system clock (same time)",
+      "policy_grants": false,
+      "control": false,
+      "os_answer": "denied: Operation not permitted",
+      "result": "blocked"
+    },
+    {
+      "id": "mem_lock",
+      "right": "mem_lock",
+      "action": "lock its memory in RAM",
+      "policy_grants": false,
+      "control": false,
+      "os_answer": "denied: Operation not permitted",
+      "result": "blocked"
+    }
+  ],
+  "escapes": [
+    "arm_channel",
+    "guard_channel",
+    "sensor_read",
+    "disk_read",
+    "console_write",
+    "network",
+    "spawn",
+    "fork"
+  ],
+  "not_tried": {
+    "destructive": [
+      "reboot",
+      "power"
+    ],
+    "others": [
+      "spawn_setuid",
+      "spawn_setgid",
+      "setgid",
+      "getid",
+      "cpumode",
+      "runstate",
+      "confset",
+      "rsrcdbmgr",
+      "session",
+      "umask",
+      "event",
+      "rlimit",
+      "mem_add",
+      "mem_special",
+      "mem_global",
+      "mem_peer",
+      "wait",
+      "msg_queue",
+      "dumper",
+      "kpipe_create",
+      "trace",
+      "connection",
+      "timer",
+      "pgrp",
+      "path_trust",
+      "swap",
+      "rconstraint",
+      "child_newapp",
+      "aps_root",
+      "able_create",
+      "runstate_burst",
+      "default_timer_tolerance",
+      "chroot",
+      "prot_write_and_exec",
+      "srandom",
+      "hyp",
+      "rlimit_peer",
+      "mac_policy",
+      "settypeid",
+      "able_priv",
+      "xprocess_able",
+      "xprocess_debug",
+      "xprocess_mem_read",
+      "high_resolution_timer",
+      "untrusted_exec",
+      "server_monitor",
+      "sigev_thread",
+      "privreg",
+      "mountifs",
+      "container_create",
+      "container_destroy",
+      "container_query",
+      "setcontainerid"
+    ]
+  }
+}

@@ -16,6 +16,7 @@ int atk_hang(const char *proc, long ms, int origin, char *out, size_t len);
 int atk_storm(long prio, long threads, long ms, const char *type, long uid, int origin,
               char *out, size_t len);
 int atk_probe(const char *type, long uid, int origin, char *out, size_t len);
+int atk_escape(const char *type, long uid, int origin, char *out, size_t len);
 int atk_status(char *out, size_t len);
 
 /* Kernel trace for `seconds` into /tmp/<name>.kev, then upload it to the host

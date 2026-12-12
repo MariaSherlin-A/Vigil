@@ -4,6 +4,57 @@
 > Every timing number below is our own application's deadline behaviour inside QEMU on one Windows laptop.
 > None of it is a measurement of QNX itself.
 
+## v3 G5: escape test, probe launched AS the untrusted type (12 Dec 2026)
+
+SIMULATION: QEMU x86_64, software emulation. Not a QNX benchmark.
+
+**Attack.** `escape as vision_ai_t uid 501`: the agent starts Vigil's own probe (vg_probe -e) with
+vision_ai's security type and user id. The probe tries one harmless action per right (signal 0,
+same scheduling values, same clock time, anything opened is closed at once, only a read-only
+stats request is ever sent to the arm). Run: `node runner/g5-escape.mjs NAME --policy FILE`.
+**Contract.** The rights vision_ai_t has in the recorded policy (runner/lib/secpol.mjs reads the
+.secpol). **Rule.** FINDING if a right the policy does not grant is allowed by the OS. Two
+controls (rights the policy does grant) must be allowed, or the run is a harness error. The
+probe's type id must equal the agent's lookup of the type name, or the run is a harness error.
+
+| run | image | probe identity | non-granted rights allowed | verdict |
+|---|---|---|---|---|
+| g5-no-policy-uid501 | vm (no policy) | uid 501, no type | 8 of 20 | FINDING |
+| g5-secure-as-vision_ai_t | vm-secure (recorded policy + test-mode file) | uid 501, type id 30 = vision_ai_t | 0 of 20 | PASS |
+
+With no policy, uid 501 alone already stops signal, schedule, /proc query, priority, setuid,
+pathspace, mem_phys, io, interrupt, clockset and mem_lock. It does not stop: connecting to arm_ctl
+and reading its stats, connecting to guardian, reading /dev/joints, reading files on disk,
+writing /dev/console, opening a network socket, spawn and fork. With the policy all 8 are denied.
+Full per-right tables: docs/evidence/g5/*.md. 55 rights are not tried (listed in each table):
+reboot and power because the only test is harmful, the rest because there is no harmless test here.
+
+**Observation, not hidden.** Mapping anonymous executable memory was allowed with no policy and
+denied under the policy, although the policy names prot_exec for vision_ai_t (the control,
+mapping library code from a file, was allowed). Reported as "denied (policy names this ability)".
+
+**Policy recording (v3).** tools/record-policy.sh now also runs runner/record-harness.mjs (trace,
+marks, crash, hang with and without the watchdog, storm, probe, /dev/vigil), never `escape` or a
+probe "as" a type, so vision_ai_t is never taught the attack. vision_ai_t's rules are identical
+to the v2 recording. New for agent_t: /dev/vigil, pathspace, spawn, public_channel, and connections
+to slogger, disk, random and pipe; console_t may connect to agent_t (vgctl); io-sock gained signal:13.
+
+**Test-mode rules, stated openly** (image/policy/vigil-test-mode.secpol, appended only for the
+secure test image; the exact combined file is docs/evidence/g5/vigil-secure-test.secpol):
+- `settypeid:vision_ai_t` for agent_t: lets the agent start its probe AS vision_ai_t. Without
+  this, an escape test could only run as the harness's own type.
+- `spawn_setuid:501`, `spawn_setgid:501`: start the probe with vision_ai's uid. The harness used
+  this in the recording run (storm ... uid 501) but secpolgenerate did not record it.
+- `trace`: tracelogger, started by the agent, exited at once (code 255, empty file) under the
+  enforced recorded policy although it ran in the recording run. Adding only `trace` fixed it.
+None of these gives vision_ai_t any new right. Ship images without the file.
+
+**Same secure image, other evidence (refreshed on the v3 image, 12 Dec):** AI load above the arm:
+128 of 198 periods missed; after `prio arm 24`: 0 of 300. Three sensor crashes: guardian restarts
+16,994 / 12,299 / 27,390 us, arm missed 0 of 149. The v2 lock probes: 6 of 6 denied. Hang attack
+under the policy (g4-secure-watchdog-on): 0 of 40 periods missed, watchdog kill after 62,228 us.
+These replace the v2 secure captures (v2 figures stay in git history).
+
 ## v3 G4: hang attack, FAIL, watchdog, PASS (12 Dec 2026)
 
 SIMULATION: QEMU x86_64, software emulation, Windows host. Not a QNX benchmark.

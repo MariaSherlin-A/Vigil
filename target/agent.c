@@ -252,6 +252,8 @@ static void run_command(const char *line, char *out, size_t len, int origin)
         (void)atk_storm(a, b, c, type, uid, origin, out, len);
     } else if (strcmp(tok[0], "probe") == 0 && options(tok, n, 1, &type, &uid)) {
         (void)atk_probe(type, uid, origin, out, len);
+    } else if (strcmp(tok[0], "escape") == 0 && options(tok, n, 1, &type, &uid)) {
+        (void)atk_escape(type, uid, origin, out, len);
     } else if ((n == 3 || n == 4) && strcmp(tok[0], "trace") == 0 &&
                num(tok[1], 1, VG_MAX_TRACE_S, &a) && ok_name(tok[2]) &&
                (n == 3 || strcmp(tok[3], "full") == 0)) {
