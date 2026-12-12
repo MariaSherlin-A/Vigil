@@ -32,8 +32,8 @@ export function Problem({ dur }: { dur: number }) {
   const sweep = (frame / 60) * 360 * 0.62;            // a hand going round: one step lights per 100 ms "tick"
   // each risk appears as the voice names it (scene time, after the bot's 2.2 s intro: see Film3)
   const hazardAt = (i: number) => sec([14.8, 16.4, 18.8, 20.7][i]);
-  const allIn = hazardAt(3) + 30;
-  const late = rise(frame, allIn + 20, 30);
+  // the loop turns late as soon as the first risk is named (a frozen driver), and stays late to the end
+  const late = rise(frame, hazardAt(0) + 24, 30);
   return <AbsoluteFill style={{ background: C.paper }}>
     <div style={{ position: "absolute", left: 120, top: 120, width: 760 }}>
       <Eyebrow text="Robots · cars · medical devices" />
