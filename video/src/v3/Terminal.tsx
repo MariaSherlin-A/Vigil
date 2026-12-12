@@ -45,10 +45,26 @@ export function screen(rec: Rec, t: number): Cell[][] {
 }
 
 /** Last `rows` lines of the screen, drawn in a dark terminal window with a title bar. */
-/** The rows a TermView shows at time t: the prompt line first, trailing blank rows dropped, the last `rows`. */
-export function visible(rec: Rec, t: number, rows: number, prompt?: string) {
+/** Columns that fit a TermView of this width and font size (JetBrains Mono advances 0.6 em). */
+export const colsFor = (width: number, size: number) => Math.floor((width - 52) / (size * 0.6));
+
+/** Long lines wrap at `cols`, continued under a 4-space indent, as a terminal of that width would show them. */
+function wrap(lines: Cell[][], cols: number): Cell[][] {
+  const out: Cell[][] = [];
+  const pad: Cell[] = [..."    "].map((ch) => ({ ch, style: "" }));
+  for (const l of lines) {
+    if (l.length <= cols) { out.push(l); continue; }
+    out.push(l.slice(0, cols));
+    for (let i = cols; i < l.length; i += cols - 4) out.push([...pad, ...l.slice(i, i + cols - 4)]);
+  }
+  return out;
+}
+
+/** The rows a TermView shows at time t: the prompt line first, wrapped, trailing blank rows dropped, the last `rows`. */
+export function visible(rec: Rec, t: number, rows: number, prompt?: string, cols = 1000) {
   let lines = screen(rec, t);
   if (prompt) lines = [[...prompt].map((ch) => ({ ch, style: "dim" })), ...lines];
+  lines = wrap(lines, cols);
   while (lines.length > 1 && lines[lines.length - 1].length === 0 && lines.length > rows) lines.pop();
   return lines.slice(-rows);
 }
@@ -56,7 +72,7 @@ export function visible(rec: Rec, t: number, rows: number, prompt?: string) {
 export function TermView({ rec, t, title, rows = 18, size = 22, width = 1640, cursor = true, prompt }: {
   rec: Rec; t: number; title: string; rows?: number; size?: number; width?: number; cursor?: boolean; prompt?: string;
 }) {
-  const shown = visible(rec, t, rows, prompt);
+  const shown = visible(rec, t, rows, prompt, colsFor(width, size));
   const blink = Math.floor(t * 2) % 2 === 0;
   return <div style={{ width, background: "#0B0B0A", borderRadius: 22, border: `1px solid ${C.dLine}`, boxShadow: "0 40px 90px -30px #000c", overflow: "hidden" }}>
     <div style={{ height: 50, display: "flex", alignItems: "center", gap: 9, padding: "0 20px", borderBottom: `1px solid ${C.dLine}`, background: "#151514" }}>

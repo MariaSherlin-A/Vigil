@@ -84,21 +84,25 @@ type Key = { scene: Scene; at: number; x: number; y: number; s?: number; pose?: 
 
 /** Where the bot is, scene by scene (x, y = its centre; s = scale, 1 = 200 px tall). */
 const KEYS: Key[] = [
-  // 1. asleep in the middle of an empty page; wakes; floats to its corner as the problem appears
+  // 1. asleep in the middle of an empty page; wakes; then goes wherever the voice is
   { scene: "problem", at: 0, x: 960, y: 540, s: 1.5, pose: "sleep", mark: "z" },
   { scene: "problem", at: 1.25, x: 960, y: 540, s: 1.5, pose: "wake", mark: "!" },
   { scene: "problem", at: 1.9, x: 960, y: 540, s: 1.5, pose: "idle", look: [-1, 0] },
-  { scene: "problem", at: 3.0, x: 1650, y: 820, s: 0.95, pose: "idle", look: [-1, -0.5] },
-  { scene: "problem", at: 10.7, x: 1650, y: 820, s: 0.95, pose: "idle", look: [0, -1], point: -65 },
-  { scene: "problem", at: 19.3, x: 1650, y: 820, s: 0.95, pose: "worried", look: [-1, -0.3], point: 180, mark: "!" },
-  // 2. Vigil: under the four steps, pointing up at them
-  { scene: "vigil", at: 0.9, x: 1700, y: 890, s: 0.85, pose: "idle", look: [-0.6, -1], point: -125 },
-  { scene: "vigil", at: 9.5, x: 1700, y: 890, s: 0.85, pose: "happy", look: [-0.6, -1], point: -125 },
-  // 3. Before: on the terminal's right edge, beside each finding as it is spoken
-  { scene: "before", at: 0.9, x: 1840, y: 600, s: 0.78, pose: "idle", look: [-1, 0] },
-  { scene: "before", at: 12.2, x: 1840, y: 510, s: 0.78, pose: "worried", look: [-1, 0], point: 180, mark: "!" },
-  { scene: "before", at: 15.3, x: 1840, y: 570, s: 0.78, pose: "worried", look: [-1, 0], point: 180 },
-  { scene: "before", at: 20.9, x: 1840, y: 915, s: 0.78, pose: "worried", look: [-1, 0], point: 180, mark: "!" },
+  { scene: "problem", at: 3.4, x: 1180, y: 880, s: 0.85, pose: "idle", look: [0, -1], point: -115 },          // "a safety loop ten times a second"
+  { scene: "problem", at: 9.1, x: 1420, y: 190, s: 0.8, pose: "idle", look: [-1, 0], point: 180 },            // "a neural network"
+  { scene: "problem", at: 12.8, x: 1450, y: 720, s: 0.85, pose: "idle", look: [-1, -0.4], point: -150 },      // "the loop must never be late"
+  { scene: "problem", at: 16.8, x: 1650, y: 815, s: 0.85, pose: "worried", look: [0, -1], point: -70 },       // the four risks, as named
+  { scene: "problem", at: 23.6, x: 830, y: 790, s: 0.85, pose: "worried", look: [0.6, -1], point: -40, mark: "!" }, // the late step
+  // 2. Vigil: beside the contract as it is written, then under the four steps
+  { scene: "vigil", at: 0.9, x: 1160, y: 620, s: 0.9, pose: "happy", look: [-1, 0] },
+  { scene: "vigil", at: 3.5, x: 1160, y: 620, s: 0.9, pose: "idle", look: [-1, 0], point: 180 },
+  { scene: "vigil", at: 9.9, x: 1720, y: 905, s: 0.85, pose: "idle", look: [-0.6, -1], point: -120 },
+  { scene: "vigil", at: 13.2, x: 1720, y: 905, s: 0.85, pose: "happy", look: [-0.6, -1], point: -120 },
+  // 3. Before: in its own column right of the terminal, level with each finding as it is spoken
+  { scene: "before", at: 0.9, x: 1790, y: 560, s: 0.85, pose: "idle", look: [-1, 0] },
+  { scene: "before", at: 12.2, x: 1790, y: 489, s: 0.85, pose: "worried", look: [-1, 0], point: 180, mark: "!" },
+  { scene: "before", at: 15.3, x: 1790, y: 568, s: 0.85, pose: "worried", look: [-1, 0], point: 180 },
+  { scene: "before", at: 20.9, x: 1790, y: 911, s: 0.85, pose: "worried", look: [-1, 0], point: 180, mark: "!" },
   // 4. The trace: the frozen driver, then the missed steps and the slowest one
   { scene: "trace", at: 3.0, x: 1840, y: 533, s: 0.78, pose: "worried", look: [-1, 0], point: 180 },
   { scene: "trace", at: 7.4, x: 1840, y: 455, s: 0.78, pose: "worried", look: [-1, 0], point: 180 },
@@ -108,15 +112,18 @@ const KEYS: Key[] = [
   { scene: "after", at: 6.1, x: 748, y: 900, s: 0.8, pose: "happy", look: [0, -1], point: -60 },
   { scene: "after", at: 9.0, x: 1172, y: 900, s: 0.8, pose: "happy", look: [0, -1], point: -60 },
   { scene: "after", at: 11.5, x: 1596, y: 900, s: 0.8, pose: "happy", look: [0, -1], point: -60 },
-  { scene: "after", at: 14.6, x: 1840, y: 600, s: 0.78, pose: "idle", look: [-1, 0] },
-  { scene: "after", at: 22.9, x: 1840, y: 915, s: 0.78, pose: "happy", look: [-1, 0], point: 180, mark: "ok" },
+  { scene: "after", at: 14.6, x: 1790, y: 600, s: 0.85, pose: "idle", look: [-1, 0] },
+  { scene: "after", at: 22.9, x: 1790, y: 911, s: 0.85, pose: "happy", look: [-1, 0], point: 180, mark: "ok" },
   // 6. The QNX shell: watches the console, alarmed at the frozen driver, glad at the new process ID
   { scene: "qnx", at: 0.9, x: 1545, y: 880, s: 0.8, pose: "idle", look: [-1, -0.4] },
   { scene: "qnx", at: 8.6, x: 1545, y: 880, s: 0.8, pose: "worried", look: [-1, -0.6], point: -160, mark: "!" },
   { scene: "qnx", at: 12.2, x: 1545, y: 880, s: 0.8, pose: "happy", look: [-1, -0.6], point: -160, mark: "ok" },
   { scene: "qnx", at: 15.0, x: 1545, y: 880, s: 0.8, pose: "idle", look: [0, -1], point: -60 },
-  // 7. Other systems: above the cards, pointing down
-  { scene: "tool", at: 0.9, x: 1600, y: 270, s: 0.95, pose: "happy", look: [-0.6, 1], point: 150 },
+  // 7. Other systems: above each card as the voice names it
+  { scene: "tool", at: 2.6, x: 800, y: 300, s: 0.85, pose: "happy", look: [-0.6, 1], point: 140 },
+  { scene: "tool", at: 6.3, x: 1290, y: 300, s: 0.85, pose: "happy", look: [-0.6, 1], point: 140 },
+  { scene: "tool", at: 13.9, x: 1800, y: 300, s: 0.85, pose: "worried", look: [-0.6, 1], point: 140, mark: "!" },
+  { scene: "tool", at: 18.0, x: 1800, y: 300, s: 0.85, pose: "happy", look: [-0.6, 1], point: 140, mark: "ok" },
   // 8. The close: waves, then keeps watch
   { scene: "close", at: 0.9, x: 1640, y: 470, s: 1.35, pose: "happy", look: [-1, 0], wave: true },
   { scene: "close", at: 6.0, x: 1640, y: 470, s: 1.35, pose: "idle", look: [0, 0] },

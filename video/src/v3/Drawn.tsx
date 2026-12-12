@@ -30,7 +30,8 @@ export function Problem({ dur }: { dur: number }) {
   const frame = useCurrentFrame();
   const cx = 1180, cy = 540, R = 240;
   const sweep = (frame / 60) * 360 * 0.62;            // a hand going round: one step lights per 100 ms "tick"
-  const hazardAt = (i: number) => sec(8.5) + i * sec(2.6);
+  // each risk appears as the voice names it (scene time, after the bot's 2.2 s intro: see Film3)
+  const hazardAt = (i: number) => sec([14.8, 16.4, 18.8, 20.7][i]);
   const allIn = hazardAt(3) + 30;
   const late = rise(frame, allIn + 20, 30);
   return <AbsoluteFill style={{ background: C.paper }}>
@@ -156,9 +157,9 @@ export function Tool({ dur }: { dur: number }) {
       <div style={{ height: 26 }} />
       <Rise lines={[{ text: "Same Vigil." }, { text: "Other systems.", accent: true }]} at={8} size={96} />
     </div>
-    <div style={{ position: "absolute", left: 120, right: 120, top: 470, display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 18 }}>
+    <div style={{ position: "absolute", left: 120, right: 120, top: 420, display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 18 }}>
       {cards.map((c, i) => {
-        const p = rise(frame, sec(2.5) + i * sec(4.2), 26);
+        const p = rise(frame, sec([2.6, 6.3, 13.9][i]), 26);   // as the voice names each system
         return <div key={c.k} style={{ opacity: p, transform: `translateY(${(1 - p) * 30}px)`, background: C.surface, borderRadius: 32, padding: "32px 34px", minHeight: 420, display: "flex", flexDirection: "column" }}>
           <span style={micro(C.muted, 16)}>{c.k}</span>
           <span style={{ fontFamily: F.sans, fontWeight: 600, fontSize: 30, color: C.ink, marginTop: 10, letterSpacing: "-0.03em" }}>{c.h}</span>

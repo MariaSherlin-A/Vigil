@@ -5,23 +5,37 @@
  * a terminal row is found by its text, a page box was logged from the page while it was recorded.
  */
 import React from "react";
-import { AbsoluteFill, OffthreadVideo, Sequence, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, OffthreadVideo, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
 import { C, F, Callout, Eyebrow, Rise, Sim, body, micro, rise } from "./kit";
-import { TermView, visible, warp, type Rec } from "./Terminal";
+import { TermView, colsFor, visible, warp, type Rec } from "./Terminal";
 
 const sec = (s: number) => Math.round(s * 60);
-const TERM = { x: 140, y: 250, w: 1640, size: 19, head: 50, pad: 18 };
+const TERM = { x: 140, y: 250, w: 1530, size: 17, head: 50, pad: 18 };   // the bot has the column to its right
 const lineH = TERM.size * 1.55;
 
 /** Scene y of terminal row `i` among the `rows` shown, and its height. */
 function rowBox(rec: Rec, t: number, test: (s: string) => boolean, rows: number, prompt?: string): [number, number] | null {
-  const shown = visible(rec, t, rows, prompt).map((l) => l.map((c) => c?.ch ?? " ").join(""));
+  const shown = visible(rec, t, rows, prompt, colsFor(TERM.w, TERM.size)).map((l) => l.map((c) => c?.ch ?? " ").join(""));
   const i = shown.findIndex(test);
   if (i < 0) return null;
-  return [TERM.y + TERM.head + TERM.pad + i * lineH, lineH];
+  let n = 1;   // a wrapped line continues on rows that start with the 4-space indent
+  while (i + n < shown.length && /^    \S/.test(shown[i + n])) n++;
+  return [TERM.y + TERM.head + TERM.pad + i * lineH, n * lineH];
 }
 
-function RunScene({ rec, eyebrow, title, start, cuts, callouts, dur, rows = 22 }: {
+/** What the bot says, in a bubble just above its head in its own column right of the terminal. */
+function Bubble({ y, label, tone, at, until }: { y: number; label: string; tone: "bad" | "good" | "accent"; at: number; until: number }) {
+  const frame = useCurrentFrame();
+  const p = interpolate(frame, [at, at + 12, until - 10, until], [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  if (p <= 0) return null;
+  const col = tone === "bad" ? C.dBad : tone === "good" ? C.dGood : C.accent;
+  return <div style={{ position: "absolute", left: 1680, width: 226, bottom: 1080 - y, opacity: p, transform: `translateY(${(1 - p) * 10}px) scale(${0.92 + 0.08 * p})`, transformOrigin: "50% 100%" }}>
+    <div style={{ background: col, color: "#111", fontFamily: F.sans, fontWeight: 600, fontSize: 21, lineHeight: 1.22, padding: "10px 14px", borderRadius: 14, letterSpacing: "-0.01em" }}>{label}</div>
+    <div style={{ marginLeft: 100, width: 0, height: 0, borderLeft: "11px solid transparent", borderRight: "11px solid transparent", borderTop: `12px solid ${col}` }} />
+  </div>;
+}
+
+function RunScene({ rec, eyebrow, title, start, cuts, callouts, dur, rows = 24 }: {
   rec: Rec | null; eyebrow: string; title: string; start: number; cuts: [number, number][]; dur: number; rows?: number;
   callouts: { find: (s: string) => boolean; label: string; tone: "bad" | "good" | "accent"; at: number; until: number; x?: number; w?: number }[];
 }) {
@@ -37,13 +51,16 @@ function RunScene({ rec, eyebrow, title, start, cuts, callouts, dur, rows = 22 }
     </div>
     <div style={{ position: "absolute", left: TERM.x, top: TERM.y }}>
       <TermView rec={rec} t={t} title="vigil run · host terminal" rows={rows} size={TERM.size} width={TERM.w} prompt={prompt} />
-      <div style={{ position: "absolute", right: 0, top: TERM.head, bottom: 0, width: 90, background: "linear-gradient(90deg, #0B0B0A00, #0B0B0A)", borderRadius: "0 22px 22px 0" }} />
     </div>
-    {cut && <div style={{ position: "absolute", right: TERM.x + 30, top: TERM.y + 70, ...micro("#E0A645", 16), opacity: 1 - (t - cut[1]) / 1.2 }}>
+    {cut && <div style={{ position: "absolute", left: TERM.x + TERM.w - 320, width: 290, textAlign: "right", top: TERM.y + 70, ...micro("#E0A645", 16), opacity: 1 - (t - cut[1]) / 1.2 }}>
       {Math.round(cut[1] - cut[0])} s of waiting cut</div>}
     {callouts.map((c, k) => {
       const b = rowBox(rec, t, c.find, rows, prompt);
-      return b ? <Callout key={k} x={c.x ?? TERM.x + 14} y={b[0]} w={c.w ?? TERM.w - 120} h={b[1]} label={c.label} tone={c.tone} at={c.at} until={c.until} side="top" /> : null;
+      // the box on the row; the words in the bot's bubble (the bot floats level with the row: src/v3/Bot.tsx)
+      return b ? <React.Fragment key={k}>
+        <Callout x={c.x ?? TERM.x + 14} y={b[0]} w={c.w ?? TERM.w - 60} h={b[1]} label="" tone={c.tone} at={c.at} until={c.until} />
+        <Bubble y={b[0] + b[1] / 2 - 92} label={c.label} tone={c.tone} at={c.at} until={c.until} />
+      </React.Fragment> : null;
     })}
   </AbsoluteFill>;
 }

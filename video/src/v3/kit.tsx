@@ -105,7 +105,7 @@ export function Sweep({ color }: { color: string }) {
 
 /** A callout box around a detail, with a short label tab. Coordinates are scene pixels. */
 export function Callout({ x, y, w, h, label, tone = "bad", at, until, side = "top" }: {
-  x: number; y: number; w: number; h: number; label: string; tone?: "bad" | "good" | "accent"; at: number; until: number; side?: "top" | "bottom";
+  x: number; y: number; w: number; h: number; label: string; tone?: "bad" | "good" | "accent"; at: number; until: number; side?: "top" | "bottom" | "topRight";
 }) {
   const frame = useCurrentFrame();
   const p = interpolate(frame, [at, at + 14, until - 10, until], [0, 1, 1, 0], clamp);
@@ -113,7 +113,7 @@ export function Callout({ x, y, w, h, label, tone = "bad", at, until, side = "to
   const col = tone === "bad" ? C.dBad : tone === "good" ? C.dGood : C.accent;
   return <div style={{ position: "absolute", left: x - 8, top: y - 8, width: w + 16, height: h + 16, opacity: p,
     border: `3px solid ${col}`, borderRadius: 12, boxShadow: `0 0 0 6px ${col}22`, transform: `scale(${0.98 + 0.02 * p})` }}>
-    {label && <span style={{ position: "absolute", left: -3, [side === "top" ? "bottom" : "top"]: "100%", marginBottom: side === "top" ? 8 : 0, marginTop: side === "bottom" ? 8 : 0,
+    {label && <span style={{ position: "absolute", ...(side === "topRight" ? { right: -3 } : { left: -3 }), [side === "bottom" ? "top" : "bottom"]: "100%", marginBottom: side === "bottom" ? 0 : 8, marginTop: side === "bottom" ? 8 : 0,
       background: col, color: tone === "accent" ? "#fff" : "#111", fontFamily: F.sans, fontWeight: 600, fontSize: 24, padding: "6px 14px", borderRadius: 8, whiteSpace: "nowrap" }}>{label}</span>}
   </div>;
 }
