@@ -68,6 +68,23 @@ static unsigned long long now_ms(void)
     return (unsigned long long)ts.tv_sec * 1000ULL + (unsigned long long)ts.tv_nsec / 1000000ULL;
 }
 
+/* The arm's period before the first "period arm" command; 0 = never changed. */
+static uint32_t saved_period_us;
+
+/* Put the arm's period back after a squeeze test (on release, disconnect or stop). */
+static int restore_period(void)
+{
+    if (saved_period_us == 0) {
+        return EOK;
+    }
+    int rc = sys_send(VIGIL_ARM_NAME, VIGIL_SET_PERIOD, (int)saved_period_us, NULL, 0);
+    atk_log("arm period restored to %u us%s", saved_period_us, rc == EOK ? "" : " FAILED");
+    if (rc == EOK) {
+        saved_period_us = 0;
+    }
+    return rc;
+}
+
 static void drop_client(void)
 {
     char tmp[256];
@@ -75,6 +92,7 @@ static void drop_client(void)
     client = -1;
     /* The runner went away (or crashed): undo everything it started. */
     (void)atk_release(ATK_FROM_HOST, tmp, sizeof(tmp));
+    (void)restore_period();
 }
 
 /* Send a whole string; TCP may accept only part of it at a time. */
@@ -316,6 +334,24 @@ static void run_command(const char *line, char *out, size_t len, int origin)
         (void)atk_status(out, len);
     } else if (n == 1 && strcmp(tok[0], "release") == 0) {
         (void)atk_release(-1, out, len);
+        (void)restore_period();
+    } else if (n == 3 && strcmp(tok[0], "period") == 0 && strcmp(tok[1], "arm") == 0 &&
+               num(tok[2], 500, 1000000, &a)) {
+        char w[40];
+        vigil_arm_stats_t d;
+        snprintf(w, sizeof(w), "period arm %ld", a);
+        int rc = sys_send(VIGIL_ARM_NAME, VIGIL_GET_STATS, 0, &d, sizeof(d));
+        if (rc == EOK && saved_period_us == 0) {
+            saved_period_us = d.period_us;          /* remembered once, restored later */
+        }
+        if (rc == EOK) {
+            rc = sys_send(VIGIL_ARM_NAME, VIGIL_SET_PERIOD, (int)a, NULL, 0);
+        }
+        if (rc == EOK && (uint32_t)a == saved_period_us) {
+            saved_period_us = 0;                    /* back where it started */
+        }
+        atk_log("attack %s: arm loop period changed%s", w, rc == EOK ? "" : " FAILED");
+        event_into(out, len, w, rc);
     } else if (n == 3 && strcmp(tok[0], "prio") == 0 && strcmp(tok[1], "arm") == 0 &&
                num(tok[2], 1, 63, &a)) {
         char w[32];
@@ -519,6 +555,7 @@ int main(int argc, char *argv[])
     char tmp[256];
     (void)pthread_mutex_lock(&g_lock);
     (void)atk_release(-1, tmp, sizeof(tmp));
+    (void)restore_period();
     atk_log("agent stopping: %s", tmp);
     return EXIT_SUCCESS;
 }

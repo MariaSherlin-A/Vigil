@@ -322,6 +322,21 @@ int main(int argc, char *argv[])
             st.sensor_timeout_ms = (uint32_t)msg.cmd.arg;
             MsgReply(rcvid, EOK, NULL, 0);
             break;
+        case VIGIL_SET_PERIOD:
+            /* Squeeze test: a shorter period leaves less slack per cycle. */
+            if (msg.cmd.arg < 500 || msg.cmd.arg > 1000000) {
+                MsgError(rcvid, EINVAL);
+                break;
+            }
+            st.period_us = (uint32_t)msg.cmd.arg;
+            period_cyc = (uint64_t)st.period_us * SYSPAGE_ENTRY(qtime)->cycles_per_sec / 1000000ULL;
+            if (arm_timer() == -1) {
+                MsgError(rcvid, errno);
+                break;
+            }
+            reset_stats();
+            MsgReply(rcvid, EOK, NULL, 0);
+            break;
         default:
             MsgError(rcvid, ENOSYS);
             break;

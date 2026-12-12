@@ -122,7 +122,7 @@ async function cmdRun(o) {
         } else {
           try {
             await settle(agent);
-            r = await fn({ agent, rx, contract, env, outDir }, a, name);
+            r = await fn({ agent, rx, contract, env, outDir, contractFile: path.resolve(file) }, a, name);
           } catch (e) {
             r = { verdict: 'ERROR', key: e instanceof HarnessError ? e.message : `harness error: ${e.message}`, rule: '', numbers: {} };
             try { await agent.send('release'); } catch { /* agent gone */ }

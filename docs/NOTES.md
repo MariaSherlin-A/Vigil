@@ -4,6 +4,50 @@
 > Every timing number below is our own application's deadline behaviour inside QEMU on one Windows laptop.
 > None of it is a measurement of QNX itself.
 
+## v3 G7: squeeze and policy check (12 Dec 2026)
+
+**Squeeze** shortens arm_ctl's period step by step (a new root-only `VIGIL_SET_PERIOD`; the
+agent's `period arm <us>`), with the AI CPU load on, one kernel trace per period, until a
+deadline is missed. The verdict is about the contract's own period (100 ms). The rest is a margin
+figure for this QEMU setup only: not a QNX benchmark, not a hardware number.
+
+| run (vm-secure, AI load on) | 100 ms | 50 ms | 20 ms | 10 ms | 5 ms |
+|---|---|---|---|---|---|
+| first try | 0/30 | 0/60 | 0/150 | 0/300 | 61/600 missed |
+| selftest run | 0/30 | 0/61 | 0/151 | 0/302 | 41/604 missed |
+
+With the load off the same image held 5 ms (0/602) and first missed at 2 ms (371/1499). So the
+load threads, although below arm_ctl's priority (18 vs 24), cost margin in this emulator. The
+trace shows where: in the 5 ms run the kernel's TIMER expiries for arm_ctl were up to 15.3 ms
+apart with the load on (7.4 ms with it off), and expiry-to-receive p99 was 1.38 ms vs 0.57 ms.
+arm_ctl's own step took about 0.3 ms (p50). The report now carries `timer_gap_us` and
+`expiry_to_receive_us` per period. We did not establish why the emulated timer runs late under
+load; we only report it.
+
+Bug found in our own code by the selftest: in the BEFORE image (arm at priority 12 under the AI
+load) arm_ctl ran no steps at all, and squeeze printed "0/0" for every period, which read like
+nothing happened. Fixed: zero steps while the timer expires is reported as "starved", and
+squeeze stops at the first period that does not hold.
+
+B4 cleanup: the agent remembers the arm's period on the first change and puts it back on
+`release`, on runner disconnect and on SIGTERM. Checked: slog2 shows "arm period restored to
+100000 us" 116 ms after the runner disconnected.
+
+**Policy check** (`policy_check` attack, `runner/lib/policycheck.mjs`) reads the policy files
+(recorded + additions + test mode) and flags rights wider than a program needs: hardware
+(mem_phys, io, interrupt), other processes (xprocess_debug, xprocess_mem_read), other ids
+(setuid, spawn_setuid, settypeid), `channel_connect` with no target list, and spawn/fork on the
+untrusted type. Each finding names file and line. A range (e.g. `:501`) lowers severity a step.
+FAIL on any high finding in an app type; Vigil's own agent_t is reported, not judged.
+
+Result on the robot-arm policy: arm_ctl_t, guardian_t, vision_ai_t: 0 high, 0 medium.
+vision_ai_t may connect only to arm_ctl_t. agent_t: 7 findings (settypeid:vision_ai_t,
+spawn_setuid/gid:501, trace from the test-mode file; xprocess_query ranges). A unit test with a
+widened policy (`channel_connect` with no list) shows the check does FAIL. These are review
+findings, not a certification.
+
+Selftest with all 7 attacks: before exit 1, after exit 0 (docs/evidence/selftest/). Unit tests 35/35.
+
 ## v3 G6: `vigil run` - contract in, report + JUnit + traces + exit code out (12 Dec 2026)
 
 SIMULATION: simulated arm, synthetic camera frames (real CNN), QEMU x86_64. Not a QNX benchmark.

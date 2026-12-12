@@ -61,3 +61,29 @@ test('suggestions only for near misses', () => {
   assert.equal(suggest('deadlin', ['deadline', 'target']), 'deadline');
   assert.equal(suggest('banana', ['deadline', 'target']), null);
 });
+
+test('squeeze and policy_check parse; policy_check extra paths resolve next to the contract', async () => {
+  const { loadContract } = await import('../lib/contract.mjs');
+  const { contract, errors } = loadContract(`vigil: 1
+target: t
+deadline: { process: arm_ctl, period_ms: 100 }
+policy: p.secpol
+attacks:
+  - squeeze: { periods_ms: [50, 10], load: true }
+  - policy_check: { types: [arm_ctl_t], harness: [agent_t], extra: [x.secpol] }
+`, 'contracts/c.yaml');
+  assert.deepEqual(errors, []);
+  assert.equal(contract.attacks[1].extra[0].replace(/\\/g, '/').endsWith('contracts/x.secpol'), true);
+});
+
+test('policy_check without a policy is an error that names the fix', async () => {
+  const { loadContract } = await import('../lib/contract.mjs');
+  const { errors } = loadContract(`vigil: 1
+target: t
+deadline: { process: arm_ctl, period_ms: 100 }
+attacks:
+  - policy_check: { types: [arm-ctl t] }
+`, 'c.yaml');
+  assert.ok(errors.some((e) => /policy_check needs "policy"/.test(e.message)));
+  assert.ok(errors.some((e) => /types must be a list of names/.test(e.message)));
+});

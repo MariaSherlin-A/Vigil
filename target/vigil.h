@@ -33,6 +33,7 @@ enum vigil_cmd_type {
     VIGIL_SET_WATCHDOG,             /* guardian only: arg = hang limit ms, 0 = off */
     VIGIL_SET_FEED,                 /* vision_ai only: arg = ms of "wrong" frames, 0 = normal */
     VIGIL_SET_SENSOR_TIMEOUT,       /* arm_ctl only: arg = sensor read limit in ms, 0 = wait forever */
+    VIGIL_SET_PERIOD,               /* arm_ctl only: arg = loop period in us (500..1000000) */
 };
 
 /* Every command is this small header. */

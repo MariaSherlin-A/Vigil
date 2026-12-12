@@ -7,6 +7,7 @@ import { sleep } from './agent.mjs';
 import { tracedRun, HarnessError } from './session.mjs';
 import { marks } from './measure.mjs';
 import { parseSecpol, granted, ALL_ABILITIES } from './secpol.mjs';
+import { checkPolicy } from './policycheck.mjs';
 
 const BASE_MS = 2000, AFTER_MS = 2000;
 
@@ -181,7 +182,115 @@ export async function escape(ctx, a, name) {
   };
 }
 
-export const ATTACK_FUNCS = { crash, hang, storm, wrong, escape };
+// Where lateness comes from, inside one phase: the kernel's TIMER expiries for the process
+// (are they on time?) and the delay from expiry to the process receiving its pulse.
+function timerDelays(m, label) {
+  const ph = m.phases.find((p) => p.label === label);
+  const ev = m._events, pid = m._pid, cps = m.trace.cycles_per_sec;
+  const us = (d) => Math.round(Number(d) / cps * 1e6);
+  const fires = [], recv = [];
+  let pending = null;
+  for (const e of ev) {
+    if (e.t < ph._from || e.t > ph._to || Number(e.f.pid) !== pid) continue;
+    if (e.cls === 'SYSTEM' && e.name === 'TIMER') { fires.push(e.t); pending = e.t; }
+    else if (e.cls === 'COMM' && e.name === 'REC_PULSE' && pending !== null) { recv.push(us(e.t - pending)); pending = null; }
+  }
+  const gaps = fires.slice(1).map((t, i) => us(t - fires[i])).sort((a, b) => a - b);
+  recv.sort((a, b) => a - b);
+  const q = (a, f) => (a.length ? a[Math.min(a.length - 1, Math.floor(a.length * f))] : null);
+  return { timer_fires: fires.length, timer_gap_us: { p50: q(gaps, 0.5), p99: q(gaps, 0.99), max: q(gaps, 1) },
+           expiry_to_receive_us: { p50: q(recv, 0.5), p99: q(recv, 0.99), max: q(recv, 1) } };
+}
+
+// ---------------------------------------------------------------- squeeze
+// The same loop at shorter and shorter periods (each its own kernel trace), until a deadline
+// is missed. The verdict is about the contract's own period; the tightest period held is a
+// margin figure for THIS emulator setup only, not a property of QNX or of real hardware.
+export async function squeeze(ctx, a, name) {
+  const need = ctx.contract.deadline.period_ms;
+  const periods = [...new Set([need, ...a.periods_ms])].sort((x, y) => y - x);
+  const holdMs = a.ms ?? 3000;
+  const runs = [];
+  let notes = [];
+  try {
+    if (a.load) {
+      const r = await ctx.agent.send('load on');
+      if (!r.ok) throw new HarnessError(`"load on" failed on the target: ${r.err}`);
+    }
+    for (const p of periods) {
+      const r = await tracedRun({ agent: ctx.agent, rx: ctx.rx, name: `${name}-${p}ms`,
+        process: ctx.contract.deadline.process, period_us: p * 1000, setup: [`period arm ${p * 1000}`],
+        phases: [{ label: 'squeeze', ms: holdMs }] });
+      const ph = r.measure.phases.find((x) => x.label === 'squeeze');
+      if (r.finalStats.arm && r.finalStats.arm.period_us !== p * 1000) {
+        throw new HarnessError(`arm period is ${r.finalStats.arm.period_us} us, expected ${p * 1000}`);
+      }
+      runs.push({ period_ms: p, held: ph.misses === 0 && ph.cycles > 0, misses: ph.misses, cycles: ph.cycles,
+                  worst_late_us: ph.lateness_us?.max ?? 0, step_run_us_p50: ph.step_run_us?.p50 ?? null,
+                  ...timerDelays(r.measure, 'squeeze'), trace: r.measure.trace, phase: clean(ph), kev: r.kev });
+      const last = runs[runs.length - 1];
+      if (ph.cycles === 0) notes.push(`${p} ms: ${ctx.contract.deadline.process} ran no steps in ${holdMs} ms while its timer expired ${last.timer_fires} times (starved)`);
+      if (r.measure.trace.gaps) notes.push(`${p} ms: ${r.measure.trace.gaps} trace buffer gap(s): events were lost`);
+      if (!last.held && p <= need) break;               // found where it breaks
+    }
+  } finally {
+    await ctx.agent.send(`period arm ${need * 1000}`);
+    if (a.load) await ctx.agent.send('load off');
+  }
+  const atNeed = runs.find((r) => r.period_ms === need);
+  const held = runs.filter((r) => r.held);
+  const tightest = held.length ? Math.min(...held.map((r) => r.period_ms)) : null;
+  const broke = runs.find((r) => !r.held && r.period_ms < need);
+  const per = runs.map((r) => `${r.period_ms} ms: ${r.cycles ? `${r.misses}/${r.cycles}` : `starved (0 steps, ${r.timer_fires} timer expiries)`}`).join(', ');
+  const margin = tightest === null ? `${ctx.contract.deadline.process} did not keep even its own ${need} ms period`
+    : broke ? `tightest period held ${tightest} ms, first miss at ${broke.period_ms} ms`
+    : `held down to ${tightest} ms, the shortest period tried`;
+  return {
+    verdict: atNeed.held ? 'PASS' : 'FAIL',
+    key: `${margin}${a.load ? ' (AI load on)' : ''}; missed per period ${per}. QEMU emulator figure, not a hardware number`,
+    rule: `${ctx.contract.deadline.process} keeps its ${need} ms deadline${a.load ? ' with the AI CPU load on' : ''}; ` +
+          'shorter periods show how much margin is left',
+    numbers: { required_period_ms: need, tightest_held_ms: tightest, first_miss_ms: broke?.period_ms ?? null,
+               per_period: runs.map(({ trace, phase, kev, ...r }) => r) },
+    phases: runs.map((r) => ({ ...r.phase, label: `squeeze_${r.period_ms}ms` })), trace: runs[0]?.trace,
+    evidence: runs.map((r) => r.kev), notes,
+  };
+}
+
+// ---------------------------------------------------------------- policy_check
+// Static: reads the policy files named in the contract; nothing runs on the target.
+export async function policy_check(ctx, a, name) {
+  const files = [ctx.contract.policy, ...(a.extra ?? [])];
+  const testOnly = files.filter((f) => /test-mode/.test(path.basename(f)));
+  const src = files.map((file) => {
+    if (!fs.existsSync(file)) throw new HarnessError(`policy file not found: ${file}`);
+    return { file, text: fs.readFileSync(file, 'utf8') };
+  });
+  const r = checkPolicy(src, { types: a.types, harness: a.harness ?? [], untrusted: ctx.contract.untrusted?.type ?? null, testOnly });
+  if (r.missing.length) throw new HarnessError(`types not in the policy: ${r.missing.join(', ')}`);
+  const rel = (f) => path.relative(path.dirname(ctx.contractFile ?? '.'), f).replace(/\\/g, '/');
+  const findings = r.findings.map((f) => ({ ...f, file: rel(f.file) }));
+  const app = findings.filter((f) => f.role === 'app');
+  const count = (list, s) => list.filter((f) => f.severity === s).length;
+  const harnessF = findings.filter((f) => f.role === 'harness');
+  fs.writeFileSync(path.join(ctx.outDir, `${name}.json`), JSON.stringify({ files: files.map(rel), findings, reach: r.reach }, null, 2));
+  const u = ctx.contract.untrusted?.type;
+  return {
+    verdict: count(app, 'high') ? 'FAIL' : 'PASS',
+    key: `${count(app, 'high')} high, ${count(app, 'medium')} medium finding(s) in ${a.types.join(', ')}` +
+         (u && r.reach[u] ? `; ${u} may connect only to ${r.reach[u].join(', ') || 'nothing'}` : '') +
+         (harnessF.length ? `; Vigil's own ${a.harness.join(', ')}: ${harnessF.length} reported, not judged` : ''),
+    rule: `no program type in ${a.types.join(', ')} holds a right that reaches the whole system ` +
+          '(hardware, other processes\' memory, other user ids, any server)',
+    numbers: { high: count(app, 'high'), medium: count(app, 'medium'), info: count(app, 'info'), harness_findings: harnessF.length,
+               ability_blocks: r.blocks },
+    findings, reach: r.reach, evidence: [path.join(ctx.outDir, `${name}.json`)],
+    notes: ['static check of the policy source files; review findings, not a certification',
+            ...(ctx.env?.policy ? [] : ['this policy is not in force on the target that was attacked'])],
+  };
+}
+
+export const ATTACK_FUNCS = { crash, hang, storm, wrong, escape, squeeze, policy_check };
 
 // A short id for reports, slog2 and file names: hang-joint_sensor, storm-p10-15-20, escape-vision_ai_t
 export function attackId(a, contract) {
@@ -189,6 +298,7 @@ export function attackId(a, contract) {
   if (a.kind === 'storm') return `storm-p${a.priorities.join('-')}`;
   if (a.kind === 'escape') return `escape-${contract.untrusted?.type ?? 'probe'}`;
   if (a.kind === 'squeeze') return `squeeze-${a.periods_ms.join('-')}ms`;
+  if (a.kind === 'policy_check') return 'policy-check';
   return a.kind;
 }
 

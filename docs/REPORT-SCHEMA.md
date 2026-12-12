@@ -26,8 +26,8 @@ The schema name changes only when a field is removed or changes meaning; new fie
 
 | field | type | meaning |
 |---|---|---|
-| `id` | string | stable name, e.g. `hang-joint_sensor`, `storm-p10-15-20`, `escape-vision_ai_t` (also used in slog2 and file names) |
-| `attack` | string | `crash`, `hang`, `storm`, `escape`, `wrong` (`squeeze` from G7) |
+| `id` | string | stable name, e.g. `hang-joint_sensor`, `storm-p10-15-20`, `escape-vision_ai_t`, `squeeze-50-20-10-5-2-1ms`, `policy-check` (also used in slog2 and file names) |
+| `attack` | string | `crash`, `hang`, `storm`, `escape`, `wrong`, `squeeze`, `policy_check` |
 | `params` | object | the attack's settings from the contract |
 | `contract_line` | number | the line of this attack in the contract |
 | `verdict` | string | `PASS` (the rule held), `FAIL` (a finding: the rule broke), `ERROR` (Vigil could not judge) |
@@ -49,6 +49,8 @@ e.g. `no core file: ...`). Per attack:
 | storm | `phases`, `trace`, `started` (each helper: type, uid, policy) | `misses`, `per_priority` |
 | escape | `identity` (uid, type id, policy in force), `rows` (per right: policy grants, OS answer, result), `not_tried` | `escapes`, `tried`, `controls_ok` |
 | wrong | `checks`, `phases`, `trace` | `outside`, `refused`, `target_min_mdeg`, `target_max_mdeg`, `safe_zone_mdeg`, `misses`, `cnn_infer_us_p50`, `cnn_infer_us_p99`, `cnn_mae_mdeg` |
+| squeeze | `phases` (one per period, `squeeze_<N>ms`), `trace` (first run) | `required_period_ms`, `tightest_held_ms`, `first_miss_ms`, `per_period[]`: `period_ms`, `held`, `misses`, `cycles`, `worst_late_us`, `step_run_us_p50`, `timer_fires`, `timer_gap_us` (gaps between the kernel's TIMER expiries for the process), `expiry_to_receive_us` (expiry to the process receiving its pulse). Verdict is about the contract period only; the rest is a margin figure for that emulator or board. |
+| policy_check | `findings[]` (`severity` high/medium/info, `type`, `role` app/harness, `right`, `why`, `limited_to`, `nonroot`, `test_only`, `file`, `line`), `reach` (per type: the server types it may connect to) | `high`, `medium`, `info` (app types only), `harness_findings`, `ability_blocks`. Static: reads the policy files, runs nothing. FAIL on any high finding in an app type. |
 
 `phases[]`: one per trace mark (`baseline`, the attack phase(s), `after`): `label`, `from_ms`,
 `to_ms`, `cycles`, `misses`, `lateness_us {min, p50, p99, max}`, `step_run_us`, `hist`.

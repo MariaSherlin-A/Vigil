@@ -17,6 +17,7 @@ const ATTACKS = {
   escape: {},
   wrong:  { ms: ['int', true, 100, 60000] },
   squeeze: { periods_ms: ['ints', true, 1, 10000], ms: ['int', false, 1000, 60000], load: ['bool', false] },
+  policy_check: { types: ['names', true], harness: ['names', false], extra: ['paths', false] },
 };
 const TOP = {
   vigil: ['int', true, 1, 1], target: ['name', true], label: ['str', false],
@@ -102,6 +103,13 @@ export function loadContract(text, file = 'vigil.yaml') {
         if (!items || !items.length || items.some((n) => !Number.isInteger(n) || n < lo || n > hi)) {
           err(v ?? pair.key, `${where}.${key} must be a list of whole numbers from ${lo} to ${hi}`, `for example: ${key}: [${lo}, ${Math.min(hi, lo * 2)}]`);
         } else out[key] = items;
+      } else if (type === 'names' || type === 'paths') {
+        const items = isSeq(v) ? v.items.map((n) => (isScalar(n) ? n.value : undefined)) : null;
+        const ok = (x) => typeof x === 'string' && (type === 'paths' ? x.length > 0 : NAME.test(x));
+        if (!items || !items.length || !items.every(ok)) {
+          err(v ?? pair.key, `${where}.${key} must be a list of ${type === 'paths' ? 'file paths' : 'names'}`,
+              type === 'paths' ? `for example: ${key}: [../image/policy/extra.secpol]` : `for example: ${key}: [arm_ctl_t, vision_ai_t]`);
+        } else out[key] = items;
       } else if (type === 'map' || type === 'seq') {
         out[key] = v;                       // checked by the caller
       }
@@ -141,6 +149,7 @@ export function loadContract(text, file = 'vigil.yaml') {
         const params = pair.value === null || (isScalar(pair.value) && pair.value.value === null)
           ? (Object.keys(ATTACKS[kind]).length ? (err(pair.key, `${kind} needs settings`, `see \`vigil init\``), {}) : {})
           : checkMap(pair.value, ATTACKS[kind], kind);
+        if (params.extra) params.extra = params.extra.map((x) => path.resolve(path.dirname(file), x));
         c.attacks.push({ kind, ...params, line: at(pair.key) });
       }
     }
@@ -154,6 +163,11 @@ export function loadContract(text, file = 'vigil.yaml') {
   const esc = c.attacks.find((a) => a.kind === 'escape');
   if (esc && !c.policy) {
     errors.push({ file, line: esc.line, message: 'escape needs "policy": the recorded policy says which rights the untrusted type has',
+                  fix: 'add  policy: ../image/policy/vigil-recorded.secpol' });
+  }
+  const pc = c.attacks.find((a) => a.kind === 'policy_check');
+  if (pc && !c.policy) {
+    errors.push({ file, line: pc.line, message: 'policy_check needs "policy": the security policy file to check',
                   fix: 'add  policy: ../image/policy/vigil-recorded.secpol' });
   }
   if (esc && c.untrusted && !c.untrusted.type) {
@@ -197,4 +211,6 @@ attacks:
   - storm:  { priorities: [10, 15, 20], threads: 2, ms: 3000, as_untrusted: true }
   - escape: {}                 # probe launched AS the untrusted type tries every right not granted
   - wrong:  { ms: 5000 }       # camera frames whose right answer is outside the safe zone
+  - squeeze: { periods_ms: [50, 20, 10, 5, 2, 1], ms: 3000, load: true }   # shorter periods until a deadline is missed
+  - policy_check: { types: [arm_ctl_t, guardian_t, vision_ai_t], harness: [agent_t] }   # rights wider than needed
 `;

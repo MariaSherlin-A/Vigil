@@ -12,7 +12,7 @@
 #    Run contracts/arm.yaml: expect exit 1 (findings).
 # 3. AFTER: boot `vm-secure` (recorded policy enforced, fixes at their shipped defaults).
 #    Run contracts/arm.yaml: expect exit 0.
-# Reports go to docs/evidence/g6/before and docs/evidence/g6/after.
+# Reports go to docs/evidence/selftest/before and .../after (G6's first run: docs/evidence/g6).
 cd "$(dirname "$0")/.." || exit 2
 fail=0
 note() { printf '\n== %s\n' "$*"; }
@@ -35,13 +35,13 @@ run_contract() {   # $1 = vm, $2 = out dir, $3 = expected exit code, rest = agen
 }
 
 note "BEFORE the fixes: vm, no policy, watchdog off, untimed sensor reads, arm priority 12"
-run_contract vm docs/evidence/g6/before 1 "watchdog 0" "sensor_timeout 0" "prio arm 12"
+run_contract vm docs/evidence/selftest/before 1 "watchdog 0" "sensor_timeout 0" "prio arm 12"
 
 note "AFTER the fixes: vm-secure, recorded policy enforced, shipped defaults"
-run_contract vm-secure docs/evidence/g6/after 0
+run_contract vm-secure docs/evidence/selftest/after 0
 
 # Keep the repo small: compress the traces (traceprinter reads them after gunzip).
-for d in docs/evidence/g6/before docs/evidence/g6/after; do gzip -9 -f "$d"/*.kev 2>/dev/null; done
+for d in docs/evidence/selftest/before docs/evidence/selftest/after; do gzip -9 -f "$d"/*.kev 2>/dev/null; done
 
 note "selftest $([ $fail = 0 ] && echo PASSED || echo FAILED)"
 exit $fail
