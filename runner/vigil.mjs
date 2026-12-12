@@ -56,7 +56,7 @@ function opts(argv) {
   return o;
 }
 
-const tty = process.stdout.isTTY && !process.env.NO_COLOR;
+const tty = (process.stdout.isTTY || !!process.env.FORCE_COLOR) && !process.env.NO_COLOR;   // FORCE_COLOR: a recorder or CI log that renders ANSI
 const paint = (code, s) => (tty ? `\x1b[${code}m${s}\x1b[0m` : s);
 const VERDICT = { PASS: (s) => paint('32;1', s), FAIL: (s) => paint('31;1', s), ERROR: (s) => paint('33;1', s) };
 
