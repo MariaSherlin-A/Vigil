@@ -15,7 +15,10 @@ const rx = startReceiver(path.join(ROOT, 'captures'));
 const agent = new Agent();
 const STEPS = [
   'quiet on', 'stats', 'trace 8 record-harness', 'mark start',
-  'crash joint_sensor', 2000,
+  'env', 'crash joint_sensor', 2500,       // SIGSEGV: dumper writes a core file
+  'core joint_sensor record-core', 'WAIT_UPLOAD record-core.core',
+  'crash joint_sensor kill', 1500,
+  'sensor_timeout 0', 'sensor_timeout 20', 'verdict record-harness pass',
   'hang joint_sensor 400', 1500,          // guardian's watchdog kills the frozen driver
   'watchdog 0', 'hang joint_sensor 300', 800, 'watchdog 50',
   'storm 30 1 500', 1000,

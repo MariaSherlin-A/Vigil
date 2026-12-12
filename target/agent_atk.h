@@ -11,7 +11,8 @@ int atk_init(void);
 
 /* One command word set (already split and checked by the caller's grammar).
  * Each writes one JSON result object into out. Returns EOK or an errno. */
-int atk_crash(const char *proc, char *out, size_t len);
+int atk_crash(const char *proc, int sig, char *out, size_t len);
+int atk_core(const char *proc, const char *name, int origin, char *out, size_t len);
 int atk_hang(const char *proc, long ms, int origin, char *out, size_t len);
 int atk_storm(long prio, long threads, long ms, const char *type, long uid, int origin,
               char *out, size_t len);

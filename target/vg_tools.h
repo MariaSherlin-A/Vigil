@@ -21,6 +21,7 @@
 #define VG_REPLY_MAX    1024                /* one result (a JSON object), with the NUL */
 #define VG_MAX_THREADS  16                  /* vg_storm burner threads                 */
 #define VG_DEV          "/dev/vigil"        /* the agent's resource manager            */
+#define VG_DUMP_DIR     "/data/var/dumper"  /* where this image's dumper writes core files */
 
 /* Raw command message for /dev/vigil: an _IO_MSG with our manager id.
  * vgctl sends it with MsgSend() on the file descriptor (in QNX an fd is a connection id). */

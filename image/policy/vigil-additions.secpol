@@ -1,0 +1,22 @@
+# Vigil: rights the recorded policy is missing, found by Vigil attacks on the enforced image.
+# Unlike vigil-test-mode.secpol, these belong in production images too.
+#
+# dumper starts as dumper_t and runs as dumper_t__run (derive_type in the recorded policy).
+# The recording gave dumper_t__run no rights at all, so under the enforced policy dumper
+# could not write a core file ("introspection_get_proc_info() failed: Operation not
+# permitted" in slog2) and crashes left no evidence. Found by Vigil's crash attack (G6).
+# Limited to processes owned by uid 0 (the Vigil programs run as root). dumper_t gets the
+# same two rights: the policy compiler refuses a type change that would gain abilities.
+# `nonroot` extends a block's rights to non-root processes (dumper runs as uid 30).
+allow dumper_t self:ability {
+    nonroot
+    xprocess_query:0
+    xprocess_mem_read:0
+};
+allow dumper_t__run self:ability {
+    nonroot
+    dumper
+    xprocess_query:0
+    xprocess_mem_read:0
+    channel_connect:slogger_t,devb_t
+};

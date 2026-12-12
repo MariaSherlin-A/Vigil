@@ -61,10 +61,15 @@ allow_attach agent_t {
     /dev/vigil
 };
 allow agent_t self:ability {
-    pathspace
-    spawn
+    nonroot
     prot_exec
     map_fixed
+};
+allow agent_t self:ability {
+    spawn_setuid:501
+    spawn_setgid:501
+    pathspace
+    spawn
     public_channel
     xprocess_query:20-22,24-25,29-30,33-34,37-38,43-44,47-48,501
     channel_connect:slogger_t,devb_t,random_t,pipe_t,io_sock_t,guardian_t,arm_ctl_t,vision_ai_t

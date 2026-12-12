@@ -1,12 +1,12 @@
 // Vigil: talk to the agent on the QNX target (line-delimited JSON over TCP).
 //
 // send(cmd) resolves with the agent's reply to that command. The agent answers each command
-// with exactly one line of type event / attack / mark / status, in order, so replies are
+// with exactly one line of type event / attack / mark / status / env, in order, so replies are
 // matched first-in, first-out. Everything else (tick, procs, tool, attack_end, auto, hello)
 // arrives on its own and goes to the log and to waitFor().
 import net from 'node:net';
 
-const REPLY_TYPES = new Set(['event', 'attack', 'mark', 'status']);
+const REPLY_TYPES = new Set(['event', 'attack', 'mark', 'status', 'env']);
 
 export class Agent {
   constructor({ host = '127.0.0.1', port = 5050 } = {}) {

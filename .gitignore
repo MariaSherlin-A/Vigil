@@ -27,3 +27,7 @@ video/public/voice
 video/voice
 # raw trace captures from the guest (chosen ones are copied into docs/evidence)
 captures/
+# dumper core files hold memory pages of QNX libraries: evidence stays local, never in git
+*.core
+# vigil run output (chosen reports are copied into docs/evidence)
+vigil-out/

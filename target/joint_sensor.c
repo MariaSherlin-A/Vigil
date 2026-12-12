@@ -20,7 +20,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/iofunc.h>     /* iofunc_* default handlers for a resource manager */
-#include <sys/dispatch.h>   /* dispatch_*, resmgr_attach()                       */
+#include <sys/dispatch.h>
+#include <sys/neutrino.h>   /* dispatch_*, resmgr_attach()                       */
 
 #define JOINT_PATH "/dev/joints"
 
@@ -109,8 +110,19 @@ static int io_write(resmgr_context_t *ctp, io_write_t *msg, RESMGR_OCB_T *ocb)
 
 int main(void)
 {
-    /* 1. A dispatch handle: the loop that receives messages for us. */
-    dispatch_t *dpp = dispatch_create();
+    /* 1. A dispatch handle: the loop that receives messages for us. We make the channel
+     *    ourselves, WITHOUT _NTO_CHF_UNBLOCK. With that flag (the default) a client whose
+     *    kernel timeout expires stays blocked until the server acknowledges the unblock; a
+     *    server that is frozen, or held while dumper writes its core file, never does, so
+     *    arm_ctl's TimerTimeout() could not save its deadline. Without it the kernel releases
+     *    the client at once. Safe here: a read has no half-done work to clean up.
+     *    Found by Vigil's crash attack (G6). */
+    int chid = ChannelCreate(_NTO_CHF_DISCONNECT);
+    if (chid == -1) {
+        perror("joint_sensor: ChannelCreate");
+        return EXIT_FAILURE;
+    }
+    dispatch_t *dpp = dispatch_create_channel(chid, 0);
     if (dpp == NULL) {
         perror("joint_sensor: dispatch_create");
         return EXIT_FAILURE;

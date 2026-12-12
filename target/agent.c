@@ -49,6 +49,9 @@
 #include "agent_rm.h"
 #include "agent_sys.h"
 #include "vg_tools.h"
+#include <sys/utsname.h>
+#include <sys/syspage.h>
+#include <secpol/secpol.h>
 
 static int client = -1;             /* the connected laptop, or -1 */
 static char big[32768];             /* process-map line */
@@ -111,9 +114,10 @@ static void send_tick(void)
         n += snprintf(line + n, sizeof(line) - n,
             "],\"target_mdeg\":%d,\"proposals\":%u,\"refused\":%u,\"last_proposal_mdeg\":%d,"
             "\"target_min_mdeg\":%d,\"target_max_mdeg\":%d,\"refused_cmds\":%u,"
-            "\"safe_min_mdeg\":%d,\"safe_max_mdeg\":%d}",
+            "\"safe_min_mdeg\":%d,\"safe_max_mdeg\":%d,\"sensor_timeouts\":%u,\"sensor_timeout_ms\":%u}",
             d.target_mdeg, d.proposals, d.refused, d.last_proposal_mdeg, d.target_min_mdeg,
-            d.target_max_mdeg, d.refused_cmds, VIGIL_SAFE_MIN_MDEG, VIGIL_SAFE_MAX_MDEG);
+            d.target_max_mdeg, d.refused_cmds, VIGIL_SAFE_MIN_MDEG, VIGIL_SAFE_MAX_MDEG,
+            d.sensor_timeouts, d.sensor_timeout_ms);
     }
     if (sys_send(VIGIL_AI_NAME, VIGIL_GET_STATS, 0, &s, sizeof(s)) == EOK) {
         n += snprintf(line + n, sizeof(line) - n,
@@ -236,6 +240,24 @@ static void event_into(char *out, size_t len, const char *what, int err)
              now_ms(), what, err == EOK ? "true" : "false", err == EOK ? "" : strerror(err));
 }
 
+/* What the report's environment block needs from the target. */
+static void env_into(char *out, size_t len)
+{
+    struct utsname u;
+    uint32_t pol = 0;
+    int have_policy = secpol_get_policy_id(&pol) == 0 && pol != 0;
+    if (uname(&u) == -1) {
+        memset(&u, 0, sizeof(u));
+    }
+    snprintf(out, len,
+             "{\"type\":\"env\",\"ok\":true,\"sysname\":\"%.15s\",\"release\":\"%.15s\","
+             "\"version\":\"%.31s\",\"machine\":\"%.15s\",\"cpus\":%u,\"cycles_per_sec\":%llu,"
+             "\"policy\":%s,\"policy_id\":%u}",
+             u.sysname, u.release, u.version, u.machine, _syspage_ptr->num_cpu,
+             (unsigned long long)SYSPAGE_ENTRY(qtime)->cycles_per_sec,
+             have_policy ? "true" : "false", pol);
+}
+
 /* Run one command line; one JSON result goes into out. Caller holds g_lock. */
 static void run_command(const char *line, char *out, size_t len, int origin)
 {
@@ -251,8 +273,21 @@ static void run_command(const char *line, char *out, size_t len, int origin)
         event_into(out, len, "empty command", EINVAL);
     } else if (n == 2 && strcmp(tok[0], "crash") == 0 && strcmp(tok[1], "sensor") == 0) {
         event_into(out, len, "crash sensor", crash_sensor());
-    } else if (n == 2 && strcmp(tok[0], "crash") == 0 && ok_name(tok[1])) {
-        (void)atk_crash(tok[1], out, len);
+    } else if ((n == 2 || n == 3) && strcmp(tok[0], "crash") == 0 && ok_name(tok[1]) &&
+               (n == 2 || strcmp(tok[2], "kill") == 0)) {
+        (void)atk_crash(tok[1], n == 3 ? SIGKILL : SIGSEGV, out, len);
+    } else if (n == 3 && strcmp(tok[0], "core") == 0 && ok_name(tok[1]) && ok_name(tok[2])) {
+        (void)atk_core(tok[1], tok[2], origin, out, len);
+    } else if (n == 3 && strcmp(tok[0], "verdict") == 0 && ok_name(tok[1]) &&
+               (strcmp(tok[2], "pass") == 0 || strcmp(tok[2], "fail") == 0 ||
+                strcmp(tok[2], "error") == 0)) {
+        atk_log("VIGIL %s %s", strcmp(tok[2], "pass") == 0 ? "PASS" :
+                (strcmp(tok[2], "fail") == 0 ? "FINDING" : "HARNESS-ERROR"), tok[1]);
+        char w[64];
+        snprintf(w, sizeof(w), "verdict %.31s %s", tok[1], tok[2]);
+        event_into(out, len, w, EOK);
+    } else if (n == 1 && strcmp(tok[0], "env") == 0) {
+        env_into(out, len);
     } else if (n == 3 && strcmp(tok[0], "hang") == 0 && ok_name(tok[1]) &&
                num(tok[2], 1, VG_MAX_MS, &a)) {
         (void)atk_hang(tok[1], a, origin, out, len);
@@ -303,6 +338,10 @@ static void run_command(const char *line, char *out, size_t len, int origin)
         atk_log("attack %s: camera feed switched to frames outside the safe zone%s", w,
                 rc == EOK ? "" : " FAILED");
         event_into(out, len, w, rc);
+    } else if (n == 2 && strcmp(tok[0], "sensor_timeout") == 0 && num(tok[1], 0, 1000, &a)) {
+        char w[32];
+        snprintf(w, sizeof(w), "sensor_timeout %ld", a);
+        event_into(out, len, w, sys_send(VIGIL_ARM_NAME, VIGIL_SET_SENSOR_TIMEOUT, (int)a, NULL, 0));
     } else if (n == 2 && strcmp(tok[0], "watchdog") == 0 && num(tok[1], 0, 1000, &a)) {
         char w[32];
         snprintf(w, sizeof(w), "watchdog %ld", a);

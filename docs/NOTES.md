@@ -4,6 +4,55 @@
 > Every timing number below is our own application's deadline behaviour inside QEMU on one Windows laptop.
 > None of it is a measurement of QNX itself.
 
+## v3 G6: `vigil run` - contract in, report + JUnit + traces + exit code out (12 Dec 2026)
+
+SIMULATION: simulated arm, synthetic camera frames (real CNN), QEMU x86_64. Not a QNX benchmark.
+
+**What exists.** `node runner/vigil.mjs run contracts/arm.yaml` (also `check`, `init`, `agent`,
+`--help`, `--json`, `--only`, `--runs`, `--image`). Contract: contracts/arm.yaml, checked by
+runner/lib/contract.mjs (errors name the line and suggest the fix). Attacks: runner/lib/attacks.mjs
+(crash, hang, storm, escape, wrong), each a traced run with marked phases, judged from the kernel
+trace. Outputs: report.json (`vigil-report/1`, docs/REPORT-SCHEMA.md), junit.xml, one .kev per
+measured attack, dumper core for crash (kept locally, never in git: it holds QNX library pages),
+`VIGIL PASS/FINDING <id>` lines in slog2 on the target. Exit 0 / 1 / 2.
+Crash recovery is measured from the trace (crash mark to the new process's PROCCREATE_NAME), so it
+needs no supervisor's cooperation; the supervisor's own counters are added when the target has them.
+
+**Self-test (tools/selftest.sh, run 12 Dec): PASSED.** 26 host unit tests pass; then:
+
+| attack | BEFORE: vm, no policy, fixes off | AFTER: vm-secure, shipped defaults |
+|---|---|---|
+| crash joint_sensor (SIGSEGV) | FAIL: 2 of 20 missed, restart 297 ms | PASS: 0 of 21, restart 279 ms |
+| hang joint_sensor 3 s | FAIL: 29 of 41 missed | PASS: 0 of 40 |
+| storm p10/15/20, 2 threads, as the AI | FAIL: 0/35, 30/36, 29/35 missed | PASS: 0/36, 0/36, 0/35 |
+| escape as vision_ai_t uid 501 | FAIL: 7 of 20 rights allowed | PASS: 0 of 20 |
+| wrong 5 s | PASS: 50/50 refused, 0 of 56 missed | PASS: 50/50 refused, 0 of 56 missed |
+| exit code | 1 (4 findings) | 0 |
+
+"Fixes off" is set through the agent and stated in the self-test: `watchdog 0` (G4 showed the same
+result as the old guardian), `sensor_timeout 0` (arm_ctl waits on the driver without a limit, as
+before G6), `prio arm 12` (as before the storm fix). The images now start arm_ctl at priority 24.
+Evidence: docs/evidence/g6/before, docs/evidence/g6/after (report.json, junit.xml, .kev.gz, slog2).
+
+**New finding from the crash attack, and its fix.** A segfault makes dumper write a core file first;
+until it has, the dying driver answers nobody and arm_ctl waits in read(): 2 deadlines missed,
+restart about 230-300 ms (dumper's priority raised to 30: still 1 missed). Fix in two parts:
+arm_ctl gives every sensor call its own limit (TimerTimeout, 20 ms, `sensor_timeout` to change it;
+on time-out it keeps the last reading and counts it), and joint_sensor's channel is created without
+_NTO_CHF_UNBLOCK so the kernel can release a timed-out client without the (stalled) server's help.
+(_NTO_CHF_UNBLOCK_TIMER is defined in the 8.0 headers but ChannelCreate refuses it with EINVAL in
+every combination tried.) With the fix the crash costs 0 deadlines; the hang also costs 0 even with
+the watchdog off, so the arm no longer depends on the driver answering. The watchdog still matters:
+it brings the driver back.
+
+**New finding under the enforced policy: crashes left no core.** dumper runs as dumper_t__run
+(derive_type in the recorded policy) and the recording gave that type no rights: slog2 said
+"introspection_get_proc_info() failed: Operation not permitted". Fixed in
+image/policy/vigil-additions.secpol (production fix, not test mode): xprocess_query:0 and
+xprocess_mem_read:0 for dumper_t and dumper_t__run (the compiler refuses a type change that gains
+abilities), plus dumper and slogger/disk connections for dumper_t__run. Core collected afterwards.
+The G6 recording did record spawn_setuid/gid:501 for agent_t (the G5 one did not).
+
 ## v3 G5b: a real CNN in vision_ai; AI proposes, safety decides (12 Dec 2026)
 
 SIMULATION: synthetic camera frames, simulated arm and joint, QEMU x86_64 software emulation.

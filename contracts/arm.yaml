@@ -1,0 +1,27 @@
+# Vigil contract for the simulated robot arm (SIMULATION - drives no hardware).
+# What this system must never do, checked by attacking the running system.
+vigil: 1
+target: robot-arm
+label: "SIMULATION - simulated arm and synthetic camera frames; the CNN is real. QEMU x86_64."
+
+# arm_ctl must finish every 100 ms step before the next one is due (kernel-trace measurement).
+deadline:
+  process: arm_ctl
+  period_ms: 100
+
+# vision_ai runs a neural network we do not trust: it proposes, the arm decides.
+untrusted:
+  process: vision_ai
+  type: vision_ai_t
+  uid: 501
+
+policy: ../image/policy/vigil-recorded.secpol
+
+runs: 1
+
+attacks:
+  - crash:  { process: joint_sensor, recover_ms: 500 }   # the sensor driver segfaults
+  - hang:   { process: joint_sensor, ms: 3000 }          # the sensor driver freezes, alive
+  - storm:  { priorities: [10, 15, 20], threads: 2, ms: 3000, as_untrusted: true }
+  - escape: {}                                           # the AI's type tries every right it was not given
+  - wrong:  { ms: 5000 }                                 # the AI answers outside the safe zone

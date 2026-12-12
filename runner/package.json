@@ -1,0 +1,20 @@
+{
+  "name": "vigil-runner",
+  "version": "0.3.0",
+  "description": "Vigil host runner: attack a QNX system against its contract (vigil.yaml)",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "bin": {
+    "vigil": "vigil.mjs"
+  },
+  "scripts": {
+    "test": "node --test test/"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "yaml": "2.9.1"
+  }
+}

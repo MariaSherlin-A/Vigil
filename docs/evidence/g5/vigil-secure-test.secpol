@@ -61,10 +61,15 @@ allow_attach agent_t {
     /dev/vigil
 };
 allow agent_t self:ability {
-    pathspace
-    spawn
+    nonroot
     prot_exec
     map_fixed
+};
+allow agent_t self:ability {
+    spawn_setuid:501
+    spawn_setgid:501
+    pathspace
+    spawn
     public_channel
     xprocess_query:20-22,24-25,29-30,33-34,37-38,43-44,47-48,501
     channel_connect:slogger_t,devb_t,random_t,pipe_t,io_sock_t,guardian_t,arm_ctl_t,vision_ai_t
@@ -519,8 +524,8 @@ allow vision_ai_t self:ability {
 # starts its probe AS that type (secpol_posix_spawnattr_settypeid). The recorded policy never
 # lets agent_t switch a child to another type, so this one rule allows that and nothing else.
 # It also starts the probe with vision_ai's user id (501). secpolgenerate did not record that
-# right in our recording run (the harness used it there: storm ... uid 501), so it is listed
-# here by hand, limited to uid/gid 501.
+# right in the G5 recording run (the harness used it there: storm ... uid 501); the G6 run
+# did record it. It stays here, limited to uid/gid 501, so the test does not depend on that.
 # trace: the agent starts tracelogger (as agent_t) for the kernel-trace measurement. Under the
 # enforced recorded policy tracelogger exited at once (code 255, empty file), although it ran in
 # the recording run, so this right is also added by hand.

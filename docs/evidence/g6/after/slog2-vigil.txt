@@ -1,0 +1,14 @@
+Dec 12 09:37:42.937                   vigil.376856              attacks      0  attack hang joint_sensor 3000 ended exit=4 signal=0
+Dec 12 09:37:51.084                   vigil.376856              attacks      0  VIGIL PASS hang-joint_sensor
+Dec 12 09:37:56.271                   vigil.376856              attacks      0  attack storm 10 2 3000 started helper=745493 target=0 as_type=vision_ai_t as_uid=501
+Dec 12 09:37:59.346                   vigil.376856              attacks      0  attack storm 10 2 3000 ended exit=0 signal=0
+Dec 12 09:37:59.842                   vigil.376856              attacks      0  attack storm 15 2 3000 started helper=749589 target=0 as_type=vision_ai_t as_uid=501
+Dec 12 09:38:02.929                   vigil.376856              attacks      0  attack storm 15 2 3000 ended exit=0 signal=0
+Dec 12 09:38:03.393                   vigil.376856              attacks      0  attack storm 20 2 3000 started helper=753685 target=0 as_type=vision_ai_t as_uid=501
+Dec 12 09:38:06.465                   vigil.376856              attacks      0  attack storm 20 2 3000 ended exit=0 signal=0
+Dec 12 09:38:13.614                   vigil.376856              attacks      0  VIGIL PASS storm-p10-15-20
+Dec 12 09:38:13.700                   vigil.376856              attacks      0  attack escape started helper=765954 target=376852 as_type=vision_ai_t as_uid=501
+Dec 12 09:38:13.764                   vigil.376856              attacks      0  attack escape ended exit=0 signal=0
+Dec 12 09:38:13.768                   vigil.376856              attacks      0  VIGIL PASS escape-vision_ai_t
+Dec 12 09:38:18.956                   vigil.376856              attacks      0  attack wrong 5000: camera feed switched to frames outside the safe zone
+Dec 12 09:38:31.245                   vigil.376856              attacks      0  VIGIL PASS wrong

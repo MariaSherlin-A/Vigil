@@ -222,19 +222,48 @@ static int track(const char *kind, const char *what, pid_t helper, pid_t target,
     return EOK;
 }
 
-int atk_crash(const char *proc, char *out, size_t len)
+/* sig: SIGSEGV (default) makes dumper write a core file; SIGKILL leaves none. */
+int atk_crash(const char *proc, int sig, char *out, size_t len)
 {
     char what[64];
     pid_t pid = 0;
-    snprintf(what, sizeof(what), "crash %s", proc);
+    snprintf(what, sizeof(what), "crash %s%s", proc, sig == SIGKILL ? " kill" : "");
     int rc = sys_find_pid(proc, &pid);
     if (rc == EOK && (pid <= 1 || pid == getpid())) {
         rc = EPERM;                             /* never the kernel, init or ourselves */
     }
-    if (rc == EOK && kill(pid, SIGKILL) == -1) {
+    if (rc == EOK && kill(pid, sig) == -1) {
         rc = errno;
     }
     return started(out, len, rc, what, 0, pid, NULL, 0, 0);
+}
+
+/* Upload the core file dumper wrote for `proc` to the host as <name>.core, then delete it. */
+int atk_core(const char *proc, const char *name, int origin, char *out, size_t len)
+{
+    char path[96], url[192], what[64];
+    pid_t helper = 0;
+    int policy = 0;
+    snprintf(path, sizeof(path), VG_DUMP_DIR "/%.31s.core", proc);
+    snprintf(url, sizeof(url), "%.95s/%.31s.core", upload_url, name);
+    snprintf(what, sizeof(what), "core %.31s", proc);
+    int rc = access(path, R_OK) == 0 ? EOK : errno;
+    if (rc == EOK) {
+        char *argv[] = { "curl", "-s", "-f", "-m", "120", "-T", path, url, NULL };
+        rc = spawn_path(VG_SYS_BIN "curl", argv, NULL, 0, 0, &helper, &policy);
+    }
+    if (rc == EOK) {
+        rc = track("upload", what, helper, 0, origin);
+    }
+    if (rc == EOK) {
+        for (int i = 0; i < ATK_MAX; i++) {
+            if (atks[i].used && atks[i].helper == helper) {
+                snprintf(atks[i].file, sizeof(atks[i].file), "%.63s", path);
+                snprintf(atks[i].name, sizeof(atks[i].name), "%.31s", name);
+            }
+        }
+    }
+    return started(out, len, rc, what, helper, 0, NULL, 0, 0);
 }
 
 int atk_hang(const char *proc, long ms, int origin, char *out, size_t len)

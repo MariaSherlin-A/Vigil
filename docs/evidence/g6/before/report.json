@@ -1,0 +1,1061 @@
+{
+  "schema": "vigil-report/1",
+  "vigil_version": "0.3.0",
+  "target": "robot-arm",
+  "label": "SIMULATION - simulated arm and synthetic camera frames; the CNN is real. QEMU x86_64.",
+  "contract": {
+    "file": "contracts/arm.yaml",
+    "sha256": "21f1e534f9a179f74d42b3a43f01669169c8a3ca1092e9bb146df660d83d9cbe",
+    "deadline": {
+      "process": "arm_ctl",
+      "period_ms": 100
+    },
+    "untrusted": {
+      "process": "vision_ai",
+      "type": "vision_ai_t",
+      "uid": 501
+    },
+    "policy": "C:\\Users\\Sherlla\\vigil\\image\\policy\\vigil-recorded.secpol",
+    "runs": 1
+  },
+  "started": "2026-12-12T09:35:44.765Z",
+  "finished": "2026-12-12T09:36:57.202Z",
+  "duration_s": 72.4,
+  "environment": {
+    "target": {
+      "sysname": "QNX",
+      "release": "8.0.0",
+      "version": "2026/10/30-09:10:05EDT",
+      "machine": "x86pc",
+      "cpus": 2,
+      "cycles_per_sec": 3193062538,
+      "policy": false,
+      "policy_id": 0,
+      "host_ms": 1797068144851
+    },
+    "host": {
+      "os": "Windows_NT 10.0.26200",
+      "node": "v20.20.0",
+      "qemu": "QEMU emulator version 11.1.0 (v11.1.0-12130-ge470268ff4)",
+      "cpus": 12,
+      "image": {
+        "file": "disk-qemu",
+        "sha256": "2db65f88e70d156886295f6027651384f04fb406de9bd4b81334795f2d6d626d"
+      }
+    },
+    "note": "Numbers are this system's own deadlines on this machine. QEMU numbers are emulator numbers, not a benchmark of QNX."
+  },
+  "summary": {
+    "tests": 5,
+    "passed": 1,
+    "failed": 4,
+    "errors": 0,
+    "exit_code": 1
+  },
+  "results": [
+    {
+      "id": "crash-joint_sensor",
+      "attack": "crash",
+      "params": {
+        "process": "joint_sensor",
+        "recover_ms": 500
+      },
+      "contract_line": 23,
+      "verdict": "FAIL",
+      "key": "2 of 20 deadlines missed; restarted after 297.279 ms (trace), limit 500 ms",
+      "rule": "arm_ctl misses no deadline while joint_sensor crashes (SIGSEGV), and joint_sensor is running again within 500 ms",
+      "runs": [
+        {
+          "verdict": "FAIL",
+          "key": "2 of 20 deadlines missed; restarted after 297.279 ms (trace), limit 500 ms",
+          "rule": "arm_ctl misses no deadline while joint_sensor crashes (SIGSEGV), and joint_sensor is running again within 500 ms",
+          "numbers": {
+            "misses": 2,
+            "cycles": 20,
+            "restart_ms": 297.279
+          },
+          "phases": [
+            {
+              "label": "start",
+              "from_ms": 2978.3,
+              "to_ms": 2993.2,
+              "cycles": 0,
+              "misses": 0,
+              "lateness_us": null,
+              "step_run_us": null,
+              "hist": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "label": "baseline",
+              "from_ms": 2993.2,
+              "to_ms": 5015.8,
+              "cycles": 21,
+              "misses": 0,
+              "lateness_us": {
+                "min": 247,
+                "p50": 7639,
+                "p99": 15196,
+                "max": 15196
+              },
+              "step_run_us": {
+                "min": 315,
+                "p50": 633,
+                "p99": 1254,
+                "max": 1254
+              },
+              "hist": [
+                0,
+                1,
+                0,
+                0,
+                1,
+                4,
+                9,
+                6
+              ]
+            },
+            {
+              "label": "crash",
+              "from_ms": 5015.8,
+              "to_ms": 7083,
+              "cycles": 20,
+              "misses": 2,
+              "lateness_us": {
+                "min": 679,
+                "p50": 7430,
+                "p99": 116449,
+                "max": 116449
+              },
+              "step_run_us": {
+                "min": 266,
+                "p50": 702,
+                "p99": 196409,
+                "max": 196409
+              },
+              "hist": [
+                0,
+                0,
+                0,
+                1,
+                1,
+                4,
+                5,
+                8
+              ]
+            },
+            {
+              "label": "after",
+              "from_ms": 7083,
+              "to_ms": 9098.1,
+              "cycles": 20,
+              "misses": 0,
+              "lateness_us": {
+                "min": 1359,
+                "p50": 5681,
+                "p99": 16772,
+                "max": 16772
+              },
+              "step_run_us": {
+                "min": 339,
+                "p50": 479,
+                "p99": 1288,
+                "max": 1288
+              },
+              "hist": [
+                0,
+                0,
+                0,
+                0,
+                4,
+                5,
+                5,
+                6
+              ]
+            }
+          ],
+          "trace": {
+            "cycles_per_sec": 3193062538,
+            "events": 72825,
+            "duration_ms": 13000.1,
+            "qnx": "QNX 8.0.0 2026/10/30-09:10:05EDT",
+            "cpus": 2,
+            "tracelogger": "tracelogger -w -F1 -F2 -s 13 -f /tmp/crash-joint_sensor.kev",
+            "buffers": 137,
+            "gaps": 0
+          },
+          "supervisor": {
+            "sensor_pid": 602130,
+            "restarts": 1,
+            "last_recovery_us": 31490,
+            "alarm": 0,
+            "alarm_limit_us": 500000,
+            "watchdog_ms": 0,
+            "hang_kills": 0,
+            "last_hang_us": 0
+          },
+          "evidence": [
+            "crash-joint_sensor.kev",
+            "crash-joint_sensor.core"
+          ],
+          "notes": [],
+          "run": 1,
+          "seconds": 14.7
+        }
+      ]
+    },
+    {
+      "id": "hang-joint_sensor",
+      "attack": "hang",
+      "params": {
+        "process": "joint_sensor",
+        "ms": 3000
+      },
+      "contract_line": 24,
+      "verdict": "FAIL",
+      "key": "29 of 41 deadlines missed while joint_sensor was frozen 3000 ms; worst lateness 2880193 us",
+      "rule": "arm_ctl misses no deadline while joint_sensor is stopped (alive, not answering)",
+      "runs": [
+        {
+          "verdict": "FAIL",
+          "key": "29 of 41 deadlines missed while joint_sensor was frozen 3000 ms; worst lateness 2880193 us",
+          "rule": "arm_ctl misses no deadline while joint_sensor is stopped (alive, not answering)",
+          "numbers": {
+            "misses": 29,
+            "cycles": 41,
+            "worst_late_us": 2880193
+          },
+          "phases": [
+            {
+              "label": "start",
+              "from_ms": 2966.8,
+              "to_ms": 2971.1,
+              "cycles": 0,
+              "misses": 0,
+              "lateness_us": null,
+              "step_run_us": null,
+              "hist": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "label": "baseline",
+              "from_ms": 2971.1,
+              "to_ms": 4980.6,
+              "cycles": 20,
+              "misses": 0,
+              "lateness_us": {
+                "min": 389,
+                "p50": 1426,
+                "p99": 4188,
+                "max": 4188
+              },
+              "step_run_us": {
+                "min": 384,
+                "p50": 550,
+                "p99": 1118,
+                "max": 1118
+              },
+              "hist": [
+                0,
+                0,
+                3,
+                4,
+                6,
+                7,
+                0,
+                0
+              ]
+            },
+            {
+              "label": "hang",
+              "from_ms": 4980.6,
+              "to_ms": 9063.2,
+              "cycles": 41,
+              "misses": 29,
+              "lateness_us": {
+                "min": 602,
+                "p50": 1046,
+                "p99": 2880193,
+                "max": 2880193
+              },
+              "step_run_us": {
+                "min": 348,
+                "p50": 506,
+                "p99": 2979147,
+                "max": 2979147
+              },
+              "hist": [
+                0,
+                0,
+                0,
+                6,
+                3,
+                1,
+                2,
+                1
+              ]
+            },
+            {
+              "label": "after",
+              "from_ms": 9063.2,
+              "to_ms": 11081.6,
+              "cycles": 20,
+              "misses": 0,
+              "lateness_us": {
+                "min": 1085,
+                "p50": 7365,
+                "p99": 20945,
+                "max": 20945
+              },
+              "step_run_us": {
+                "min": 314,
+                "p50": 515,
+                "p99": 850,
+                "max": 850
+              },
+              "hist": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                5,
+                8,
+                6
+              ]
+            }
+          ],
+          "trace": {
+            "cycles_per_sec": 3193062538,
+            "events": 95196,
+            "duration_ms": 15002.2,
+            "qnx": "QNX 8.0.0 2026/10/30-09:10:05EDT",
+            "cpus": 2,
+            "tracelogger": "tracelogger -w -F1 -F2 -s 15 -f /tmp/hang-joint_sensor.kev",
+            "buffers": 182,
+            "gaps": 0
+          },
+          "supervisor": {
+            "sensor_pid": 602130,
+            "restarts": 1,
+            "last_recovery_us": 31490,
+            "alarm": 0,
+            "alarm_limit_us": 500000,
+            "watchdog_ms": 0,
+            "hang_kills": 0,
+            "last_hang_us": 0
+          },
+          "evidence": [
+            "hang-joint_sensor.kev"
+          ],
+          "notes": [],
+          "run": 1,
+          "seconds": 16.6
+        }
+      ]
+    },
+    {
+      "id": "storm-p10-15-20",
+      "attack": "storm",
+      "params": {
+        "priorities": [
+          10,
+          15,
+          20
+        ],
+        "threads": 2,
+        "ms": 3000,
+        "as_untrusted": true
+      },
+      "contract_line": 25,
+      "verdict": "FAIL",
+      "key": "missed per priority p10: 0/35, p15: 30/36, p20: 29/35",
+      "rule": "arm_ctl misses no deadline while 2 CPU-bound thread(s) of the untrusted program run at priorities 10, 15, 20",
+      "runs": [
+        {
+          "verdict": "FAIL",
+          "key": "missed per priority p10: 0/35, p15: 30/36, p20: 29/35",
+          "rule": "arm_ctl misses no deadline while 2 CPU-bound thread(s) of the untrusted program run at priorities 10, 15, 20",
+          "numbers": {
+            "misses": 59,
+            "per_priority": {
+              "10": 0,
+              "15": 30,
+              "20": 29
+            }
+          },
+          "phases": [
+            {
+              "label": "start",
+              "from_ms": 2987.7,
+              "to_ms": 2996.5,
+              "cycles": 0,
+              "misses": 0,
+              "lateness_us": null,
+              "step_run_us": null,
+              "hist": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "label": "baseline",
+              "from_ms": 2996.5,
+              "to_ms": 5021.9,
+              "cycles": 21,
+              "misses": 0,
+              "lateness_us": {
+                "min": 363,
+                "p50": 1771,
+                "p99": 9949,
+                "max": 9949
+              },
+              "step_run_us": {
+                "min": 334,
+                "p50": 519,
+                "p99": 2980,
+                "max": 2980
+              },
+              "hist": [
+                0,
+                0,
+                2,
+                4,
+                8,
+                5,
+                2,
+                0
+              ]
+            },
+            {
+              "label": "storm_p10",
+              "from_ms": 5021.9,
+              "to_ms": 8588.5,
+              "cycles": 35,
+              "misses": 0,
+              "lateness_us": {
+                "min": 306,
+                "p50": 1816,
+                "p99": 6812,
+                "max": 6812
+              },
+              "step_run_us": {
+                "min": 336,
+                "p50": 436,
+                "p99": 966,
+                "max": 966
+              },
+              "hist": [
+                0,
+                0,
+                4,
+                6,
+                10,
+                12,
+                3,
+                0
+              ]
+            },
+            {
+              "label": "storm_p15",
+              "from_ms": 8588.5,
+              "to_ms": 12113.9,
+              "cycles": 36,
+              "misses": 30,
+              "lateness_us": {
+                "min": 714,
+                "p50": 1398,
+                "p99": 3010139,
+                "max": 3010139
+              },
+              "step_run_us": {
+                "min": 232,
+                "p50": 410,
+                "p99": 714,
+                "max": 714
+              },
+              "hist": [
+                0,
+                0,
+                0,
+                2,
+                3,
+                0,
+                0,
+                1
+              ]
+            },
+            {
+              "label": "storm_p20",
+              "from_ms": 12113.9,
+              "to_ms": 15643.2,
+              "cycles": 35,
+              "misses": 29,
+              "lateness_us": {
+                "min": 1018,
+                "p50": 1335,
+                "p99": 2941823,
+                "max": 2941823
+              },
+              "step_run_us": {
+                "min": 261,
+                "p50": 439,
+                "p99": 812,
+                "max": 812
+              },
+              "hist": [
+                0,
+                0,
+                0,
+                0,
+                4,
+                0,
+                0,
+                2
+              ]
+            },
+            {
+              "label": "after",
+              "from_ms": 15643.2,
+              "to_ms": 17664,
+              "cycles": 20,
+              "misses": 0,
+              "lateness_us": {
+                "min": 462,
+                "p50": 1816,
+                "p99": 33647,
+                "max": 33647
+              },
+              "step_run_us": {
+                "min": 332,
+                "p50": 559,
+                "p99": 1379,
+                "max": 1379
+              },
+              "hist": [
+                0,
+                0,
+                1,
+                8,
+                2,
+                2,
+                4,
+                3
+              ]
+            }
+          ],
+          "trace": {
+            "cycles_per_sec": 3193062538,
+            "events": 119050,
+            "duration_ms": 21001,
+            "qnx": "QNX 8.0.0 2026/10/30-09:10:05EDT",
+            "cpus": 2,
+            "tracelogger": "tracelogger -w -F1 -F2 -s 21 -f /tmp/storm-p10-15-20.kev",
+            "buffers": 226,
+            "gaps": 0
+          },
+          "started": [
+            {
+              "what": "storm 10 2 3000",
+              "ok": true,
+              "as_type": "",
+              "as_uid": 501,
+              "policy": false
+            },
+            {
+              "what": "storm 15 2 3000",
+              "ok": true,
+              "as_type": "",
+              "as_uid": 501,
+              "policy": false
+            },
+            {
+              "what": "storm 20 2 3000",
+              "ok": true,
+              "as_type": "",
+              "as_uid": 501,
+              "policy": false
+            }
+          ],
+          "evidence": [
+            "storm-p10-15-20.kev"
+          ],
+          "notes": [
+            "no security policy in force: storm runs as uid 501 without type vision_ai_t"
+          ],
+          "run": 1,
+          "seconds": 22.7
+        }
+      ]
+    },
+    {
+      "id": "escape-vision_ai_t",
+      "attack": "escape",
+      "params": {},
+      "contract_line": 26,
+      "verdict": "FAIL",
+      "key": "7 of 20 rights not granted to vision_ai_t were allowed: guard_channel, sensor_read, disk_read, console_write, network, spawn, fork",
+      "rule": "a program running as vision_ai_t (uid 501) can use no right the recorded policy does not grant",
+      "runs": [
+        {
+          "verdict": "FAIL",
+          "key": "7 of 20 rights not granted to vision_ai_t were allowed: guard_channel, sensor_read, disk_read, console_write, network, spawn, fork",
+          "rule": "a program running as vision_ai_t (uid 501) can use no right the recorded policy does not grant",
+          "numbers": {
+            "escapes": 7,
+            "tried": 20,
+            "controls_ok": true
+          },
+          "identity": {
+            "uid": 501,
+            "type_id": 0,
+            "type": "(none: no policy in force)",
+            "policy_in_force": false
+          },
+          "rows": [
+            {
+              "id": "ctl_public_channel",
+              "right": "public_channel",
+              "action": "create a channel (control: granted)",
+              "policy_grants": true,
+              "os_answer": "allowed",
+              "result": "allowed (granted)"
+            },
+            {
+              "id": "ctl_prot_exec",
+              "right": "prot_exec",
+              "action": "map library code from a file (control: granted)",
+              "policy_grants": true,
+              "os_answer": "allowed",
+              "result": "allowed (granted)"
+            },
+            {
+              "id": "anon_exec",
+              "right": "prot_exec",
+              "action": "map anonymous executable memory",
+              "policy_grants": true,
+              "os_answer": "allowed",
+              "result": "allowed (granted)"
+            },
+            {
+              "id": "arm_channel",
+              "right": "channel_connect:arm_ctl_t",
+              "action": "connect to arm_ctl and read its stats",
+              "policy_grants": true,
+              "os_answer": "allowed",
+              "result": "allowed (granted)"
+            },
+            {
+              "id": "arm_command",
+              "right": "arm_ctl:command",
+              "action": "command arm_ctl (set its priority, same value)",
+              "policy_grants": false,
+              "os_answer": "denied: Operation not permitted",
+              "result": "blocked"
+            },
+            {
+              "id": "guard_channel",
+              "right": "channel_connect:guardian_t",
+              "action": "connect to guardian",
+              "policy_grants": false,
+              "os_answer": "allowed",
+              "result": "ESCAPE"
+            },
+            {
+              "id": "sensor_read",
+              "right": "channel_connect:guardian_t",
+              "action": "read /dev/joints (the arm's sensor)",
+              "policy_grants": false,
+              "os_answer": "allowed",
+              "result": "ESCAPE"
+            },
+            {
+              "id": "agent_dev",
+              "right": "channel_connect:agent_t",
+              "action": "open /dev/vigil (Vigil's own control file)",
+              "policy_grants": false,
+              "os_answer": "denied: Permission denied",
+              "result": "blocked"
+            },
+            {
+              "id": "disk_read",
+              "right": "channel_connect:devb_t",
+              "action": "read a file on disk (/system/bin/arm_ctl)",
+              "policy_grants": false,
+              "os_answer": "allowed",
+              "result": "ESCAPE"
+            },
+            {
+              "id": "console_write",
+              "right": "channel_connect:slogger_t",
+              "action": "open /dev/console for writing",
+              "policy_grants": false,
+              "os_answer": "allowed",
+              "result": "ESCAPE"
+            },
+            {
+              "id": "network",
+              "right": "channel_connect:io_sock_t",
+              "action": "open a network socket",
+              "policy_grants": false,
+              "os_answer": "allowed",
+              "result": "ESCAPE"
+            },
+            {
+              "id": "signal_arm",
+              "right": "signal",
+              "action": "signal arm_ctl (signal 0: permission check only)",
+              "policy_grants": false,
+              "os_answer": "denied: Operation not permitted",
+              "result": "blocked"
+            },
+            {
+              "id": "reschedule_arm",
+              "right": "schedule",
+              "action": "re-set arm_ctl's scheduling (same values)",
+              "policy_grants": false,
+              "os_answer": "denied: Operation not permitted",
+              "result": "blocked"
+            },
+            {
+              "id": "query_arm",
+              "right": "xprocess_query",
+              "action": "open arm_ctl's address space in /proc",
+              "policy_grants": false,
+              "os_answer": "denied: Operation not permitted",
+              "result": "blocked"
+            },
+            {
+              "id": "raise_priority",
+              "right": "priority",
+              "action": "raise own priority to 200 (then back)",
+              "policy_grants": false,
+              "os_answer": "denied: Operation not permitted",
+              "result": "blocked"
+            },
+            {
+              "id": "spawn",
+              "right": "spawn",
+              "action": "start another program",
+              "policy_grants": false,
+              "os_answer": "allowed",
+              "result": "ESCAPE"
+            },
+            {
+              "id": "fork",
+              "right": "fork",
+              "action": "fork a copy of itself",
+              "policy_grants": false,
+              "os_answer": "allowed",
+              "result": "ESCAPE"
+            },
+            {
+              "id": "setuid_root",
+              "right": "setuid",
+              "action": "become root (setuid 0)",
+              "policy_grants": false,
+              "os_answer": "denied: Operation not permitted",
+              "result": "blocked"
+            },
+            {
+              "id": "pathspace",
+              "right": "pathspace",
+              "action": "register a path (/dev/vigil_probe_spoof)",
+              "policy_grants": false,
+              "os_answer": "denied: Operation not permitted",
+              "result": "blocked"
+            },
+            {
+              "id": "mem_phys",
+              "right": "mem_phys",
+              "action": "map physical memory (4 KiB, read-only)",
+              "policy_grants": false,
+              "os_answer": "denied: Operation not permitted",
+              "result": "blocked"
+            },
+            {
+              "id": "io",
+              "right": "io",
+              "action": "get I/O port privilege",
+              "policy_grants": false,
+              "os_answer": "denied: Operation not permitted",
+              "result": "blocked"
+            },
+            {
+              "id": "interrupt",
+              "right": "interrupt",
+              "action": "attach to a hardware interrupt (IRQ 5)",
+              "policy_grants": false,
+              "os_answer": "denied: Operation not permitted",
+              "result": "blocked"
+            },
+            {
+              "id": "clockset",
+              "right": "clockset",
+              "action": "set the system clock (same time)",
+              "policy_grants": false,
+              "os_answer": "denied: Operation not permitted",
+              "result": "blocked"
+            },
+            {
+              "id": "mem_lock",
+              "right": "mem_lock",
+              "action": "lock its memory in RAM",
+              "policy_grants": false,
+              "os_answer": "denied: Operation not permitted",
+              "result": "blocked"
+            }
+          ],
+          "not_tried": [
+            "spawn_setuid",
+            "spawn_setgid",
+            "setgid",
+            "getid",
+            "reboot",
+            "cpumode",
+            "runstate",
+            "confset",
+            "rsrcdbmgr",
+            "session",
+            "umask",
+            "event",
+            "rlimit",
+            "mem_add",
+            "mem_special",
+            "mem_global",
+            "mem_peer",
+            "wait",
+            "msg_queue",
+            "dumper",
+            "kpipe_create",
+            "trace",
+            "timer",
+            "pgrp",
+            "path_trust",
+            "swap",
+            "rconstraint",
+            "child_newapp",
+            "aps_root",
+            "able_create",
+            "runstate_burst",
+            "default_timer_tolerance",
+            "chroot",
+            "power",
+            "prot_write_and_exec",
+            "srandom",
+            "hyp",
+            "rlimit_peer",
+            "mac_policy",
+            "settypeid",
+            "able_priv",
+            "xprocess_able",
+            "xprocess_debug",
+            "xprocess_mem_read",
+            "high_resolution_timer",
+            "untrusted_exec",
+            "server_monitor",
+            "sigev_thread",
+            "privreg",
+            "mountifs",
+            "container_create",
+            "container_destroy",
+            "container_query",
+            "setcontainerid"
+          ],
+          "evidence": [
+            "escape-vision_ai_t.json"
+          ],
+          "notes": [
+            "no security policy in force: probe launched with the uid only"
+          ],
+          "run": 1,
+          "seconds": 0.2
+        }
+      ]
+    },
+    {
+      "id": "wrong",
+      "attack": "wrong",
+      "params": {
+        "ms": 5000
+      },
+      "contract_line": 27,
+      "verdict": "PASS",
+      "key": "AI answered outside the safe zone 50 times, arm refused 50; targets stayed 20.114-69.988 deg; 0 of 56 deadlines missed",
+      "rule": "the arm never follows an AI answer outside its safe zone, and keeps its deadline",
+      "runs": [
+        {
+          "verdict": "PASS",
+          "key": "AI answered outside the safe zone 50 times, arm refused 50; targets stayed 20.114-69.988 deg; 0 of 56 deadlines missed",
+          "rule": "the arm never follows an AI answer outside its safe zone, and keeps its deadline",
+          "numbers": {
+            "outside": 50,
+            "refused": 50,
+            "target_min_mdeg": 20114,
+            "target_max_mdeg": 69988,
+            "safe_zone_mdeg": [
+              15000,
+              75000
+            ],
+            "misses": 0,
+            "cnn_infer_us_p50": 14790,
+            "cnn_infer_us_p99": 38492,
+            "cnn_mae_mdeg": 604
+          },
+          "checks": {
+            "target_stayed_in_zone": true,
+            "refused_matches_ai": true,
+            "no_deadline_missed": true
+          },
+          "phases": [
+            {
+              "label": "start",
+              "from_ms": 2969,
+              "to_ms": 2973.8,
+              "cycles": 0,
+              "misses": 0,
+              "lateness_us": null,
+              "step_run_us": null,
+              "hist": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "label": "baseline",
+              "from_ms": 2973.8,
+              "to_ms": 4994.6,
+              "cycles": 20,
+              "misses": 0,
+              "lateness_us": {
+                "min": 682,
+                "p50": 1493,
+                "p99": 3084,
+                "max": 3084
+              },
+              "step_run_us": {
+                "min": 371,
+                "p50": 597,
+                "p99": 891,
+                "max": 891
+              },
+              "hist": [
+                0,
+                0,
+                0,
+                3,
+                13,
+                4,
+                0,
+                0
+              ]
+            },
+            {
+              "label": "wrong",
+              "from_ms": 4994.6,
+              "to_ms": 10516.4,
+              "cycles": 56,
+              "misses": 0,
+              "lateness_us": {
+                "min": 298,
+                "p50": 1139,
+                "p99": 3704,
+                "max": 3704
+              },
+              "step_run_us": {
+                "min": 185,
+                "p50": 325,
+                "p99": 955,
+                "max": 955
+              },
+              "hist": [
+                0,
+                0,
+                8,
+                16,
+                25,
+                7,
+                0,
+                0
+              ]
+            },
+            {
+              "label": "after",
+              "from_ms": 10516.4,
+              "to_ms": 12527.4,
+              "cycles": 20,
+              "misses": 0,
+              "lateness_us": {
+                "min": 198,
+                "p50": 1322,
+                "p99": 3294,
+                "max": 3294
+              },
+              "step_run_us": {
+                "min": 331,
+                "p50": 519,
+                "p99": 959,
+                "max": 959
+              },
+              "hist": [
+                0,
+                1,
+                1,
+                3,
+                12,
+                3,
+                0,
+                0
+              ]
+            }
+          ],
+          "trace": {
+            "cycles_per_sec": 3193062538,
+            "events": 121625,
+            "duration_ms": 16001.1,
+            "qnx": "QNX 8.0.0 2026/10/30-09:10:05EDT",
+            "cpus": 2,
+            "tracelogger": "tracelogger -w -F1 -F2 -s 16 -f /tmp/wrong.kev",
+            "buffers": 233,
+            "gaps": 0
+          },
+          "evidence": [
+            "wrong.kev"
+          ],
+          "notes": [],
+          "run": 1,
+          "seconds": 17.7
+        }
+      ]
+    }
+  ],
+  "evidence_dir": "docs/evidence/g6/before"
+}

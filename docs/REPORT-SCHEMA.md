@@ -1,0 +1,61 @@
+# Vigil report schema: `vigil-report/1`
+
+`vigil run` writes `report.json` (this schema) and `junit.xml` (the same results for CI) into the
+evidence folder, next to one kernel trace (`.kev`) per measured attack and dumper core files.
+Samples: `docs/evidence/g6/before/` (exit 1) and `docs/evidence/g6/after/` (exit 0).
+
+The schema name changes only when a field is removed or changes meaning; new fields may be added.
+
+## Top level
+
+| field | type | meaning |
+|---|---|---|
+| `schema` | string | always `vigil-report/1` |
+| `vigil_version` | string | the runner's version |
+| `target` | string | `target` from the contract |
+| `label` | string | `label` from the contract (for this repo: the SIMULATION notice) |
+| `contract` | object | `file`, `sha256` of the contract text, `deadline`, `untrusted`, `policy`, `runs` |
+| `started`, `finished` | string | ISO 8601 times (UTC) |
+| `duration_s` | number | wall time of the run |
+| `environment` | object | `target` (from the agent: `sysname`, `release`, `version`, `machine`, `cpus`, `cycles_per_sec`, `policy`, `policy_id`), `host` (`os`, `node`, `qemu`, `cpus`, optional `image` `{file, sha256}`), `note` |
+| `summary` | object | `tests`, `passed`, `failed`, `errors`, `exit_code` |
+| `results` | array | one entry per contract attack (below) |
+| `evidence_dir` | string | where the traces, cores and this report are |
+
+## `results[]`
+
+| field | type | meaning |
+|---|---|---|
+| `id` | string | stable name, e.g. `hang-joint_sensor`, `storm-p10-15-20`, `escape-vision_ai_t` (also used in slog2 and file names) |
+| `attack` | string | `crash`, `hang`, `storm`, `escape`, `wrong` (`squeeze` from G7) |
+| `params` | object | the attack's settings from the contract |
+| `contract_line` | number | the line of this attack in the contract |
+| `verdict` | string | `PASS` (the rule held), `FAIL` (a finding: the rule broke), `ERROR` (Vigil could not judge) |
+| `key` | string | the one-line result shown in the CLI, e.g. `29 of 41 deadlines missed while joint_sensor was frozen 3000 ms` |
+| `rule` | string | the rule in words |
+| `runs` | array | one object per run (below); with `runs > 1` the verdict is the worst run |
+| `stats` | object | only with `runs > 1`: per number, `{n, min, median, p99, max}` |
+
+## `results[].runs[]`
+
+Always present: `verdict`, `key`, `rule`, `numbers` (the attack's figures), `run` (1-based),
+`seconds`, `evidence` (file names relative to `evidence_dir`), `notes` (things a reader must know,
+e.g. `no core file: ...`). Per attack:
+
+| attack | extra fields | `numbers` |
+|---|---|---|
+| crash | `phases`, `trace`, `supervisor` (the target's own counters when it reports them) | `misses`, `cycles`, `restart_ms` (from the trace: crash mark to the new process's PROCCREATE_NAME) |
+| hang | `phases`, `trace`, `supervisor` | `misses`, `cycles`, `worst_late_us` |
+| storm | `phases`, `trace`, `started` (each helper: type, uid, policy) | `misses`, `per_priority` |
+| escape | `identity` (uid, type id, policy in force), `rows` (per right: policy grants, OS answer, result), `not_tried` | `escapes`, `tried`, `controls_ok` |
+| wrong | `checks`, `phases`, `trace` | `outside`, `refused`, `target_min_mdeg`, `target_max_mdeg`, `safe_zone_mdeg`, `misses`, `cnn_infer_us_p50`, `cnn_infer_us_p99`, `cnn_mae_mdeg` |
+
+`phases[]`: one per trace mark (`baseline`, the attack phase(s), `after`): `label`, `from_ms`,
+`to_ms`, `cycles`, `misses`, `lateness_us {min, p50, p99, max}`, `step_run_us`, `hist`.
+`trace`: `cycles_per_sec`, `events`, `duration_ms`, `qnx`, `cpus`, `tracelogger`, `buffers`, `gaps`.
+
+## Exit codes and JUnit
+
+`0` every rule held, `1` at least one `FAIL`, `2` at least one `ERROR` (an error wins over a failure).
+In `junit.xml` each result is a `<testcase classname="vigil.<target>" name="<id>">`; `FAIL` becomes
+`<failure type="vigil.finding">`, `ERROR` becomes `<error type="vigil.harness_error">`.

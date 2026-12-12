@@ -32,6 +32,7 @@ enum vigil_cmd_type {
     VIGIL_RESET,                    /* arm_ctl only: zero the counters      */
     VIGIL_SET_WATCHDOG,             /* guardian only: arg = hang limit ms, 0 = off */
     VIGIL_SET_FEED,                 /* vision_ai only: arg = ms of "wrong" frames, 0 = normal */
+    VIGIL_SET_SENSOR_TIMEOUT,       /* arm_ctl only: arg = sensor read limit in ms, 0 = wait forever */
 };
 
 /* Every command is this small header. */
@@ -82,6 +83,8 @@ typedef struct {
     int32_t  target_min_mdeg;   /* lowest / highest target used since reset    */
     int32_t  target_max_mdeg;
     uint32_t refused_cmds;      /* commands refused because the sender is not root */
+    uint32_t sensor_timeouts;   /* sensor calls cut off by the read limit      */
+    uint32_t sensor_timeout_ms; /* the read limit, 0 = wait forever            */
 } vigil_arm_stats_t;
 
 /* vision_ai -> agent */

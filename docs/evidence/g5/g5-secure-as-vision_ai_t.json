@@ -14,13 +14,13 @@
     "euid": 501,
     "gid": 501,
     "policy": true,
-    "policy_id": 4028848326,
+    "policy_id": 2788493730,
     "type_id": 30,
     "sec_type": "vision_ai_t (type id 30, checked against the agent's lookup)",
     "prio": 40,
     "arm_pid": 651284,
     "sensor_pid": 741378,
-    "host_ms": 1797066108768
+    "host_ms": 1797067724129
   },
   "policy_in_force": true,
   "granted_to_type": {

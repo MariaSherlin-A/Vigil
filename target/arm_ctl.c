@@ -89,6 +89,17 @@ static int set_priority(int prio)
     return rc;
 }
 
+/* Every call to the sensor driver has a deadline of its own: the arm loop must never wait
+ * longer than sensor_timeout_ms for a driver that is frozen or being dumped. The driver's
+ * channel has no _NTO_CHF_UNBLOCK, so the kernel releases us on time. 0 = wait forever. */
+static void sensor_deadline(void)
+{
+    if (st.sensor_timeout_ms > 0) {
+        uint64_t ns = (uint64_t)st.sensor_timeout_ms * 1000000ULL;
+        (void)TimerTimeout(CLOCK_MONOTONIC, _NTO_TIMEOUT_SEND | _NTO_TIMEOUT_REPLY, NULL, &ns, NULL);
+    }
+}
+
 /* Read the joint angle from the sensor driver (reconnecting if it restarted). */
 static void read_joint(void)
 {
@@ -97,7 +108,16 @@ static void read_joint(void)
         joint_fd = open("/dev/joints", O_RDWR);
         written_mdeg = -1;          /* a restarted driver needs the target again */
     }
-    ssize_t r = (joint_fd >= 0) ? read(joint_fd, buf, sizeof(buf) - 1) : -1;
+    ssize_t r = -1;
+    if (joint_fd >= 0) {
+        errno = 0;
+        sensor_deadline();
+        r = read(joint_fd, buf, sizeof(buf) - 1);
+    }
+    if (r <= 0 && errno == ETIMEDOUT) {
+        st.sensor_timeouts++;       /* driver late: keep the last value, keep the deadline */
+        return;
+    }
     if (r <= 0) {
         st.sensor_errors++;         /* driver gone: keep last value, count it */
         if (joint_fd >= 0) {
@@ -140,8 +160,13 @@ static void drive_joint(uint64_t now)
     }
     char cmd[32];
     int n = snprintf(cmd, sizeof(cmd), "target_mdeg=%d", (int)proposal_mdeg);
+    sensor_deadline();
     if (write(joint_fd, cmd, (size_t)n) != n) {
-        st.sensor_errors++;
+        if (errno == ETIMEDOUT) {
+            st.sensor_timeouts++;   /* try again next step */
+        } else {
+            st.sensor_errors++;
+        }
         return;
     }
     written_mdeg = proposal_mdeg;
@@ -194,6 +219,7 @@ static void reset_stats(void)
     st.sensor_errors = 0;
     memset(st.hist, 0, sizeof(st.hist));
     st.proposals = st.refused = st.refused_cmds = 0;
+    st.sensor_timeouts = 0;
     st.target_min_mdeg = st.target_max_mdeg = st.target_mdeg;
 }
 
@@ -201,11 +227,15 @@ int main(int argc, char *argv[])
 {
     int opt, prio = 12;
     st.period_us = 100000;
-    while ((opt = getopt(argc, argv, "p:r:")) != -1) {
+    st.sensor_timeout_ms = 20;
+    while ((opt = getopt(argc, argv, "p:r:t:")) != -1) {
         if (opt == 'p') {
             st.period_us = (uint32_t)atoi(optarg);
         } else if (opt == 'r') {
             prio = atoi(optarg);
+        } else if (opt == 't') {
+            int t = atoi(optarg);
+            st.sensor_timeout_ms = (t >= 0 && t <= 1000) ? (uint32_t)t : 20;
         }
     }
     if (st.period_us < 500) {
@@ -282,6 +312,14 @@ int main(int argc, char *argv[])
             break;
         case VIGIL_RESET:
             reset_stats();
+            MsgReply(rcvid, EOK, NULL, 0);
+            break;
+        case VIGIL_SET_SENSOR_TIMEOUT:
+            if (msg.cmd.arg < 0 || msg.cmd.arg > 1000) {
+                MsgError(rcvid, EINVAL);
+                break;
+            }
+            st.sensor_timeout_ms = (uint32_t)msg.cmd.arg;
             MsgReply(rcvid, EOK, NULL, 0);
             break;
         default:
