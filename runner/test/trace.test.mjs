@@ -31,7 +31,7 @@ function trace(lines) { return HEADER + [time(1), ...proc(2, ARM, 'arm_ctl'), ..
 function measure(text) {
   const { events } = parseTrace(text);
   const pid = findPid(events, 'arm_ctl')[0];
-  const c = collect(events, pid);
+  const c = collect(events, pid, 1000000);
   const { recs } = stepRecords(c.steps, c.fires, BigInt(P), 1, c.settimes);
   return { c, s: summarize(recs, 0n, 1n << 62n) };
 }
@@ -123,4 +123,33 @@ test('a mark whose label is a multiple of 4 bytes is decoded from its data words
     ev(20, 'USREVENT', 'EVENT:86', ', d0:0x65736162 d1:0x656e696c')].join('\n');
   const { events } = parseTrace(text);
   assert.deepEqual(marks(events).map((m) => m.label), ['storm', 'baseline']);
+});
+
+// A 10 ms loop whose timer runs 0.13 % slow (10.013 ms), every step on time after its own expiry.
+// Against a fixed 10 ms grid the drift added up and on-time steps became "misses" (G8, brake).
+test('a timer slightly off its nominal period: the grid follows the timer, no false misses (G8)', () => {
+  const p = 10013, lines = [];
+  for (let i = 1; i <= 2000; i++) lines.push(...step(1000 + i * p, 300));
+  const { events } = parseTrace(trace(lines));
+  const pid = findPid(events, 'arm_ctl')[0];
+  const c = collect(events, pid, 1000000);
+  const { recs, periods_us } = stepRecords(c.steps, c.fires, 10000n, 1, c.settimes);
+  const s = summarize(recs, 0n, 1n << 62n);
+  assert.equal(s.misses, 0);
+  assert.equal(s.cycles, 2000);
+  assert.ok(Math.abs(periods_us[0] - 10013) < 1, `fitted ${periods_us[0]}`);
+});
+
+// A TimerTimeout limit on a driver call expires as a TIMER event of the same process, but it
+// delivers no pulse: it is not a loop tick and must not move the grid (G8, brake crash run).
+test('a time-limit expiry (TIMER with no pulse) is not a tick (G8)', () => {
+  const lines = [];
+  for (let i = 1; i <= 12; i++) {
+    lines.push(...step(1000 + i * P));
+    lines.push(ev(1000 + i * P + 60000, 'SYSTEM', 'TIMER', `pid:${ARM} tid:1 timer_id:1 flags:0x00000001`));
+  }
+  const { c, s } = measure(trace(lines));
+  assert.equal(c.fires.length, 12);
+  assert.equal(s.misses, 0);
+  assert.equal(s.lateness_us.max < 1000, true, `lateness ${s.lateness_us.max}`);
 });

@@ -24,9 +24,11 @@ export const HIST_EDGES_US = [100, 250, 500, 1000, 2000, 5000, 10000];
 const ACTIVITY = new Set(['SND_MESSAGE', 'SND_PULSE', 'REPLY_MESSAGE', 'SND_PULSE_DIS']);
 
 // Walk the timeline once and collect everything the target did.
-export function collect(events, pid) {
+export function collect(events, pid, cyclesPerSec) {
   const running = new Map();            // cpu -> "pid/tid" now on that CPU
   const out = { fires: [], steps: [], msgs: [], settimes: [], tid: null };
+  const pendingTimer = new Map();       // cpu -> time of a TIMER expiry for the target
+  const oneMs = BigInt(Math.round(cyclesPerSec / 1000));
   const pendingMsg = new Map();         // cpu -> time of REC_MESSAGE for the target
   let timerScoid = null;
   let open = null;                      // step in progress
@@ -51,8 +53,14 @@ export function collect(events, pid) {
     }
     const mine = (running.get(e.cpu) || '').startsWith(pid + '/');
     if (e.cls === 'SYSTEM' && e.name === 'TIMER' && epid === pid) {
-      out.fires.push(e.t);
+      // Only an expiry that delivers the loop's pulse is a tick. The program's other timers
+      // (TimerTimeout limits on driver calls) expire too, and counting them bent the grid on a
+      // 10 ms loop (seen on the brake target, G8).
+      pendingTimer.set(e.cpu, e.t);
     } else if (e.cls === 'COMM' && e.name === 'SND_PULSE_EXE' && epid === pid) {
+      const tt = pendingTimer.get(e.cpu);
+      if (tt !== undefined && e.t - tt < oneMs) out.fires.push(tt);
+      pendingTimer.delete(e.cpu);
       timerScoid = e.f.scoid;           // the connection the kernel delivers timer pulses on
     } else if (e.cls === 'COMM' && e.name === 'REC_PULSE' && epid === pid &&
                (timerScoid === null || e.f.scoid === timerScoid)) {
@@ -117,19 +125,43 @@ export function evaluate(steps, base, periodCyc, cyclesPerUs, from, to) {
   return r;
 }
 
-// Generic base: the timer expiries in [from, to) put on a grid of one period;
-// the base is the earliest phase, so the lateness of the timer itself counts too.
-export function baseFromFires(fires, periodCyc, from, to) {
+// The grid for one era: the timer's real period and the base. The period is fitted to the
+// expiries (least squares over their period numbers), because an emulated timer can run a
+// little off its nominal period: 10.013 ms instead of 10 on the brake target, which against a
+// fixed 10 ms grid added up to 27 ms in 21 s and turned on-time steps into "misses" (G8).
+// A fit more than 1 % off the nominal period is not trusted; the nominal one is used.
+// The base is the earliest phase on that grid, so a late timer expiry itself still counts.
+export function gridFromFires(fires, periodCyc, from, to) {
   const inWin = fires.filter((t) => t >= from && t < to);
   if (inWin.length === 0) return null;
   const first = inWin[0];
-  let best = first;
-  for (const t of inWin) {
-    const k = (t - first + periodCyc / 2n) / periodCyc;
-    const phase = t - k * periodCyc;
-    if (phase < best) best = phase;
+  // Period numbers from the gap to the previous expiry (not from the first one): with a slow
+  // timer the total drift passes half a period and a fixed grid would number expiries wrong.
+  const k = [0];
+  for (let i = 1; i < inWin.length; i++) {
+    k.push(k[i - 1] + Math.max(1, Number((inWin[i] - inWin[i - 1] + periodCyc / 2n) / periodCyc)));
   }
-  return best - periodCyc;              // step 1 is due one period after the base
+  const y = inWin.map((t) => Number(t - first));
+  let P = periodCyc;
+  if (inWin.length >= 10) {
+    const n = k.length, mk = k.reduce((a, b) => a + b, 0) / n, my = y.reduce((a, b) => a + b, 0) / n;
+    let num = 0, den = 0;
+    for (let i = 0; i < n; i++) { num += (k[i] - mk) * (y[i] - my); den += (k[i] - mk) ** 2; }
+    const fit = den > 0 ? num / den : Number(periodCyc);
+    if (Math.abs(fit - Number(periodCyc)) / Number(periodCyc) < 0.01) P = BigInt(Math.round(fit));
+  }
+  let best = null;
+  inWin.forEach((t, i) => {
+    const phase = t - BigInt(k[i]) * P;
+    if (best === null || phase < best) best = phase;
+  });
+  return { base: best - P, period: P };   // step 1 is due one period after the base
+}
+
+// Kept for callers that want only the base on the nominal grid.
+export function baseFromFires(fires, periodCyc, from, to) {
+  const g = gridFromFires(fires, periodCyc, from, to);
+  return g === null ? null : g.base;
 }
 
 export function percentile(sorted, p) {
@@ -173,13 +205,15 @@ export function phaseJumps(fires, P) {
 // One record per step that counted (arm_ctl's rule, generic base per era):
 //   { t, skipped, late_us, end_late }  - t is when the step started (resume time if preempted
 //   before it did anything). skipped periods and a late finish are misses.
-export function stepRecords(steps, fires, P, cyclesPerUs, settimes = []) {
-  const eras = timerEras(fires, P, settimes);
-  const recs = [];
+export function stepRecords(steps, fires, P0, cyclesPerUs, settimes = []) {
+  const eras = timerEras(fires, P0, settimes);
+  const recs = [], periods = [];
   eras.forEach((era, i) => {
     const end = i + 1 < eras.length ? eras[i + 1].start : null;
-    const base = baseFromFires(era.fires, P, era.start, end ?? era.fires[era.fires.length - 1] + 1n);
-    if (base === null) return;
+    const g = gridFromFires(era.fires, P0, era.start, end ?? era.fires[era.fires.length - 1] + 1n);
+    if (g === null) return;
+    const { base, period: P } = g;
+    periods.push(P);
     let nDue = 0n;
     for (const step of steps) {
       const t = step.resume ?? step.start;
@@ -197,7 +231,7 @@ export function stepRecords(steps, fires, P, cyclesPerUs, settimes = []) {
       nDue = nowN;
     }
   });
-  return { eras: eras.length, recs };
+  return { eras: eras.length, recs, periods_us: periods.map((p) => Math.round(Number(p) / cyclesPerUs * 1000) / 1000) };
 }
 
 // Deadline results for the records whose step started in [from, to).
