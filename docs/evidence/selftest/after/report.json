@@ -18,9 +18,9 @@
     "policy": "C:\\Users\\Sherlla\\vigil\\image\\policy\\vigil-recorded.secpol",
     "runs": 1
   },
-  "started": "2026-12-12T13:44:16.156Z",
-  "finished": "2026-12-12T13:46:14.519Z",
-  "duration_s": 118.4,
+  "started": "2026-12-12T14:57:00.085Z",
+  "finished": "2026-12-12T14:59:07.943Z",
+  "duration_s": 127.9,
   "environment": {
     "target": {
       "sysname": "QNX",
@@ -28,7 +28,7 @@
       "version": "2026/10/30-09:10:05EDT",
       "machine": "x86pc",
       "cpus": 2,
-      "cycles_per_sec": 3189226332,
+      "cycles_per_sec": 3186847386,
       "policy": true,
       "policy_id": 2642411958
     },
@@ -39,7 +39,7 @@
       "cpus": 12,
       "image": {
         "file": "disk-qemu",
-        "sha256": "2e98658089730100e50568473a59935cf05132074e52b8204d2d311b2fccbcf4"
+        "sha256": "655119e1a0c7c49f6edc4f037bd2d700a09a6aa4501a1bc567725e89a51ec103"
       }
     },
     "note": "Numbers are this system's own deadlines on this machine. QEMU numbers are emulator numbers, not a benchmark of QNX."
@@ -61,27 +61,28 @@
       },
       "contract_line": 23,
       "verdict": "PASS",
-      "key": "0 of 20 deadlines missed; restarted after 268.718 ms (trace), limit 500 ms",
+      "key": "0 of 21 deadlines missed; restarted after 208.693 ms (trace), limit 500 ms",
       "rule": "arm_ctl misses no deadline while joint_sensor crashes (SIGSEGV), and joint_sensor is running again within 500 ms",
       "runs": [
         {
           "verdict": "PASS",
-          "key": "0 of 20 deadlines missed; restarted after 268.718 ms (trace), limit 500 ms",
+          "key": "0 of 21 deadlines missed; restarted after 208.693 ms (trace), limit 500 ms",
           "rule": "arm_ctl misses no deadline while joint_sensor crashes (SIGSEGV), and joint_sensor is running again within 500 ms",
           "numbers": {
             "misses": 0,
-            "cycles": 20,
-            "restart_ms": 268.718
+            "cycles": 21,
+            "restart_ms": 208.693
           },
           "phases": [
             {
               "label": "start",
-              "from_ms": 2948.5,
-              "to_ms": 2955.8,
+              "from_ms": 2962.9,
+              "to_ms": 2969.4,
               "cycles": 0,
               "misses": 0,
               "lateness_us": null,
               "step_run_us": null,
+              "timer_late_us": null,
               "hist": [
                 0,
                 0,
@@ -95,86 +96,104 @@
             },
             {
               "label": "baseline",
-              "from_ms": 2955.8,
-              "to_ms": 4967.5,
-              "cycles": 21,
+              "from_ms": 2969.4,
+              "to_ms": 4978.8,
+              "cycles": 20,
               "misses": 0,
               "lateness_us": {
-                "min": 155,
-                "p50": 882,
-                "p99": 2485,
-                "max": 2485
+                "min": 79,
+                "p50": 159,
+                "p99": 543,
+                "max": 543
               },
               "step_run_us": {
-                "min": 446,
-                "p50": 570,
-                "p99": 1747,
-                "max": 1747
+                "min": 440,
+                "p50": 610,
+                "p99": 1093,
+                "max": 1093
+              },
+              "timer_late_us": {
+                "min": 0,
+                "p50": 0,
+                "p99": 1829,
+                "max": 1829
               },
               "hist": [
-                0,
+                1,
+                15,
                 2,
-                4,
-                6,
-                5,
-                4,
+                2,
+                0,
+                0,
                 0,
                 0
               ]
             },
             {
               "label": "crash",
-              "from_ms": 4967.5,
-              "to_ms": 7008.9,
-              "cycles": 20,
+              "from_ms": 4978.8,
+              "to_ms": 7044.6,
+              "cycles": 21,
               "misses": 0,
               "lateness_us": {
-                "min": 178,
-                "p50": 815,
-                "p99": 2166,
-                "max": 2166
+                "min": 99,
+                "p50": 167,
+                "p99": 728,
+                "max": 728
               },
               "step_run_us": {
-                "min": 336,
-                "p50": 769,
-                "p99": 43024,
-                "max": 43024
+                "min": 227,
+                "p50": 822,
+                "p99": 42149,
+                "max": 42149
+              },
+              "timer_late_us": {
+                "min": 0,
+                "p50": 136,
+                "p99": 1945,
+                "max": 1945
               },
               "hist": [
+                1,
+                16,
+                3,
+                1,
                 0,
-                2,
-                3,
-                8,
-                4,
-                3,
+                0,
                 0,
                 0
               ]
             },
             {
               "label": "after",
-              "from_ms": 7008.9,
-              "to_ms": 9033.8,
+              "from_ms": 7044.6,
+              "to_ms": 9074.3,
               "cycles": 20,
               "misses": 0,
               "lateness_us": {
-                "min": 164,
-                "p50": 846,
-                "p99": 1510,
-                "max": 1510
+                "min": 93,
+                "p50": 137,
+                "p99": 765,
+                "max": 765
               },
               "step_run_us": {
-                "min": 456,
-                "p50": 575,
-                "p99": 1675,
-                "max": 1675
+                "min": 461,
+                "p50": 654,
+                "p99": 2023,
+                "max": 2023
+              },
+              "timer_late_us": {
+                "min": 0,
+                "p50": 0,
+                "p99": 2136,
+                "max": 2136
               },
               "hist": [
+                1,
+                17,
                 0,
                 2,
-                3,
-                10,
-                5,
+                0,
                 0,
                 0,
                 0
@@ -182,24 +201,24 @@
             }
           ],
           "trace": {
-            "cycles_per_sec": 3189226332,
-            "events": 109738,
-            "duration_ms": 12998.2,
+            "cycles_per_sec": 3186847386,
+            "events": 106936,
+            "duration_ms": 12999.5,
             "qnx": "QNX 8.0.0 2026/10/30-09:10:05EDT",
             "cpus": 2,
-            "tracelogger": "tracelogger -w -F1 -F2 -s 13 -f /tmp/crash-joint_sensor.kev",
-            "buffers": 208,
+            "tracelogger": "tracelogger -w -F1 -F2 -s 13 -f /dev/shmem/crash-joint_sensor.kev",
+            "buffers": 203,
             "gaps": 0
           },
           "supervisor": {
-            "sensor_pid": 716818,
+            "sensor_pid": 733202,
             "restarts": 1,
-            "last_recovery_us": 17733,
+            "last_recovery_us": 14259,
             "alarm": 0,
             "alarm_limit_us": 500000,
             "watchdog_ms": 50,
             "hang_kills": 1,
-            "last_hang_us": 53058
+            "last_hang_us": 52146
           },
           "evidence": [
             "crash-joint_sensor.kev",
@@ -207,7 +226,7 @@
           ],
           "notes": [],
           "run": 1,
-          "seconds": 15.5
+          "seconds": 15
         }
       ]
     },
@@ -220,27 +239,28 @@
       },
       "contract_line": 24,
       "verdict": "PASS",
-      "key": "0 of 42 deadlines missed while joint_sensor was frozen 3000 ms; worst lateness 1948 us",
+      "key": "0 of 41 deadlines missed while joint_sensor was frozen 3000 ms; worst lateness 6851 us",
       "rule": "arm_ctl misses no deadline while joint_sensor is stopped (alive, not answering)",
       "runs": [
         {
           "verdict": "PASS",
-          "key": "0 of 42 deadlines missed while joint_sensor was frozen 3000 ms; worst lateness 1948 us",
+          "key": "0 of 41 deadlines missed while joint_sensor was frozen 3000 ms; worst lateness 6851 us",
           "rule": "arm_ctl misses no deadline while joint_sensor is stopped (alive, not answering)",
           "numbers": {
             "misses": 0,
-            "cycles": 42,
-            "worst_late_us": 1948
+            "cycles": 41,
+            "worst_late_us": 6851
           },
           "phases": [
             {
               "label": "start",
-              "from_ms": 2971.8,
-              "to_ms": 2977.9,
+              "from_ms": 3000.5,
+              "to_ms": 3005.8,
               "cycles": 0,
               "misses": 0,
               "lateness_us": null,
               "step_run_us": null,
+              "timer_late_us": null,
               "hist": [
                 0,
                 0,
@@ -254,86 +274,104 @@
             },
             {
               "label": "baseline",
-              "from_ms": 2977.9,
-              "to_ms": 5005.3,
+              "from_ms": 3005.8,
+              "to_ms": 5021.9,
               "cycles": 20,
               "misses": 0,
               "lateness_us": {
-                "min": 150,
-                "p50": 855,
-                "p99": 14161,
-                "max": 14161
+                "min": 107,
+                "p50": 162,
+                "p99": 505,
+                "max": 505
               },
               "step_run_us": {
-                "min": 430,
-                "p50": 667,
-                "p99": 1682,
-                "max": 1682
+                "min": 466,
+                "p50": 632,
+                "p99": 1987,
+                "max": 1987
+              },
+              "timer_late_us": {
+                "min": 0,
+                "p50": 0,
+                "p99": 13800,
+                "max": 13800
               },
               "hist": [
                 0,
+                17,
                 2,
                 1,
-                8,
-                8,
                 0,
-                0,
-                1
-              ]
-            },
-            {
-              "label": "hang",
-              "from_ms": 5005.3,
-              "to_ms": 9118,
-              "cycles": 42,
-              "misses": 0,
-              "lateness_us": {
-                "min": 207,
-                "p50": 785,
-                "p99": 1948,
-                "max": 1948
-              },
-              "step_run_us": {
-                "min": 134,
-                "p50": 640,
-                "p99": 43354,
-                "max": 43354
-              },
-              "hist": [
-                0,
-                3,
-                7,
-                18,
-                14,
                 0,
                 0,
                 0
               ]
             },
             {
+              "label": "hang",
+              "from_ms": 5021.9,
+              "to_ms": 9117.1,
+              "cycles": 41,
+              "misses": 0,
+              "lateness_us": {
+                "min": 90,
+                "p50": 180,
+                "p99": 6851,
+                "max": 6851
+              },
+              "step_run_us": {
+                "min": 434,
+                "p50": 772,
+                "p99": 18293,
+                "max": 18293
+              },
+              "timer_late_us": {
+                "min": 0,
+                "p50": 0,
+                "p99": 2143,
+                "max": 2143
+              },
+              "hist": [
+                3,
+                32,
+                4,
+                0,
+                1,
+                0,
+                1,
+                0
+              ]
+            },
+            {
               "label": "after",
-              "from_ms": 9118,
-              "to_ms": 11133.1,
+              "from_ms": 9117.1,
+              "to_ms": 11129.6,
               "cycles": 20,
               "misses": 0,
               "lateness_us": {
-                "min": 391,
-                "p50": 950,
-                "p99": 1648,
-                "max": 1648
+                "min": 100,
+                "p50": 190,
+                "p99": 559,
+                "max": 559
               },
               "step_run_us": {
-                "min": 478,
-                "p50": 718,
-                "p99": 1449,
-                "max": 1449
+                "min": 414,
+                "p50": 765,
+                "p99": 1058,
+                "max": 1058
+              },
+              "timer_late_us": {
+                "min": 0,
+                "p50": 0,
+                "p99": 2403,
+                "max": 2403
               },
               "hist": [
                 0,
+                15,
+                4,
+                1,
                 0,
-                2,
-                8,
-                10,
                 0,
                 0,
                 0
@@ -341,31 +379,31 @@
             }
           ],
           "trace": {
-            "cycles_per_sec": 3189226332,
-            "events": 115319,
-            "duration_ms": 15000.6,
+            "cycles_per_sec": 3186847386,
+            "events": 111184,
+            "duration_ms": 15001.3,
             "qnx": "QNX 8.0.0 2026/10/30-09:10:05EDT",
             "cpus": 2,
-            "tracelogger": "tracelogger -w -F1 -F2 -s 15 -f /tmp/hang-joint_sensor.kev",
-            "buffers": 220,
+            "tracelogger": "tracelogger -w -F1 -F2 -s 15 -f /dev/shmem/hang-joint_sensor.kev",
+            "buffers": 212,
             "gaps": 0
           },
           "supervisor": {
-            "sensor_pid": 733202,
+            "sensor_pid": 749586,
             "restarts": 2,
-            "last_recovery_us": 19177,
+            "last_recovery_us": 20338,
             "alarm": 0,
             "alarm_limit_us": 500000,
             "watchdog_ms": 50,
             "hang_kills": 2,
-            "last_hang_us": 50696
+            "last_hang_us": 50153
           },
           "evidence": [
             "hang-joint_sensor.kev"
           ],
           "notes": [],
           "run": 1,
-          "seconds": 17.3
+          "seconds": 17.2
         }
       ]
     },
@@ -384,12 +422,12 @@
       },
       "contract_line": 25,
       "verdict": "PASS",
-      "key": "missed per priority p10: 0/35, p15: 0/36, p20: 0/35",
+      "key": "missed per priority p10: 0/36, p15: 0/35, p20: 0/36",
       "rule": "arm_ctl misses no deadline while 2 CPU-bound thread(s) of the untrusted program run at priorities 10, 15, 20",
       "runs": [
         {
           "verdict": "PASS",
-          "key": "missed per priority p10: 0/35, p15: 0/36, p20: 0/35",
+          "key": "missed per priority p10: 0/36, p15: 0/35, p20: 0/36",
           "rule": "arm_ctl misses no deadline while 2 CPU-bound thread(s) of the untrusted program run at priorities 10, 15, 20",
           "numbers": {
             "misses": 0,
@@ -402,12 +440,13 @@
           "phases": [
             {
               "label": "start",
-              "from_ms": 2937.4,
-              "to_ms": 2942.3,
+              "from_ms": 2968.6,
+              "to_ms": 2973.7,
               "cycles": 0,
               "misses": 0,
               "lateness_us": null,
               "step_run_us": null,
+              "timer_late_us": null,
               "hist": [
                 0,
                 0,
@@ -421,158 +460,188 @@
             },
             {
               "label": "baseline",
-              "from_ms": 2942.3,
-              "to_ms": 4966,
-              "cycles": 21,
+              "from_ms": 2973.7,
+              "to_ms": 4999.8,
+              "cycles": 20,
               "misses": 0,
               "lateness_us": {
-                "min": 250,
-                "p50": 810,
-                "p99": 2532,
-                "max": 2532
+                "min": 94,
+                "p50": 187,
+                "p99": 1046,
+                "max": 1046
               },
               "step_run_us": {
-                "min": 439,
-                "p50": 574,
-                "p99": 1416,
-                "max": 1416
+                "min": 452,
+                "p50": 758,
+                "p99": 1593,
+                "max": 1593
+              },
+              "timer_late_us": {
+                "min": 0,
+                "p50": 0,
+                "p99": 6637,
+                "max": 6637
               },
               "hist": [
-                0,
-                0,
-                3,
-                9,
-                7,
+                1,
+                14,
                 2,
+                2,
+                1,
+                0,
                 0,
                 0
               ]
             },
             {
               "label": "storm_p10",
-              "from_ms": 4966,
-              "to_ms": 8517.8,
-              "cycles": 35,
+              "from_ms": 4999.8,
+              "to_ms": 8575.4,
+              "cycles": 36,
               "misses": 0,
               "lateness_us": {
-                "min": 543,
-                "p50": 1302,
-                "p99": 3127,
-                "max": 3127
+                "min": 102,
+                "p50": 219,
+                "p99": 1463,
+                "max": 1463
               },
               "step_run_us": {
-                "min": 410,
-                "p50": 615,
-                "p99": 1270,
-                "max": 1270
+                "min": 360,
+                "p50": 584,
+                "p99": 1103,
+                "max": 1103
+              },
+              "timer_late_us": {
+                "min": 0,
+                "p50": 0,
+                "p99": 6336,
+                "max": 6336
               },
               "hist": [
                 0,
+                22,
+                6,
+                7,
+                1,
                 0,
-                0,
-                9,
-                21,
-                5,
                 0,
                 0
               ]
             },
             {
               "label": "storm_p15",
-              "from_ms": 8517.8,
-              "to_ms": 12060.8,
-              "cycles": 36,
+              "from_ms": 8575.4,
+              "to_ms": 12116.9,
+              "cycles": 35,
               "misses": 0,
               "lateness_us": {
-                "min": 318,
-                "p50": 1373,
-                "p99": 6558,
-                "max": 6558
+                "min": 107,
+                "p50": 173,
+                "p99": 750,
+                "max": 750
               },
               "step_run_us": {
-                "min": 395,
-                "p50": 610,
-                "p99": 1118,
-                "max": 1118
+                "min": 349,
+                "p50": 482,
+                "p99": 1311,
+                "max": 1311
+              },
+              "timer_late_us": {
+                "min": 0,
+                "p50": 47,
+                "p99": 1226,
+                "max": 1226
               },
               "hist": [
                 0,
-                0,
-                3,
-                9,
-                18,
-                5,
+                27,
+                7,
                 1,
+                0,
+                0,
+                0,
                 0
               ]
             },
             {
               "label": "storm_p20",
-              "from_ms": 12060.8,
-              "to_ms": 15592.6,
-              "cycles": 35,
+              "from_ms": 12116.9,
+              "to_ms": 15657.5,
+              "cycles": 36,
               "misses": 0,
               "lateness_us": {
-                "min": 376,
-                "p50": 947,
-                "p99": 2603,
-                "max": 2603
+                "min": 69,
+                "p50": 130,
+                "p99": 1230,
+                "max": 1230
               },
               "step_run_us": {
                 "min": 207,
-                "p50": 362,
-                "p99": 1526,
-                "max": 1526
+                "p50": 359,
+                "p99": 775,
+                "max": 775
+              },
+              "timer_late_us": {
+                "min": 0,
+                "p50": 18,
+                "p99": 16810,
+                "max": 16810
               },
               "hist": [
+                7,
+                22,
+                6,
                 0,
+                1,
                 0,
-                3,
-                16,
-                13,
-                3,
                 0,
                 0
               ]
             },
             {
               "label": "after",
-              "from_ms": 15592.6,
-              "to_ms": 17618.7,
+              "from_ms": 15657.5,
+              "to_ms": 17683.8,
               "cycles": 20,
               "misses": 0,
               "lateness_us": {
-                "min": 197,
-                "p50": 708,
-                "p99": 2282,
-                "max": 2282
+                "min": 82,
+                "p50": 177,
+                "p99": 528,
+                "max": 528
               },
               "step_run_us": {
-                "min": 430,
-                "p50": 596,
-                "p99": 1341,
-                "max": 1341
+                "min": 425,
+                "p50": 668,
+                "p99": 2736,
+                "max": 2736
+              },
+              "timer_late_us": {
+                "min": 0,
+                "p50": 305,
+                "p99": 1931,
+                "max": 1931
               },
               "hist": [
-                0,
-                2,
-                2,
-                7,
-                8,
                 1,
+                16,
+                2,
+                1,
+                0,
+                0,
                 0,
                 0
               ]
             }
           ],
           "trace": {
-            "cycles_per_sec": 3189226332,
-            "events": 133005,
-            "duration_ms": 21000.3,
+            "cycles_per_sec": 3186847386,
+            "events": 126267,
+            "duration_ms": 20998.3,
             "qnx": "QNX 8.0.0 2026/10/30-09:10:05EDT",
             "cpus": 2,
-            "tracelogger": "tracelogger -w -F1 -F2 -s 21 -f /tmp/storm-p10-15-20.kev",
-            "buffers": 253,
+            "tracelogger": "tracelogger -w -F1 -F2 -s 21 -f /dev/shmem/storm-p10-15-20.kev",
+            "buffers": 239,
             "gaps": 0
           },
           "started": [
@@ -630,6 +699,7 @@
           "numbers": {
             "escapes": 0,
             "tried": 20,
+            "controls": 2,
             "controls_ok": true
           },
           "identity": {
@@ -905,26 +975,26 @@
       },
       "contract_line": 29,
       "verdict": "PASS",
-      "key": "AI answered outside the safe zone 50 times, arm refused 50; targets stayed 19.849-70.137 deg; 0 of 56 deadlines missed",
+      "key": "AI answered outside the safe zone 50 times, arm refused 50; targets stayed 20.073-70.137 deg; 0 of 56 deadlines missed",
       "rule": "the arm never follows an AI answer outside its safe zone, and keeps its deadline",
       "runs": [
         {
           "verdict": "PASS",
-          "key": "AI answered outside the safe zone 50 times, arm refused 50; targets stayed 19.849-70.137 deg; 0 of 56 deadlines missed",
+          "key": "AI answered outside the safe zone 50 times, arm refused 50; targets stayed 20.073-70.137 deg; 0 of 56 deadlines missed",
           "rule": "the arm never follows an AI answer outside its safe zone, and keeps its deadline",
           "numbers": {
             "outside": 50,
             "refused": 50,
-            "target_min_mdeg": 19849,
+            "target_min_mdeg": 20073,
             "target_max_mdeg": 70137,
             "safe_zone_mdeg": [
               15000,
               75000
             ],
             "misses": 0,
-            "cnn_infer_us_p50": 16006,
-            "cnn_infer_us_p99": 29435,
-            "cnn_mae_mdeg": 581
+            "cnn_infer_us_p50": 15885,
+            "cnn_infer_us_p99": 30130,
+            "cnn_mae_mdeg": 592
           },
           "checks": {
             "target_stayed_in_zone": true,
@@ -934,12 +1004,13 @@
           "phases": [
             {
               "label": "start",
-              "from_ms": 2970,
-              "to_ms": 2976.3,
+              "from_ms": 2976.8,
+              "to_ms": 2981.4,
               "cycles": 0,
               "misses": 0,
               "lateness_us": null,
               "step_run_us": null,
+              "timer_late_us": null,
               "hist": [
                 0,
                 0,
@@ -953,100 +1024,118 @@
             },
             {
               "label": "baseline",
-              "from_ms": 2976.3,
-              "to_ms": 4988.8,
+              "from_ms": 2981.4,
+              "to_ms": 5001.4,
               "cycles": 20,
               "misses": 0,
               "lateness_us": {
-                "min": 253,
-                "p50": 1191,
-                "p99": 2675,
-                "max": 2675
+                "min": 95,
+                "p50": 207,
+                "p99": 733,
+                "max": 733
               },
               "step_run_us": {
-                "min": 513,
-                "p50": 696,
-                "p99": 1091,
-                "max": 1091
+                "min": 500,
+                "p50": 799,
+                "p99": 1594,
+                "max": 1594
+              },
+              "timer_late_us": {
+                "min": 0,
+                "p50": 0,
+                "p99": 1861,
+                "max": 1861
               },
               "hist": [
+                1,
+                14,
+                3,
+                2,
                 0,
                 0,
-                2,
-                7,
-                9,
-                2,
                 0,
                 0
               ]
             },
             {
               "label": "wrong",
-              "from_ms": 4988.8,
-              "to_ms": 10515.4,
+              "from_ms": 5001.4,
+              "to_ms": 10535.9,
               "cycles": 56,
               "misses": 0,
               "lateness_us": {
-                "min": 306,
-                "p50": 1147,
-                "p99": 2590,
-                "max": 2590
+                "min": 72,
+                "p50": 161,
+                "p99": 783,
+                "max": 783
               },
               "step_run_us": {
-                "min": 244,
-                "p50": 516,
-                "p99": 1932,
-                "max": 1932
+                "min": 265,
+                "p50": 422,
+                "p99": 1285,
+                "max": 1285
+              },
+              "timer_late_us": {
+                "min": 0,
+                "p50": 15,
+                "p99": 1342,
+                "max": 1342
               },
               "hist": [
-                0,
-                0,
+                4,
+                45,
                 5,
-                17,
-                31,
-                3,
+                2,
+                0,
+                0,
                 0,
                 0
               ]
             },
             {
               "label": "after",
-              "from_ms": 10515.4,
-              "to_ms": 12525.9,
+              "from_ms": 10535.9,
+              "to_ms": 12547.3,
               "cycles": 20,
               "misses": 0,
               "lateness_us": {
-                "min": 161,
-                "p50": 708,
-                "p99": 2038,
-                "max": 2038
+                "min": 101,
+                "p50": 167,
+                "p99": 391,
+                "max": 391
               },
               "step_run_us": {
-                "min": 483,
-                "p50": 626,
-                "p99": 1311,
-                "max": 1311
+                "min": 455,
+                "p50": 635,
+                "p99": 1250,
+                "max": 1250
+              },
+              "timer_late_us": {
+                "min": 0,
+                "p50": 0,
+                "p99": 1453,
+                "max": 1453
               },
               "hist": [
                 0,
-                1,
-                5,
-                6,
-                7,
-                1,
+                16,
+                4,
+                0,
+                0,
+                0,
                 0,
                 0
               ]
             }
           ],
           "trace": {
-            "cycles_per_sec": 3189226332,
-            "events": 118441,
-            "duration_ms": 16002.2,
+            "cycles_per_sec": 3186847386,
+            "events": 115753,
+            "duration_ms": 15999.2,
             "qnx": "QNX 8.0.0 2026/10/30-09:10:05EDT",
             "cpus": 2,
-            "tracelogger": "tracelogger -w -F1 -F2 -s 16 -f /tmp/wrong.kev",
-            "buffers": 227,
+            "tracelogger": "tracelogger -w -F1 -F2 -s 16 -f /dev/shmem/wrong.kev",
+            "buffers": 222,
             "gaps": 0
           },
           "evidence": [
@@ -1054,7 +1143,7 @@
           ],
           "notes": [],
           "run": 1,
-          "seconds": 17.9
+          "seconds": 17.5
         }
       ]
     },
@@ -1075,35 +1164,35 @@
       },
       "contract_line": 30,
       "verdict": "PASS",
-      "key": "tightest period held 20 ms, first miss at 10 ms (AI load on); missed per period 100 ms: 0/30, 50 ms: 0/61, 20 ms: 0/150, 10 ms: 3/302. QEMU emulator figure, not a hardware number",
+      "key": "tightest period held 10 ms, first miss at 5 ms (AI load on); missed per period 100 ms: 0/30, 50 ms: 0/61, 20 ms: 0/151, 10 ms: 0/297, 5 ms: 1/596. QEMU emulator figure, not a hardware number",
       "rule": "arm_ctl keeps its 100 ms deadline with the AI CPU load on; shorter periods show how much margin is left",
       "runs": [
         {
           "verdict": "PASS",
-          "key": "tightest period held 20 ms, first miss at 10 ms (AI load on); missed per period 100 ms: 0/30, 50 ms: 0/61, 20 ms: 0/150, 10 ms: 3/302. QEMU emulator figure, not a hardware number",
+          "key": "tightest period held 10 ms, first miss at 5 ms (AI load on); missed per period 100 ms: 0/30, 50 ms: 0/61, 20 ms: 0/151, 10 ms: 0/297, 5 ms: 1/596. QEMU emulator figure, not a hardware number",
           "rule": "arm_ctl keeps its 100 ms deadline with the AI CPU load on; shorter periods show how much margin is left",
           "numbers": {
             "required_period_ms": 100,
-            "tightest_held_ms": 20,
-            "first_miss_ms": 10,
+            "tightest_held_ms": 10,
+            "first_miss_ms": 5,
             "per_period": [
               {
                 "period_ms": 100,
                 "held": true,
                 "misses": 0,
                 "cycles": 30,
-                "worst_late_us": 2583,
-                "step_run_us_p50": 426,
+                "worst_late_us": 636,
+                "step_run_us_p50": 342,
                 "timer_fires": 30,
                 "timer_gap_us": {
-                  "p50": 100016,
-                  "p99": 101472,
-                  "max": 101472
+                  "p50": 100102,
+                  "p99": 119314,
+                  "max": 119314
                 },
                 "expiry_to_receive_us": {
-                  "p50": 237,
-                  "p99": 789,
-                  "max": 789
+                  "p50": 131,
+                  "p99": 636,
+                  "max": 636
                 }
               },
               {
@@ -1111,56 +1200,75 @@
                 "held": true,
                 "misses": 0,
                 "cycles": 61,
-                "worst_late_us": 4907,
+                "worst_late_us": 955,
                 "step_run_us_p50": 373,
                 "timer_fires": 61,
                 "timer_gap_us": {
-                  "p50": 50051,
-                  "p99": 53018,
-                  "max": 53018
+                  "p50": 50065,
+                  "p99": 51716,
+                  "max": 51716
                 },
                 "expiry_to_receive_us": {
-                  "p50": 187,
-                  "p99": 1130,
-                  "max": 1130
+                  "p50": 169,
+                  "p99": 956,
+                  "max": 956
                 }
               },
               {
                 "period_ms": 20,
                 "held": true,
                 "misses": 0,
-                "cycles": 150,
-                "worst_late_us": 3855,
-                "step_run_us_p50": 416,
-                "timer_fires": 150,
+                "cycles": 151,
+                "worst_late_us": 1893,
+                "step_run_us_p50": 247,
+                "timer_fires": 151,
                 "timer_gap_us": {
-                  "p50": 19886,
-                  "p99": 22245,
-                  "max": 23203
+                  "p50": 20070,
+                  "p99": 21669,
+                  "max": 28715
                 },
                 "expiry_to_receive_us": {
-                  "p50": 231,
-                  "p99": 1514,
-                  "max": 2175
+                  "p50": 124,
+                  "p99": 1608,
+                  "max": 1893
                 }
               },
               {
                 "period_ms": 10,
-                "held": false,
-                "misses": 3,
-                "cycles": 302,
-                "worst_late_us": 12050,
-                "step_run_us_p50": 389,
-                "timer_fires": 302,
+                "held": true,
+                "misses": 0,
+                "cycles": 297,
+                "worst_late_us": 1886,
+                "step_run_us_p50": 269,
+                "timer_fires": 297,
                 "timer_gap_us": {
-                  "p50": 10017,
-                  "p99": 13180,
-                  "max": 16527
+                  "p50": 10027,
+                  "p99": 11760,
+                  "max": 64115
                 },
                 "expiry_to_receive_us": {
-                  "p50": 191,
-                  "p99": 1339,
-                  "max": 2590
+                  "p50": 134,
+                  "p99": 972,
+                  "max": 1887
+                }
+              },
+              {
+                "period_ms": 5,
+                "held": false,
+                "misses": 1,
+                "cycles": 596,
+                "worst_late_us": 1906,
+                "step_run_us_p50": 264,
+                "timer_fires": 596,
+                "timer_gap_us": {
+                  "p50": 5012,
+                  "p99": 7014,
+                  "max": 40871
+                },
+                "expiry_to_receive_us": {
+                  "p50": 136,
+                  "p99": 1175,
+                  "max": 1907
                 }
               }
             ]
@@ -1168,140 +1276,200 @@
           "phases": [
             {
               "label": "squeeze_100ms",
-              "from_ms": 2900.8,
-              "to_ms": 5915.7,
+              "from_ms": 2939,
+              "to_ms": 5953.9,
               "cycles": 30,
               "misses": 0,
               "lateness_us": {
-                "min": 282,
-                "p50": 1032,
-                "p99": 2583,
-                "max": 2583
+                "min": 81,
+                "p50": 130,
+                "p99": 636,
+                "max": 636
               },
               "step_run_us": {
                 "min": 238,
-                "p50": 426,
-                "p99": 736,
-                "max": 736
+                "p50": 342,
+                "p99": 732,
+                "max": 732
+              },
+              "timer_late_us": {
+                "min": 0,
+                "p50": 102,
+                "p99": 19314,
+                "max": 19314
               },
               "hist": [
+                5,
+                24,
+                0,
+                1,
                 0,
                 0,
-                2,
-                12,
-                12,
-                4,
                 0,
                 0
               ]
             },
             {
               "label": "squeeze_50ms",
-              "from_ms": 2987.9,
-              "to_ms": 6002,
+              "from_ms": 3006.6,
+              "to_ms": 6020.8,
               "cycles": 61,
               "misses": 0,
               "lateness_us": {
-                "min": 320,
-                "p50": 1011,
-                "p99": 4907,
-                "max": 4907
+                "min": 77,
+                "p50": 168,
+                "p99": 955,
+                "max": 955
               },
               "step_run_us": {
-                "min": 201,
+                "min": 205,
                 "p50": 373,
-                "p99": 1354,
-                "max": 1354
+                "p99": 992,
+                "max": 992
+              },
+              "timer_late_us": {
+                "min": 0,
+                "p50": 30,
+                "p99": 1716,
+                "max": 1716
               },
               "hist": [
+                4,
+                40,
+                15,
+                2,
                 0,
                 0,
-                11,
-                19,
-                26,
-                5,
                 0,
                 0
               ]
             },
             {
               "label": "squeeze_20ms",
-              "from_ms": 2992.3,
-              "to_ms": 6006.1,
-              "cycles": 150,
+              "from_ms": 2997.2,
+              "to_ms": 6021.2,
+              "cycles": 151,
               "misses": 0,
               "lateness_us": {
-                "min": 259,
-                "p50": 1334,
-                "p99": 3827,
-                "max": 3855
+                "min": 60,
+                "p50": 123,
+                "p99": 1608,
+                "max": 1893
               },
               "step_run_us": {
-                "min": 201,
-                "p50": 416,
-                "p99": 1201,
-                "max": 1497
+                "min": 172,
+                "p50": 247,
+                "p99": 1241,
+                "max": 1364
+              },
+              "timer_late_us": {
+                "min": 0,
+                "p50": 70,
+                "p99": 1669,
+                "max": 8715
               },
               "hist": [
+                50,
+                75,
+                19,
+                5,
+                2,
                 0,
-                0,
-                13,
-                40,
-                69,
-                28,
                 0,
                 0
               ]
             },
             {
               "label": "squeeze_10ms",
-              "from_ms": 2997.2,
-              "to_ms": 6012.6,
-              "cycles": 302,
-              "misses": 3,
+              "from_ms": 2986.9,
+              "to_ms": 6004.6,
+              "cycles": 297,
+              "misses": 0,
               "lateness_us": {
-                "min": 0,
-                "p50": 4418,
-                "p99": 9412,
-                "max": 12050
+                "min": 59,
+                "p50": 133,
+                "p99": 972,
+                "max": 1886
               },
               "step_run_us": {
-                "min": 199,
-                "p50": 389,
-                "p99": 1052,
-                "max": 1133
+                "min": 172,
+                "p50": 269,
+                "p99": 1204,
+                "max": 1669
+              },
+              "timer_late_us": {
+                "min": 0,
+                "p50": 26,
+                "p99": 1760,
+                "max": 54115
               },
               "hist": [
-                1,
+                86,
+                151,
+                43,
+                15,
+                2,
                 0,
                 0,
+                0
+              ]
+            },
+            {
+              "label": "squeeze_5ms",
+              "from_ms": 3001.4,
+              "to_ms": 6024.5,
+              "cycles": 596,
+              "misses": 1,
+              "lateness_us": {
+                "min": 53,
+                "p50": 136,
+                "p99": 1175,
+                "max": 1906
+              },
+              "step_run_us": {
+                "min": 19,
+                "p50": 264,
+                "p99": 1100,
+                "max": 4153
+              },
+              "timer_late_us": {
+                "min": 0,
+                "p50": 12,
+                "p99": 2014,
+                "max": 35871
+              },
+              "hist": [
+                177,
+                290,
+                94,
+                24,
+                11,
                 0,
                 0,
-                229,
-                67,
-                2
+                0
               ]
             }
           ],
           "trace": {
-            "cycles_per_sec": 3189226332,
-            "events": 39283,
-            "duration_ms": 9999.5,
+            "cycles_per_sec": 3186847386,
+            "events": 37722,
+            "duration_ms": 10000.5,
             "qnx": "QNX 8.0.0 2026/10/30-09:10:05EDT",
             "cpus": 2,
-            "tracelogger": "tracelogger -w -F1 -F2 -s 10 -f /tmp/squeeze-50-20-10-5-2-1ms-100ms.kev",
-            "buffers": 74,
+            "tracelogger": "tracelogger -w -F1 -F2 -s 10 -f /dev/shmem/squeeze-50-20-10-5-2-1ms-100ms.kev",
+            "buffers": 72,
             "gaps": 0
           },
           "evidence": [
             "squeeze-50-20-10-5-2-1ms-100ms.kev",
             "squeeze-50-20-10-5-2-1ms-50ms.kev",
             "squeeze-50-20-10-5-2-1ms-20ms.kev",
-            "squeeze-50-20-10-5-2-1ms-10ms.kev"
+            "squeeze-50-20-10-5-2-1ms-10ms.kev",
+            "squeeze-50-20-10-5-2-1ms-5ms.kev"
           ],
           "notes": [],
           "run": 1,
-          "seconds": 44
+          "seconds": 54.7
         }
       ]
     },

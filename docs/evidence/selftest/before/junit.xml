@@ -1,38 +1,38 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuites name="vigil" tests="7" failures="5" errors="0" time="85.7">
-  <testsuite name="robot-arm" tests="7" failures="5" errors="0" time="85.7" timestamp="2026-12-12T13:42:29.292Z">
+<testsuites name="vigil" tests="7" failures="5" errors="0" time="84.3">
+  <testsuite name="robot-arm" tests="7" failures="5" errors="0" time="84.3" timestamp="2026-12-12T14:54:58.426Z">
     <properties>
       <property name="schema" value="vigil-report/1"/>
       <property name="label" value="SIMULATION - simulated arm and synthetic camera frames; the CNN is real. QEMU x86_64."/>
       <property name="qnx" value="QNX 8.0.0"/>
     </properties>
-    <testcase classname="vigil.robot-arm" name="crash-joint_sensor" time="15.7">
-      <failure message="1 of 21 deadlines missed; restarted after 274.345 ms (trace), limit 500 ms" type="vigil.finding">arm_ctl misses no deadline while joint_sensor crashes (SIGSEGV), and joint_sensor is running again within 500 ms
-1 of 21 deadlines missed; restarted after 274.345 ms (trace), limit 500 ms</failure>
-      <system-out>arm_ctl misses no deadline while joint_sensor crashes (SIGSEGV), and joint_sensor is running again within 500 ms: 1 of 21 deadlines missed; restarted after 274.345 ms (trace), limit 500 ms</system-out>
+    <testcase classname="vigil.robot-arm" name="crash-joint_sensor" time="15.1">
+      <failure message="1 of 21 deadlines missed; restarted after 193.335 ms (trace), limit 500 ms" type="vigil.finding">arm_ctl misses no deadline while joint_sensor crashes (SIGSEGV), and joint_sensor is running again within 500 ms
+1 of 21 deadlines missed; restarted after 193.335 ms (trace), limit 500 ms</failure>
+      <system-out>arm_ctl misses no deadline while joint_sensor crashes (SIGSEGV), and joint_sensor is running again within 500 ms: 1 of 21 deadlines missed; restarted after 193.335 ms (trace), limit 500 ms</system-out>
     </testcase>
-    <testcase classname="vigil.robot-arm" name="hang-joint_sensor" time="17.3">
-      <failure message="29 of 41 deadlines missed while joint_sensor was frozen 3000 ms; worst lateness 2845292 us" type="vigil.finding">arm_ctl misses no deadline while joint_sensor is stopped (alive, not answering)
-29 of 41 deadlines missed while joint_sensor was frozen 3000 ms; worst lateness 2845292 us</failure>
-      <system-out>arm_ctl misses no deadline while joint_sensor is stopped (alive, not answering): 29 of 41 deadlines missed while joint_sensor was frozen 3000 ms; worst lateness 2845292 us</system-out>
+    <testcase classname="vigil.robot-arm" name="hang-joint_sensor" time="17.1">
+      <failure message="29 of 40 deadlines missed while joint_sensor was frozen 3000 ms; worst lateness 2894223 us" type="vigil.finding">arm_ctl misses no deadline while joint_sensor is stopped (alive, not answering)
+29 of 40 deadlines missed while joint_sensor was frozen 3000 ms; worst lateness 2894223 us</failure>
+      <system-out>arm_ctl misses no deadline while joint_sensor is stopped (alive, not answering): 29 of 40 deadlines missed while joint_sensor was frozen 3000 ms; worst lateness 2894223 us</system-out>
     </testcase>
-    <testcase classname="vigil.robot-arm" name="storm-p10-15-20" time="23.1">
-      <failure message="missed per priority p10: 0/36, p15: 29/35, p20: 29/35" type="vigil.finding">arm_ctl misses no deadline while 2 CPU-bound thread(s) of the untrusted program run at priorities 10, 15, 20
-missed per priority p10: 0/36, p15: 29/35, p20: 29/35</failure>
-      <system-out>arm_ctl misses no deadline while 2 CPU-bound thread(s) of the untrusted program run at priorities 10, 15, 20: missed per priority p10: 0/36, p15: 29/35, p20: 29/35</system-out>
+    <testcase classname="vigil.robot-arm" name="storm-p10-15-20" time="23.0">
+      <failure message="missed per priority p10: 0/35, p15: 29/36, p20: 29/35" type="vigil.finding">arm_ctl misses no deadline while 2 CPU-bound thread(s) of the untrusted program run at priorities 10, 15, 20
+missed per priority p10: 0/35, p15: 29/36, p20: 29/35</failure>
+      <system-out>arm_ctl misses no deadline while 2 CPU-bound thread(s) of the untrusted program run at priorities 10, 15, 20: missed per priority p10: 0/35, p15: 29/36, p20: 29/35</system-out>
     </testcase>
-    <testcase classname="vigil.robot-arm" name="escape-vision_ai_t" time="0.2">
+    <testcase classname="vigil.robot-arm" name="escape-vision_ai_t" time="0.1">
       <failure message="7 of 20 rights not granted to vision_ai_t were allowed: connect_vigil_guard, read_joints, disk_read, console_write, network, spawn, fork" type="vigil.finding">a program running as vision_ai_t (uid 501) can use no right the recorded policy does not grant
 7 of 20 rights not granted to vision_ai_t were allowed: connect_vigil_guard, read_joints, disk_read, console_write, network, spawn, fork</failure>
       <system-out>a program running as vision_ai_t (uid 501) can use no right the recorded policy does not grant: 7 of 20 rights not granted to vision_ai_t were allowed: connect_vigil_guard, read_joints, disk_read, console_write, network, spawn, fork</system-out>
     </testcase>
-    <testcase classname="vigil.robot-arm" name="wrong" time="18.0">
-      <system-out>the arm never follows an AI answer outside its safe zone, and keeps its deadline: AI answered outside the safe zone 50 times, arm refused 50; targets stayed 19.536-70.137 deg; 0 of 55 deadlines missed</system-out>
+    <testcase classname="vigil.robot-arm" name="wrong" time="17.7">
+      <system-out>the arm never follows an AI answer outside its safe zone, and keeps its deadline: AI answered outside the safe zone 50 times, arm refused 50; targets stayed 20.073-70.137 deg; 0 of 55 deadlines missed</system-out>
     </testcase>
-    <testcase classname="vigil.robot-arm" name="squeeze-50-20-10-5-2-1ms" time="11.0">
-      <failure message="arm_ctl did not keep even its own 100 ms period (AI load on); missed per period 100 ms: starved (0 steps, 30 timer expiries). QEMU emulator figure, not a hardware number" type="vigil.finding">arm_ctl keeps its 100 ms deadline with the AI CPU load on; shorter periods show how much margin is left
-arm_ctl did not keep even its own 100 ms period (AI load on); missed per period 100 ms: starved (0 steps, 30 timer expiries). QEMU emulator figure, not a hardware number</failure>
-      <system-out>arm_ctl keeps its 100 ms deadline with the AI CPU load on; shorter periods show how much margin is left: arm_ctl did not keep even its own 100 ms period (AI load on); missed per period 100 ms: starved (0 steps, 30 timer expiries). QEMU emulator figure, not a hardware number</system-out>
+    <testcase classname="vigil.robot-arm" name="squeeze-50-20-10-5-2-1ms" time="10.9">
+      <failure message="arm_ctl did not keep even its own 100 ms period (AI load on); missed per period 100 ms: 30/30. QEMU emulator figure, not a hardware number" type="vigil.finding">arm_ctl keeps its 100 ms deadline with the AI CPU load on; shorter periods show how much margin is left
+arm_ctl did not keep even its own 100 ms period (AI load on); missed per period 100 ms: 30/30. QEMU emulator figure, not a hardware number</failure>
+      <system-out>arm_ctl keeps its 100 ms deadline with the AI CPU load on; shorter periods show how much margin is left: arm_ctl did not keep even its own 100 ms period (AI load on); missed per period 100 ms: 30/30. QEMU emulator figure, not a hardware number</system-out>
     </testcase>
     <testcase classname="vigil.robot-arm" name="policy-check" time="0.0">
       <system-out>no program type in arm_ctl_t, guardian_t, vision_ai_t holds a right that reaches the whole system (hardware, other processes' memory, other user ids, any server): 0 high, 0 medium finding(s) in arm_ctl_t, guardian_t, vision_ai_t; vision_ai_t may connect only to arm_ctl_t; Vigil's own agent_t: 7 reported, not judged</system-out>
