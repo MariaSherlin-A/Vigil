@@ -226,3 +226,14 @@ attacks:
   - squeeze: { periods_ms: [50, 20, 10, 5, 2, 1], ms: 3000, load: true }   # shorter periods until a deadline is missed
   - policy_check: { types: [arm_ctl_t, guardian_t, vision_ai_t], harness: [agent_t] }   # rights wider than needed
 `;
+export const SPEC = { ATTACKS, TOP, DEADLINE, UNTRUSTED };
+
+// The id an attack has in reports and on the command line (e.g. hang-joint_sensor).
+export function attackId(a, contract) {
+  if (a.process) return `${a.kind}-${a.process}`;
+  if (a.kind === 'storm') return `storm-p${a.priorities.join('-')}`;
+  if (a.kind === 'escape') return `escape-${contract.untrusted?.type ?? 'probe'}`;
+  if (a.kind === 'squeeze') return `squeeze-${a.periods_ms.join('-')}ms`;
+  if (a.kind === 'policy_check') return 'policy-check';
+  return a.kind;
+}

@@ -5,6 +5,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { sleep } from './agent.mjs';
 import { tracedRun, HarnessError } from './session.mjs';
+import { attackId } from './contract.mjs';
+export { attackId };
 import { marks } from './measure.mjs';
 import { parseSecpol, granted, ALL_ABILITIES } from './secpol.mjs';
 import { checkPolicy } from './policycheck.mjs';
@@ -300,15 +302,6 @@ export async function policy_check(ctx, a, name) {
 export const ATTACK_FUNCS = { crash, hang, storm, wrong, escape, squeeze, policy_check };
 
 // A short id for reports, slog2 and file names: hang-joint_sensor, storm-p10-15-20, escape-vision_ai_t
-export function attackId(a, contract) {
-  if (a.process) return `${a.kind}-${a.process}`;
-  if (a.kind === 'storm') return `storm-p${a.priorities.join('-')}`;
-  if (a.kind === 'escape') return `escape-${contract.untrusted?.type ?? 'probe'}`;
-  if (a.kind === 'squeeze') return `squeeze-${a.periods_ms.join('-')}ms`;
-  if (a.kind === 'policy_check') return 'policy-check';
-  return a.kind;
-}
-
 export async function settle(agent) {
   for (let i = 0; i < 20; i++) {
     const s = await agent.send('status');

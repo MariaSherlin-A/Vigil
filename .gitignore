@@ -31,3 +31,5 @@ captures/
 *.core
 # vigil run output (chosen reports are copied into docs/evidence)
 vigil-out/
+# the site's baked reports are copies of docs/evidence, made by tools/site-data.mjs at build time
+dashboard/public/reports/

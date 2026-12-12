@@ -23,6 +23,7 @@ try {
   const cdp = (method, params = {}) => new Promise((r) => { const i = ++id; wait4.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
   // Mobile widths need device emulation, because a desktop window can't be made 390 px wide.
   await cdp('Emulation.setDeviceMetricsOverride', { width: +w, height: +h, deviceScaleFactor: 1, mobile: +w < 500 });
+  await cdp('Network.enable'); await cdp('Network.setCacheDisabled', { cacheDisabled: true });
   await cdp('Page.navigate', { url });
   await sleep(+wait);
   const { data } = await cdp('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true,

@@ -4,6 +4,67 @@
 > Every timing number below is our own application's deadline behaviour inside QEMU on one Windows laptop.
 > None of it is a measurement of QNX itself.
 
+## v3 G10: the website, reshaped around findings (12 Dec 2026)
+
+A static site (dashboard/, Next.js `output: 'export'`, port 3217) with the real reports baked in, so
+a judge opens it with nothing installed (F7; publishing waits for Maria). Four pages:
+
+- **Overview** (F3): the headline, one sentence, the real FAIL -> fix -> PASS (arm: 5 findings, exit 1
+  -> 0 findings, exit 0), two actions ("Run it on your system", "Open a report"); how it works;
+  the hang attack's kernel-trace timeline before and after the fix; arm, brake and QNX-services
+  results; a "Where QNX is used" table (feature, API, file). Footage only as context, labelled
+  ILLUSTRATIVE, not Vigil's system.
+- **Reports** (F4): any vigil-report/1 file: the five baked reports, `?r=<id or URL>`, or files
+  dropped on the page (they stay in the browser). Overall verdict, environment, one card per attack
+  (rule, result, phase table, escape rows, policy findings, squeeze periods), the kernel-trace
+  timeline, and a before/after comparison (`?vs=`), attack by attack and timeline over timeline.
+- **Contract** (F5): the annotated starter `vigil init` writes; a checker that runs the CLI's own
+  parser (runner/lib/contract.mjs) in the browser, so messages match `vigil check` word for word;
+  a field reference generated from the parser's own spec (`SPEC`, now exported).
+- **Run it**: the real steps with the repo's scripts.
+
+**Timelines (new in the runner).** runner/lib/timeline.mjs turns a measured trace into
+`<name>.timeline.json` (vigil-timeline/1, docs/REPORT-SCHEMA.md): marks, one record per timer
+expiry (the same records the verdict used), and lanes of what each process's threads were doing
+(running, ready, stopped, gone), at 0.1 ms. Lanes are chosen from the trace alone (the deadline
+process, then what was stopped, died, started, or used the CPU), so they work on any target.
+`vigil run` writes them; `vigil timeline <dir>` re-creates them for stored evidence (done for every
+report in docs/evidence). Check: per-phase misses and expiries recomputed from the timelines match
+all 96 phases of the 7 stored reports, except one boundary expiry in g6/before's crash phases
+(20 vs 21 expiries, 0 misses either way; the check compared ms-rounded marks).
+
+**Every number has a source (F8).** Hover or focus any figure: the file and field it came from
+(e.g. docs/evidence/selftest/before/report.json, results[1].key). Nothing on the site is typed in by hand
+except the CNN facts in the footer, which cite docs/evidence/g5b.
+
+**Removed (in git history):** the v2 live console and its API routes (a static export cannot hold
+a live TCP bridge; the v3 product is the CLI plus the report viewer), the v2 evidence replay,
+tools/extract.py and evidence.json, the 3D arm. Three unused clips were dropped; the rest were
+re-encoded to at most 1280 px (hero 2.5 MB -> 0.8 MB, car plant 5.8 MB -> 1.6 MB); the three
+context clips load only when scrolled to, and phones get the hero's poster only.
+
+**Checked:** screenshots at 1440, 1200, 768 and 390 (dashboard/stills). Lighthouse 12.8.2, local
+static server with gzip and Cache-Control max-age=600 (what GitHub Pages sends);
+raw results docs/evidence/g10/lighthouse.jsonl:
+
+| page | mode | perf | a11y | best practices | SEO | LCP | CLS |
+|---|---|---|---|---|---|---|---|
+| / | mobile | 78 | 100 | 100 | 100 | 4.7 s | 0 |
+| / | desktop | 97 | 100 | 100 | 100 | 0.9 s | 0.008 |
+| /reports/ | mobile | 93 | 100 | 100 | 100 | 3.1 s | 0 |
+| /reports/ | desktop | 100 | 100 | 100 | 100 | 0.7 s | 0.001 |
+| /contract/ | mobile | 84 | 100 | 100 | 100 | 2.5 s | 0.244 |
+| /contract/ | desktop | 100 | 100 | 100 | 100 | 0.6 s | 0.013 |
+| /run/ | mobile | 98 | 100 | 100 | 100 | 2.3 s | 0.008 |
+| /run/ | desktop | 100 | 100 | 100 | 100 | 0.7 s | 0 |
+
+Below the 90 target: home on mobile (78; the simulated slow-4G model puts 4.2 s of render delay on
+the hero poster; the unthrottled render delay was 0.6 s; same page scored 83 on an earlier run) and
+contract on mobile (84, a layout shift Lighthouse blames on the web fonts loading; header height is
+the same with both fonts, so the moving part is not found yet). `display: optional` removed the
+shift but let a first visit keep the fallback font, which looked broken, so it was reverted.
+Contrast fixes made for WCAG AA: muted grey #5C5A54, red #B93C1B, button orange #C2410C, darker pill text.
+
 ## v3 G9: the image's own QNX services (12 Dec 2026)
 
 Contract: contracts/qnx-services.yaml. Evidence: docs/evidence/g9/. Run on the plain arm image

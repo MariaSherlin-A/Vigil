@@ -144,11 +144,13 @@ export function buildTimeline(m, { source = null, maxLanes = 4, resMs = 0.1 } = 
   const total = Number(tEnd - t0);
   const lanes = chosen.map(([n, p]) => ({
     process: n,
-    role: n === loopName ? 'deadline' : (p.died && p.born ? 'restarted' : p.stopped ? 'stopped' : p.died ? 'ended' : p.born ? 'started' : 'busy'),
+    role: n === loopName ? 'deadline' : (p.died && p.born && tracedFrom.has(n) ? 'restarted' : p.stopped ? 'stopped' : p.died ? 'ended' : p.born ? 'started' : 'busy'),
     cpu_share: Math.round(Number(p.runCyc) / total * 1000) / 1000,
     // blocked is the default and is not listed: a gap in spans means waiting
     spans: compact(p.spans.map(([a, b, s]) => [Number(a - t0) / cyclesPerMs, Number(b - t0) / cyclesPerMs, s]), resMs)
-      .filter((x) => x[2] !== 'blocked'),
+      .filter((x) => x[2] !== 'blocked')
+      // gone only between a death and a restart; after the last exit there is simply nothing
+      .filter((x, k, a) => x[2] !== 'gone' || k < a.length - 1),
   }));
 
   const steps = m._recs.map((r) => ({
