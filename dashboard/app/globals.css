@@ -322,3 +322,4 @@ table{font-size:12px}th,td{padding-left:4px!important;padding-right:4px!importan
 .lab .btn4{color:#121212}.lab .btn4.ghost{color:#F2F0EB}
 .screen{padding-bottom:72px}
 @media (max-width:700px){.screen{padding-bottom:14px}.stamp2{position:static;display:inline-block;margin-top:12px;transform:rotate(-4deg) scale(1.4)}.stamp2.in{transform:rotate(-4deg)}}
+@media (max-width:700px){.hero>video,.hero>img{object-position:32% 50%}}

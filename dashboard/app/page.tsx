@@ -18,7 +18,7 @@ const row = (r: Report['results'][number] | undefined, dir: string, rep: Report)
   text: shortResult(r), pass: r.verdict === 'PASS', src: `${dir}/report.json · results[${rep.results.indexOf(r)}].key` });
 
 export default function Home() {
-  preload(asset('/media/hero-cobot.jpg'), { as: 'image', fetchPriority: 'high' });   // the first screen's largest image
+  preload(asset('/media/factory-arm.jpg'), { as: 'image', fetchPriority: 'high' });   // the first screen's largest image
   const { index, reports } = loadReports();
   const e = Object.fromEntries(index.map((x) => [x.id, x]));
   const ab = reports['arm-before'], aa = reports['arm-after'];
@@ -46,7 +46,7 @@ export default function Home() {
     <Nav current="/" over />
     <main id="main">
       <section className="hero">
-        <Video wide src={asset('/media/hero-cobot.mp4')} poster={asset('/media/hero-cobot.jpg')} />
+        <Video wide src={asset('/media/factory-arm.mp4')} poster={asset('/media/factory-arm.jpg')} />
         <span className="footage">ILLUSTRATIVE FOOTAGE · NOT VIGIL&apos;S SYSTEM</span>
         <div className="copy"><span className="eyebrow"><b />FAULT-INJECTION TESTING FOR QNX 8.0</span>
           <h1>Find where your robot breaks, before it does.</h1>
@@ -68,7 +68,7 @@ export default function Home() {
         <ul className="tiles"><li>Kernel tracing</li><li>Security policies</li><li>Resource managers</li><li>Message passing</li><li>Priority scheduling</li></ul></section>
 
       <section className="world" aria-label="Where this matters">
-        <article className="wc big"><Video lazy src={asset('/media/factory-arm.mp4')} poster={asset('/media/factory-arm.jpg')} />
+        <article className="wc big"><Video lazy src={asset('/media/hero-cobot.mp4')} poster={asset('/media/hero-cobot.jpg')} />
           <div className="t"><span className="k">Factories · illustrative</span><p className="wt">An arm can&apos;t wait for its vision model.</p></div></article>
         <article className="wc"><Video lazy src={asset('/media/car-welding.mp4')} poster={asset('/media/car-welding.jpg')} />
           <div className="t"><span className="k">Car plants · illustrative</span><p className="wt">Weld, then stop. On time.</p></div></article>
