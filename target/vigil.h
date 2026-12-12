@@ -31,6 +31,7 @@ enum vigil_cmd_type {
     VIGIL_LOCKDOWN,                 /* vision_ai only: drop + lock abilities */
     VIGIL_RESET,                    /* arm_ctl only: zero the counters      */
     VIGIL_SET_WATCHDOG,             /* guardian only: arg = hang limit ms, 0 = off */
+    VIGIL_SET_FEED,                 /* vision_ai only: arg = ms of "wrong" frames, 0 = normal */
 };
 
 /* Every command is this small header. */
@@ -50,6 +51,15 @@ typedef union {
 /* Pulse code used by arm_ctl's periodic timer. */
 #define VIGIL_PULSE_TICK  (_PULSE_CODE_MINAVAIL + 1)
 
+/* vision_ai -> arm_ctl: "point the joint here" (value = millidegrees). A pulse, never a
+ * message: the AI can never make the arm loop wait for it. AI proposes, safety decides. */
+#define VIGIL_PULSE_PROPOSE (_PULSE_CODE_MINAVAIL + 2)
+
+/* arm_ctl's safety limits for the joint target (outside: beyond the guard fence). */
+#define VIGIL_SAFE_MIN_MDEG  15000
+#define VIGIL_SAFE_MAX_MDEG  75000
+#define VIGIL_PROPOSAL_MAX_AGE_MS 300   /* older proposals are ignored: the arm holds */
+
 /* Number of lateness histogram buckets (see arm_ctl.c for the edges). */
 #define VIGIL_HIST_BUCKETS 8
 
@@ -65,6 +75,13 @@ typedef struct {
     uint32_t sensor_errors;     /* cycles where /dev/joints could not be read    */
     uint32_t hist[VIGIL_HIST_BUCKETS]; /* lateness histogram                   */
     int32_t  pid;               /* arm_ctl's process id                       */
+    int32_t  target_mdeg;       /* joint target arm_ctl is driving to          */
+    uint32_t proposals;         /* proposals received from vision_ai           */
+    uint32_t refused;           /* ... refused: outside the safe zone          */
+    int32_t  last_proposal_mdeg;
+    int32_t  target_min_mdeg;   /* lowest / highest target used since reset    */
+    int32_t  target_max_mdeg;
+    uint32_t refused_cmds;      /* commands refused because the sender is not root */
 } vigil_arm_stats_t;
 
 /* vision_ai -> agent */
@@ -74,6 +91,15 @@ typedef struct {
     uint32_t threads;           /* number of load threads                      */
     uint32_t locked;            /* 1 after VIGIL_LOCKDOWN                      */
     int32_t  pid;
+    uint32_t frames;            /* camera frames run through the CNN           */
+    uint32_t infer_us_last;     /* inference time of the last frame            */
+    uint32_t infer_us_p50;      /* median / 99th percentile over the last 256  */
+    uint32_t infer_us_p99;
+    uint32_t mae_mdeg;          /* mean |answer - true angle| over the last 256 */
+    uint32_t proposed_outside;  /* answers outside the arm's safe zone         */
+    uint32_t feed_wrong;        /* 1 while the camera shows "wrong" frames      */
+    int32_t  part_mdeg;         /* true angle of the part in the last frame     */
+    int32_t  answer_mdeg;       /* the CNN's answer for the last frame          */
 } vigil_ai_stats_t;
 
 /* Result of one forbidden action tried by vision_ai (VIGIL_PROBE). */

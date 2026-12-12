@@ -42,6 +42,9 @@ static uint64_t period_cyc;         /* period in ClockCycles units      */
 static uint64_t base_cyc;           /* when cycle 0 was due             */
 static uint64_t n_due;              /* index of the cycle being run     */
 static int      joint_fd = -1;       /* open handle to /dev/joints         */
+static int32_t  proposal_mdeg = -1;  /* last accepted proposal, -1 = none   */
+static uint64_t proposal_cyc;        /* when it arrived                     */
+static int32_t  written_mdeg = -1;   /* target last sent to the joint       */
 
 /* Upper edges (us) of the lateness histogram buckets; the last is "more". */
 static const uint32_t hist_edge_us[VIGIL_HIST_BUCKETS - 1] =
@@ -91,7 +94,8 @@ static void read_joint(void)
 {
     char buf[64];
     if (joint_fd < 0) {
-        joint_fd = open("/dev/joints", O_RDONLY);
+        joint_fd = open("/dev/joints", O_RDWR);
+        written_mdeg = -1;          /* a restarted driver needs the target again */
     }
     ssize_t r = (joint_fd >= 0) ? read(joint_fd, buf, sizeof(buf) - 1) : -1;
     if (r <= 0) {
@@ -107,6 +111,43 @@ static void read_joint(void)
     if (sscanf(buf, "joint_mdeg=%u", &v) == 1) {
         st.joint_mdeg = v;
     }
+}
+
+/* AI proposes, safety decides. A proposal outside the safe zone is refused and the arm
+ * keeps its current target; it is never clipped to the edge, because a wrong answer
+ * should not move the arm at all. */
+static void on_proposal(int32_t mdeg)
+{
+    st.proposals++;
+    st.last_proposal_mdeg = mdeg;
+    if (mdeg < VIGIL_SAFE_MIN_MDEG || mdeg > VIGIL_SAFE_MAX_MDEG) {
+        st.refused++;
+        return;
+    }
+    proposal_mdeg = mdeg;
+    proposal_cyc = ClockCycles();
+}
+
+/* Act: send the joint its target if it changed. A stale proposal is not followed. */
+static void drive_joint(uint64_t now)
+{
+    if (proposal_mdeg < 0 || joint_fd < 0 ||
+        vigil_cycles_to_us(now - proposal_cyc) > VIGIL_PROPOSAL_MAX_AGE_MS * 1000ULL) {
+        return;                     /* nothing fresh: hold where we are */
+    }
+    if (proposal_mdeg == written_mdeg) {
+        return;
+    }
+    char cmd[32];
+    int n = snprintf(cmd, sizeof(cmd), "target_mdeg=%d", (int)proposal_mdeg);
+    if (write(joint_fd, cmd, (size_t)n) != n) {
+        st.sensor_errors++;
+        return;
+    }
+    written_mdeg = proposal_mdeg;
+    st.target_mdeg = proposal_mdeg;
+    if (proposal_mdeg < st.target_min_mdeg) st.target_min_mdeg = proposal_mdeg;
+    if (proposal_mdeg > st.target_max_mdeg) st.target_max_mdeg = proposal_mdeg;
 }
 
 /* One arm step, run when the timer pulse arrives. */
@@ -127,7 +168,8 @@ static void arm_step(void)
     st.cycles += skipped + 1;
     n_due = now_n;
 
-    read_joint();                   /* the arm step: sense, then act */
+    read_joint();                   /* the arm step: sense, decide, act */
+    drive_joint(ClockCycles());
 
     uint64_t done = ClockCycles();
     if (done > base_cyc + (now_n + 1) * period_cyc) {
@@ -151,6 +193,8 @@ static void reset_stats(void)
     st.last_late_us = st.max_late_us = 0;
     st.sensor_errors = 0;
     memset(st.hist, 0, sizeof(st.hist));
+    st.proposals = st.refused = st.refused_cmds = 0;
+    st.target_min_mdeg = st.target_max_mdeg = st.target_mdeg;
 }
 
 int main(int argc, char *argv[])
@@ -168,6 +212,8 @@ int main(int argc, char *argv[])
         st.period_us = 500;
     }
     st.pid = getpid();
+    st.target_mdeg = st.target_min_mdeg = st.target_max_mdeg = 45000;   /* the joint's start */
+    st.last_proposal_mdeg = -1;
     period_cyc = (uint64_t)st.period_us * SYSPAGE_ENTRY(qtime)->cycles_per_sec / 1000000ULL;
 
     /* Register "vigil_arm" so the agent can find us with name_open(). */
@@ -188,13 +234,16 @@ int main(int argc, char *argv[])
 
     for (;;) {
         vigil_msg_t msg;
-        int rcvid = MsgReceive(chid, &msg, sizeof(msg), NULL);
+        struct _msg_info info;
+        int rcvid = MsgReceive(chid, &msg, sizeof(msg), &info);
         if (rcvid == -1) {
             continue;
         }
         if (rcvid == 0) {                               /* a pulse */
             if (msg.pulse.code == VIGIL_PULSE_TICK) {
                 arm_step();
+            } else if (msg.pulse.code == VIGIL_PULSE_PROPOSE) {
+                on_proposal(msg.pulse.value.sival_int);
             } else if (msg.pulse.code == _PULSE_CODE_DISCONNECT) {
                 ConnectDetach(msg.pulse.scoid);         /* a client went away */
             }
@@ -203,6 +252,16 @@ int main(int argc, char *argv[])
         if (msg.type == _IO_CONNECT) {                  /* someone name_open()ed us */
             MsgReply(rcvid, EOK, NULL, 0);
             continue;
+        }
+        /* Anyone connected may read our stats; only root may command us. */
+        if (msg.cmd.type != VIGIL_GET_STATS) {
+            struct _client_info ci;
+            int root = ConnectClientInfo(info.scoid, &ci, 0) != -1 && ci.cred.euid == 0;
+            if (!root) {
+                st.refused_cmds++;
+                MsgError(rcvid, EPERM);
+                continue;
+            }
         }
         switch (msg.cmd.type) {
         case VIGIL_GET_STATS:

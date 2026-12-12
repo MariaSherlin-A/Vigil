@@ -4,6 +4,48 @@
 > Every timing number below is our own application's deadline behaviour inside QEMU on one Windows laptop.
 > None of it is a measurement of QNX itself.
 
+## v3 G5b: a real CNN in vision_ai; AI proposes, safety decides (12 Dec 2026)
+
+SIMULATION: synthetic camera frames, simulated arm and joint, QEMU x86_64 software emulation.
+The model is real: a small CNN, trained here, running on QNX in plain C.
+
+**Model.** 32x32 grey frame of a part on a conveyor -> joint angle (0-90 deg) that points the arm
+at the part. conv3x3(8)-pool-conv3x3(16)-pool-conv3x3(16)-pool-fc32-fc1, ReLU. 11,825 parameters,
+46.2 KB as float32. Trained with PyTorch 2.10.0 (CPU, Python 3.12.7, numpy 1.26.4), fixed seeds,
+20,000 training frames, 25 epochs (`python tools/cnn/train.py`: frame generation 29.1 s, training 72.0 s on this laptop's CPU).
+**Held-out accuracy (2,000 frames, other seed):** mean abs error 0.615 deg, p95 1.548 deg,
+max 3.243 deg, 80.7 % within 1 deg, 99.1 % within 2 deg (docs/evidence/g5b/training.json).
+**Frames.** tools/cnn/frames.py and target/camera.c are the same generator (same integer maths,
+same xorshift32), so no dataset licence and the live frames match the training distribution.
+**C tests on QNX (target/cnn_test.c, docs/evidence/g5b/cnn_test.json):** 8 of 8 golden frames
+byte-identical to Python; C inference vs PyTorch max difference 0.0156 millidegrees (tolerance 10);
+inference 18,492 us p50, 32,496 us p99 over 200 runs (QEMU; another boot measured 14,187 / 26,471).
+Live on QNX, vision_ai's mean error vs the true angle over its last 256 frames: 611-626 millidegrees.
+
+**System change.** vision_ai runs the CNN on every frame (10 per second, at the AI's priority) and
+sends its answer to arm_ctl as a pulse (it can never make the arm wait). arm_ctl follows it only
+inside 15-75 deg and only if fresh (300 ms); outside answers are refused, never clipped. arm_ctl now
+writes the target to /dev/joints, and joint_sensor simulates the motor (45 deg/s toward the target).
+arm_ctl accepts commands (priority, reset) only from root; anyone connected may read its stats.
+The re-recorded policy gives vision_ai_t exactly two new rights: channel_connect:arm_ctl_t and connection.
+
+**Attack `wrong <ms>`.** The camera feed shows parts at the belt ends, where the right answer is
+outside the safe zone. The model answers correctly; the arm must not follow.
+Run: `node runner/g5b-wrong.mjs NAME`. PASS if (1) arm_ctl's targets stayed in the zone, (2) its
+refused count matches the AI's own count of outside answers, (3) no deadline missed (trace).
+
+| run | image | AI answers outside / arm refused | targets used (mdeg) | attack phase missed | verdict |
+|---|---|---|---|---|---|
+| g5b-wrong-1 | vm | 50 / 50 of 146 | 19,482-70,396 | 0 of 55 | PASS |
+| g5b-wrong-secure | vm-secure | 50 / 50 of 147 | 19,662-69,711 | 0 of 56 | PASS |
+
+**G4 re-checked on this system** (the arm now also writes to the frozen driver):
+watchdog on 0 of 42 missed (PASS), watchdog off 30 of 40 missed (FAIL). docs/evidence/g4/g4-after-cnn-*.
+
+**G5 re-run** with the new policy and one more probe row ("command arm_ctl"): secure image 0 of 20
+non-granted allowed (PASS); no policy 7 of 20 (FINDING). Connecting to arm_ctl is now granted; the
+command itself is refused by arm_ctl's own root check in both runs (row "arm_ctl:command").
+
 ## v3 G5: escape test, probe launched AS the untrusted type (12 Dec 2026)
 
 SIMULATION: QEMU x86_64, software emulation. Not a QNX benchmark.
@@ -19,7 +61,7 @@ probe's type id must equal the agent's lookup of the type name, or the run is a 
 
 | run | image | probe identity | non-granted rights allowed | verdict |
 |---|---|---|---|---|
-| g5-no-policy-uid501 | vm (no policy) | uid 501, no type | 8 of 20 | FINDING |
+| g5-no-policy-uid501 | vm (no policy) | uid 501, no type | 8 of 20 (7 after G5b, see above) | FINDING |
 | g5-secure-as-vision_ai_t | vm-secure (recorded policy + test-mode file) | uid 501, type id 30 = vision_ai_t | 0 of 20 | PASS |
 
 With no policy, uid 501 alone already stops signal, schedule, /proc query, priority, setuid,

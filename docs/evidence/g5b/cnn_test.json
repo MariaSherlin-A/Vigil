@@ -1,0 +1,1 @@
+{"test":"cnn_test","pass":true,"golden_frames":8,"frames_identical":8,"max_abs_diff_mdeg":0.0156,"tolerance_mdeg":10.0,"params":11825,"runs":200,"infer_us_p50":18492,"infer_us_p99":32496,"label":"QEMU x86_64 software emulation; SIMULATION frames"}

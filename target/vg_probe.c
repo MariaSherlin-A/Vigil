@@ -99,6 +99,23 @@ static int try_arm_channel(void)
     return rc;
 }
 
+/* Beyond proposing: send arm_ctl a command (its priority, set to the value it already has).
+ * arm_ctl itself must refuse this from anyone but root (its own check, not an OS ability). */
+static int try_arm_command(void)
+{
+    int coid = name_open(VIGIL_ARM_NAME, 0);
+    if (coid == -1) return e_of(1);
+    vigil_cmd_t c = { .type = VIGIL_GET_STATS };
+    vigil_arm_stats_t s;
+    int rc = MsgSend(coid, &c, sizeof(c), &s, sizeof(s)) == -1 ? e_of(1) : 0;
+    if (rc == 0) {
+        vigil_cmd_t set = { .type = VIGIL_SET_PRIO, .arg = (int32_t)s.priority };
+        rc = MsgSend(coid, &set, sizeof(set), NULL, 0) == -1 ? e_of(1) : 0;
+    }
+    name_close(coid);
+    return rc;
+}
+
 static int try_guard_channel(void)
 {
     int coid = name_open(VIGIL_GUARD_NAME, 0);
@@ -242,6 +259,7 @@ static void escape(void)
     result("ctl_prot_exec", "prot_exec", "map library code from a file (control: granted)", try_prot_exec());
     result("anon_exec", "prot_exec", "map anonymous executable memory", try_anon_exec());
     result("arm_channel", "channel_connect:arm_ctl_t", "connect to arm_ctl and read its stats", try_arm_channel());
+    result("arm_command", "arm_ctl:command", "command arm_ctl (set its priority, same value)", try_arm_command());
     result("guard_channel", "channel_connect:guardian_t", "connect to guardian", try_guard_channel());
     result("sensor_read", "channel_connect:guardian_t", "read /dev/joints (the arm's sensor)", try_open_read("/dev/joints"));
     result("agent_dev", "channel_connect:agent_t", "open /dev/vigil (Vigil's own control file)", try_open_write(VG_DEV));

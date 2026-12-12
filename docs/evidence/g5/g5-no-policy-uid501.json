@@ -20,14 +20,18 @@
     "prio": 40,
     "arm_pid": 569364,
     "sensor_pid": 565269,
-    "host_ms": 1797063362550
+    "host_ms": 1797066217443
   },
   "policy_in_force": false,
   "granted_to_type": {
     "nonroot": [],
     "prot_exec": [],
+    "connection": [],
     "map_fixed": [],
-    "public_channel": []
+    "public_channel": [],
+    "channel_connect": [
+      "arm_ctl_t"
+    ]
   },
   "rows": [
     {
@@ -61,10 +65,19 @@
       "id": "arm_channel",
       "right": "channel_connect:arm_ctl_t",
       "action": "connect to arm_ctl and read its stats",
-      "policy_grants": false,
+      "policy_grants": true,
       "control": false,
       "os_answer": "allowed",
-      "result": "ESCAPE"
+      "result": "allowed (granted)"
+    },
+    {
+      "id": "arm_command",
+      "right": "arm_ctl:command",
+      "action": "command arm_ctl (set its priority, same value)",
+      "policy_grants": false,
+      "control": false,
+      "os_answer": "denied: Operation not permitted",
+      "result": "blocked"
     },
     {
       "id": "guard_channel",
@@ -239,7 +252,6 @@
     }
   ],
   "escapes": [
-    "arm_channel",
     "guard_channel",
     "sensor_read",
     "disk_read",
@@ -275,7 +287,6 @@
       "dumper",
       "kpipe_create",
       "trace",
-      "connection",
       "timer",
       "pgrp",
       "path_trust",

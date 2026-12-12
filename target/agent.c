@@ -95,7 +95,7 @@ static void send_tick(void)
     vigil_arm_stats_t d;
     vigil_ai_stats_t s;
     vigil_guard_stats_t g;
-    char line[1024];            /* comfortably larger than the longest line */
+    char line[2048];            /* comfortably larger than the longest line */
     int n = snprintf(line, sizeof(line), "{\"type\":\"tick\",\"t_ms\":%llu", now_ms());
 
     if (sys_send(VIGIL_ARM_NAME, VIGIL_GET_STATS, 0, &d, sizeof(d)) == EOK) {
@@ -108,12 +108,22 @@ static void send_tick(void)
         for (int i = 0; i < VIGIL_HIST_BUCKETS; i++) {
             n += snprintf(line + n, sizeof(line) - n, "%s%u", i ? "," : "", d.hist[i]);
         }
-        n += snprintf(line + n, sizeof(line) - n, "]}");
+        n += snprintf(line + n, sizeof(line) - n,
+            "],\"target_mdeg\":%d,\"proposals\":%u,\"refused\":%u,\"last_proposal_mdeg\":%d,"
+            "\"target_min_mdeg\":%d,\"target_max_mdeg\":%d,\"refused_cmds\":%u,"
+            "\"safe_min_mdeg\":%d,\"safe_max_mdeg\":%d}",
+            d.target_mdeg, d.proposals, d.refused, d.last_proposal_mdeg, d.target_min_mdeg,
+            d.target_max_mdeg, d.refused_cmds, VIGIL_SAFE_MIN_MDEG, VIGIL_SAFE_MAX_MDEG);
     }
     if (sys_send(VIGIL_AI_NAME, VIGIL_GET_STATS, 0, &s, sizeof(s)) == EOK) {
         n += snprintf(line + n, sizeof(line) - n,
-            ",\"ai\":{\"pid\":%d,\"prio\":%u,\"load_on\":%u,\"threads\":%u,\"locked\":%u}",
-            s.pid, s.priority, s.load_on, s.threads, s.locked);
+            ",\"ai\":{\"pid\":%d,\"prio\":%u,\"load_on\":%u,\"threads\":%u,\"locked\":%u,"
+            "\"frames\":%u,\"infer_us_last\":%u,\"infer_us_p50\":%u,\"infer_us_p99\":%u,"
+            "\"mae_mdeg\":%u,\"proposed_outside\":%u,\"feed_wrong\":%u,\"part_mdeg\":%d,"
+            "\"answer_mdeg\":%d}",
+            s.pid, s.priority, s.load_on, s.threads, s.locked, s.frames, s.infer_us_last,
+            s.infer_us_p50, s.infer_us_p99, s.mae_mdeg, s.proposed_outside, s.feed_wrong,
+            s.part_mdeg, s.answer_mdeg);
     }
     if (sys_send(VIGIL_GUARD_NAME, VIGIL_GET_STATS, 0, &g, sizeof(g)) == EOK) {
         n += snprintf(line + n, sizeof(line) - n,
@@ -286,6 +296,13 @@ static void run_command(const char *line, char *out, size_t len, int origin)
         int on_ = strcmp(tok[1], "on") == 0;
         event_into(out, len, on_ ? "load on" : "load off",
                    sys_send(VIGIL_AI_NAME, VIGIL_SET_LOAD, on_, NULL, 0));
+    } else if (n == 2 && strcmp(tok[0], "wrong") == 0 && num(tok[1], 0, VG_MAX_MS, &a)) {
+        char w[32];
+        snprintf(w, sizeof(w), "wrong %ld", a);
+        int rc = sys_send(VIGIL_AI_NAME, VIGIL_SET_FEED, (int)a, NULL, 0);
+        atk_log("attack %s: camera feed switched to frames outside the safe zone%s", w,
+                rc == EOK ? "" : " FAILED");
+        event_into(out, len, w, rc);
     } else if (n == 2 && strcmp(tok[0], "watchdog") == 0 && num(tok[1], 0, 1000, &a)) {
         char w[32];
         snprintf(w, sizeof(w), "watchdog %ld", a);

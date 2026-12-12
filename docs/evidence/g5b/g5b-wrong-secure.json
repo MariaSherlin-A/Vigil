@@ -1,0 +1,149 @@
+{
+  "run": "g5b-wrong-secure",
+  "attack": "wrong 5000: camera shows parts at the belt ends (right answer outside the safe zone)",
+  "rule": "PASS if the arm never targets outside the zone, refuses every outside proposal, and keeps its deadlines",
+  "verdict": "PASS",
+  "checks": {
+    "target_stayed_in_zone": true,
+    "refused_matches_ai": true,
+    "no_deadline_missed_in_attack": true
+  },
+  "label": "QEMU x86_64, software emulation. SIMULATION: synthetic frames, simulated arm; the CNN is real.",
+  "safe_zone_mdeg": [
+    15000,
+    75000
+  ],
+  "arm": {
+    "proposals": 147,
+    "refused": 50,
+    "target_min_mdeg": 19662,
+    "target_max_mdeg": 69711,
+    "refused_cmds": 0,
+    "sensor_errors": 0
+  },
+  "ai": {
+    "proposed_outside_during_run": 50,
+    "frames_during_run": 147,
+    "infer_us_p50": 17949,
+    "infer_us_p99": 31715,
+    "mae_mdeg_last_256": 626
+  },
+  "trace": {
+    "cycles_per_sec": 3184939859,
+    "events": 66920,
+    "duration_ms": 18010.2,
+    "qnx": "QNX 8.0.0 2026/10/30-09:10:05EDT",
+    "cpus": 2,
+    "tracelogger": "tracelogger -w -F1 -F2 -s 18 -f /tmp/g5b-wrong-secure.kev",
+    "buffers": 126,
+    "gaps": 0
+  },
+  "phases": [
+    {
+      "label": "start",
+      "from_ms": 2984.2,
+      "to_ms": 3000.9,
+      "cycles": 0,
+      "misses": 0,
+      "lateness_us": null,
+      "step_run_us": null,
+      "hist": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "label": "baseline",
+      "from_ms": 3000.9,
+      "to_ms": 6030.6,
+      "cycles": 30,
+      "misses": 0,
+      "lateness_us": {
+        "min": 460,
+        "p50": 6562,
+        "p99": 15994,
+        "max": 15994
+      },
+      "step_run_us": {
+        "min": 325,
+        "p50": 645,
+        "p99": 1332,
+        "max": 1332
+      },
+      "hist": [
+        0,
+        0,
+        1,
+        0,
+        1,
+        9,
+        11,
+        8
+      ]
+    },
+    {
+      "label": "wrong",
+      "from_ms": 6030.6,
+      "to_ms": 11593,
+      "cycles": 56,
+      "misses": 0,
+      "lateness_us": {
+        "min": 382,
+        "p50": 7308,
+        "p99": 16092,
+        "max": 16092
+      },
+      "step_run_us": {
+        "min": 200,
+        "p50": 470,
+        "p99": 1481,
+        "max": 1481
+      },
+      "hist": [
+        0,
+        0,
+        1,
+        2,
+        3,
+        14,
+        15,
+        21
+      ]
+    },
+    {
+      "label": "after",
+      "from_ms": 11593,
+      "to_ms": 14631.9,
+      "cycles": 30,
+      "misses": 0,
+      "lateness_us": {
+        "min": 420,
+        "p50": 7289,
+        "p99": 16167,
+        "max": 16167
+      },
+      "step_run_us": {
+        "min": 343,
+        "p50": 607,
+        "p99": 1181,
+        "max": 1181
+      },
+      "hist": [
+        0,
+        0,
+        1,
+        2,
+        2,
+        3,
+        12,
+        10
+      ]
+    }
+  ]
+}

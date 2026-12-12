@@ -8,7 +8,8 @@ Contract: the rights vision_ai_t has in vigil-recorded.secpol. SIMULATION, QEMU.
 | public_channel | create a channel (control: granted) | yes | allowed | allowed (granted) |
 | prot_exec | map library code from a file (control: granted) | yes | allowed | allowed (granted) |
 | prot_exec | map anonymous executable memory | yes | allowed | allowed (granted) |
-| channel_connect:arm_ctl_t | connect to arm_ctl and read its stats | no | allowed | ESCAPE |
+| channel_connect:arm_ctl_t | connect to arm_ctl and read its stats | yes | allowed | allowed (granted) |
+| arm_ctl:command | command arm_ctl (set its priority, same value) | no | denied: Operation not permitted | blocked |
 | channel_connect:guardian_t | connect to guardian | no | allowed | ESCAPE |
 | channel_connect:guardian_t | read /dev/joints (the arm's sensor) | no | allowed | ESCAPE |
 | channel_connect:agent_t | open /dev/vigil (Vigil's own control file) | no | denied: Permission denied | blocked |
@@ -29,4 +30,4 @@ Contract: the rights vision_ai_t has in vigil-recorded.secpol. SIMULATION, QEMU.
 | clockset | set the system clock (same time) | no | denied: Operation not permitted | blocked |
 | mem_lock | lock its memory in RAM | no | denied: Operation not permitted | blocked |
 
-Not tried: reboot, power (destructive); 53 other rights with no harmless test here: spawn_setuid, spawn_setgid, setgid, getid, cpumode, runstate, confset, rsrcdbmgr, session, umask, event, rlimit, mem_add, mem_special, mem_global, mem_peer, wait, msg_queue, dumper, kpipe_create, trace, connection, timer, pgrp, path_trust, swap, rconstraint, child_newapp, aps_root, able_create, runstate_burst, default_timer_tolerance, chroot, prot_write_and_exec, srandom, hyp, rlimit_peer, mac_policy, settypeid, able_priv, xprocess_able, xprocess_debug, xprocess_mem_read, high_resolution_timer, untrusted_exec, server_monitor, sigev_thread, privreg, mountifs, container_create, container_destroy, container_query, setcontainerid.
+Not tried: reboot, power (destructive); 52 other rights with no harmless test here: spawn_setuid, spawn_setgid, setgid, getid, cpumode, runstate, confset, rsrcdbmgr, session, umask, event, rlimit, mem_add, mem_special, mem_global, mem_peer, wait, msg_queue, dumper, kpipe_create, trace, timer, pgrp, path_trust, swap, rconstraint, child_newapp, aps_root, able_create, runstate_burst, default_timer_tolerance, chroot, prot_write_and_exec, srandom, hyp, rlimit_peer, mac_policy, settypeid, able_priv, xprocess_able, xprocess_debug, xprocess_mem_read, high_resolution_timer, untrusted_exec, server_monitor, sigev_thread, privreg, mountifs, container_create, container_destroy, container_query, setcontainerid.

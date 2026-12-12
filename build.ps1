@@ -9,15 +9,16 @@ New-Item -ItemType Directory -Force $out | Out-Null
 $programs = [ordered]@{
   joint_sensor = @('joint_sensor.c')
   arm_ctl    = @('arm_ctl.c')
-  vision_ai   = @('vision_ai.c')
+  vision_ai   = @('vision_ai.c', 'camera.c', 'cnn.c')
   guardian    = @('guardian.c')
   agent       = @('agent.c', 'agent_sys.c', 'agent_atk.c', 'agent_rm.c')
   vg_hold     = @('vg_hold.c')
   vg_storm    = @('vg_storm.c')
   vg_probe    = @('vg_probe.c')
   vgctl       = @('vgctl.c')
+  cnn_test    = @('cnn_test.c', 'camera.c', 'cnn.c')
 }
-$libs_for = @{ agent = @('-lsocket', '-lslog2', '-lsecpol'); vg_probe = @('-lsecpol', '-lsocket') }
+$libs_for = @{ agent = @('-lsocket', '-lslog2', '-lsecpol'); vg_probe = @('-lsecpol', '-lsocket'); cnn_test = @('-lm') }
 $failed = 0
 foreach ($p in $programs.Keys) {
   $src = @($programs[$p] | ForEach-Object { "$PSScriptRoot/target/$_" })

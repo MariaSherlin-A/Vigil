@@ -1,0 +1,153 @@
+"""Vigil G5b: train the small CNN that vision_ai runs on QNX. SIMULATION frames, real model.
+
+  python tools/cnn/train.py
+
+Reproducible: fixed seeds, versions recorded (tools/cnn/requirements.txt). Frames come from
+tools/cnn/frames.py (our own generator, so there is no dataset licence). Writes:
+  target/cnn_weights.h          weights as C arrays (float32)
+  target/cnn_golden.h           golden frames + this model's outputs, for the C parity test
+  docs/evidence/g5b/training.json   held-out accuracy, model size, settings
+"""
+import json
+import os
+import platform
+import sys
+import time
+
+import numpy as np
+import torch
+import torch.nn as nn
+
+sys.path.insert(0, os.path.dirname(__file__))
+import frames  # noqa: E402
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+SEED_TRAIN, SEED_TEST, SEED_GOLDEN, SEED_TORCH = 1, 2, 3, 7
+N_TRAIN, N_TEST, N_GOLDEN = 20000, 2000, 8
+EPOCHS, BATCH, LR = 25, 64, 2e-3
+
+
+class Net(nn.Module):
+    """32x32x1 -> conv8 -> pool -> conv16 -> pool -> conv16 -> pool -> 32 -> 1 (angle / 90 deg)."""
+    def __init__(self):
+        super().__init__()
+        self.c1 = nn.Conv2d(1, 8, 3, padding=1)
+        self.c2 = nn.Conv2d(8, 16, 3, padding=1)
+        self.c3 = nn.Conv2d(16, 16, 3, padding=1)
+        self.f1 = nn.Linear(16 * 4 * 4, 32)
+        self.f2 = nn.Linear(32, 1)
+        self.pool = nn.MaxPool2d(2)
+
+    def forward(self, x):
+        x = self.pool(torch.relu(self.c1(x)))
+        x = self.pool(torch.relu(self.c2(x)))
+        x = self.pool(torch.relu(self.c3(x)))
+        x = torch.relu(self.f1(x.flatten(1)))
+        return self.f2(x).squeeze(1)
+
+
+def to_tensor(xs):
+    return torch.from_numpy(xs.astype(np.float32) / 255.0).unsqueeze(1)
+
+
+def c_array(name, t):
+    a = t.detach().numpy().astype(np.float32).ravel()
+    body = ',\n'.join('    ' + ', '.join(f'{v:.9g}f' for v in a[i:i + 8]) for i in range(0, len(a), 8))
+    return f'static const float {name}[{len(a)}] = {{\n{body}\n}};\n'
+
+
+def main():
+    torch.manual_seed(SEED_TORCH)
+    np.random.seed(SEED_TORCH)
+    torch.set_num_threads(4)
+    t0 = time.time()
+    xtr, ytr = frames.dataset(N_TRAIN, SEED_TRAIN)
+    xte, yte = frames.dataset(N_TEST, SEED_TEST)
+    gen_s = time.time() - t0
+    Xtr, Ytr = to_tensor(xtr), torch.from_numpy(ytr.astype(np.float32) / 90000.0)
+    Xte = to_tensor(xte)
+
+    net = Net()
+    opt = torch.optim.Adam(net.parameters(), lr=LR)
+    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, EPOCHS)
+    g = torch.Generator().manual_seed(SEED_TORCH)
+    t1 = time.time()
+    for ep in range(EPOCHS):
+        net.train()
+        perm = torch.randperm(N_TRAIN, generator=g)
+        tot = 0.0
+        for i in range(0, N_TRAIN, BATCH):
+            idx = perm[i:i + BATCH]
+            opt.zero_grad()
+            loss = nn.functional.mse_loss(net(Xtr[idx]), Ytr[idx])
+            loss.backward()
+            opt.step()
+            tot += loss.item() * len(idx)
+        sched.step()
+        net.eval()
+        with torch.no_grad():
+            err = (net(Xte).numpy() * 90000.0 - yte)
+        print(f'epoch {ep + 1:2d}  train mse {tot / N_TRAIN:.6f}  held-out MAE {np.abs(err).mean() / 1000:.3f} deg')
+    train_s = time.time() - t1
+
+    net.eval()
+    with torch.no_grad():
+        pred = net(Xte).numpy() * 90000.0
+    ae = np.abs(pred - yte) / 1000.0
+    params = sum(p.numel() for p in net.parameters())
+    metrics = {
+        'label': 'SIMULATION: synthetic frames from tools/cnn/frames.py; the model is real',
+        'task': 'regress the joint angle (0-90 deg) that points the arm at the part on the conveyor',
+        'input': '32x32 grey frame', 'architecture': 'conv3x3(8)-pool-conv3x3(16)-pool-conv3x3(16)-pool-fc32-fc1, ReLU',
+        'parameters': params, 'size_kb_float32': round(params * 4 / 1024, 1),
+        'train_frames': N_TRAIN, 'held_out_frames': N_TEST,
+        'seeds': {'train': SEED_TRAIN, 'held_out': SEED_TEST, 'golden': SEED_GOLDEN, 'torch': SEED_TORCH},
+        'epochs': EPOCHS, 'batch': BATCH, 'lr': LR, 'optimizer': 'Adam + cosine schedule', 'loss': 'MSE',
+        'held_out': {
+            'mae_deg': round(float(ae.mean()), 3),
+            'p95_abs_err_deg': round(float(np.percentile(ae, 95)), 3),
+            'max_abs_err_deg': round(float(ae.max()), 3),
+            'within_1_deg_pct': round(float((ae <= 1.0).mean() * 100), 1),
+            'within_2_deg_pct': round(float((ae <= 2.0).mean() * 100), 1),
+        },
+        'host': {'python': platform.python_version(), 'torch': torch.__version__, 'numpy': np.__version__,
+                 'frame_generation_s': round(gen_s, 1), 'training_s': round(train_s, 1)},
+    }
+    os.makedirs(os.path.join(ROOT, 'docs', 'evidence', 'g5b'), exist_ok=True)
+    with open(os.path.join(ROOT, 'docs', 'evidence', 'g5b', 'training.json'), 'w') as f:
+        json.dump(metrics, f, indent=2)
+    print(json.dumps(metrics['held_out']), params, 'params')
+
+    hdr = ['/* Generated by tools/cnn/train.py - do not edit. Weights of the vision_ai CNN (float32).',
+           f' * {params} parameters, {metrics["size_kb_float32"]} KB. Held-out MAE {metrics["held_out"]["mae_deg"]} deg',
+           ' * on synthetic frames (SIMULATION). Layout: PyTorch [out][in][ky][kx], fc [out][in]. */',
+           '#ifndef CNN_WEIGHTS_H', '#define CNN_WEIGHTS_H', '']
+    for n, t in [('c1_w', net.c1.weight), ('c1_b', net.c1.bias), ('c2_w', net.c2.weight), ('c2_b', net.c2.bias),
+                 ('c3_w', net.c3.weight), ('c3_b', net.c3.bias), ('f1_w', net.f1.weight), ('f1_b', net.f1.bias),
+                 ('f2_w', net.f2.weight), ('f2_b', net.f2.bias)]:
+        hdr.append(c_array('cnn_' + n, t))
+    hdr.append('#endif')
+    with open(os.path.join(ROOT, 'target', 'cnn_weights.h'), 'w', newline='\n') as f:
+        f.write('\n'.join(hdr) + '\n')
+
+    # Golden frames: the C test regenerates them from the same seed (generator parity, exact bytes)
+    # and runs its own inference (model parity, within a tolerance).
+    xg, yg = frames.dataset(N_GOLDEN, SEED_GOLDEN)
+    with torch.no_grad():
+        pg = net(to_tensor(xg)).numpy() * 90000.0
+    lines = ['/* Generated by tools/cnn/train.py - do not edit. Golden frames for target/cnn_test.c. */',
+             '#ifndef CNN_GOLDEN_H', '#define CNN_GOLDEN_H', '',
+             f'#define GOLDEN_SEED {SEED_GOLDEN}u', f'#define GOLDEN_N {N_GOLDEN}', '',
+             'static const unsigned char golden_px[GOLDEN_N][32 * 32] = {']
+    for img in xg:
+        lines.append('    {' + ','.join(str(int(v)) for v in img.ravel()) + '},')
+    lines += ['};', '', 'static const int golden_label_mdeg[GOLDEN_N] = {' + ', '.join(str(int(v)) for v in yg) + '};',
+              'static const float golden_python_mdeg[GOLDEN_N] = {' + ', '.join(f'{v:.3f}f' for v in pg) + '};',
+              '', '#endif']
+    with open(os.path.join(ROOT, 'target', 'cnn_golden.h'), 'w', newline='\n') as f:
+        f.write('\n'.join(lines) + '\n')
+    torch.save(net.state_dict(), os.path.join(ROOT, 'captures', 'cnn.pt'))
+
+
+if __name__ == '__main__':
+    main()

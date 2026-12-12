@@ -1,9 +1,9 @@
 /*
  * joint_sensor.c - a simulated robot-arm joint encoder driver.
  *
- * SIMULATION - drives no hardware. There is no real sensor: the readings
- * are made up (a shoulder angle sweeping between 35 and 55 degrees) so Vigil has
- * something realistic to read.
+ * SIMULATION - drives no hardware. There is no real joint: this driver simulates a
+ * motor and its encoder. arm_ctl writes "target_mdeg=N"; each read reports the angle,
+ * which moves toward the target at up to JOINT_SPEED_MDEG_S (time-based).
  *
  * QNX feature shown: RESOURCE MANAGER.
  * On QNX, drivers are ordinary programs, not kernel code. This program
@@ -28,7 +28,26 @@ static resmgr_connect_funcs_t connect_funcs;  /* open, unlink, ... handlers  */
 static resmgr_io_funcs_t      io_funcs;       /* read, write, ... handlers   */
 static iofunc_attr_t          attr;           /* owner, permissions, size    */
 
+#include <time.h>
+
+#define JOINT_START_MDEG   45000
+#define JOINT_SPEED_MDEG_S 45000        /* 45 degrees per second */
+
 static unsigned long seq;       /* how many readings we have produced */
+static long angle_mdeg = JOINT_START_MDEG, target_mdeg = JOINT_START_MDEG;
+static struct timespec last_move;
+
+/* Move the simulated joint toward its target for the time since the last call. */
+static void move_joint(void)
+{
+    struct timespec now;
+    clock_gettime(CLOCK_MONOTONIC, &now);
+    long long dt_us = (now.tv_sec - last_move.tv_sec) * 1000000LL + (now.tv_nsec - last_move.tv_nsec) / 1000;
+    last_move = now;
+    long step = (long)(dt_us * JOINT_SPEED_MDEG_S / 1000000LL);
+    long d = target_mdeg - angle_mdeg;
+    angle_mdeg += (d > step) ? step : ((d < -step) ? -step : d);
+}
 static char reading[64];        /* static: the reply is sent after io_read returns */
 
 /*
@@ -45,10 +64,7 @@ static int io_read(resmgr_context_t *ctp, io_read_t *msg, RESMGR_OCB_T *ocb)
         return ENOSYS;                  /* no pread()-style special reads */
     }
 
-    /* Simulated value: 45 degrees +/- 10, as a slow triangle wave, in
-     * millidegrees. One full sweep takes 200 reads (20 s at 100 ms). */
-    long t = (long)(seq % 200);
-    long angle_mdeg = 35000 + ((t < 100) ? t : 200 - t) * 200;
+    move_joint();
     seq++;
 
     int len = snprintf(reading, sizeof(reading),
@@ -62,6 +78,35 @@ static int io_read(resmgr_context_t *ctp, io_read_t *msg, RESMGR_OCB_T *ocb)
     return _RESMGR_NPARTS(1);                     /* framework replies for us */
 }
 
+/* Called for every write() on /dev/joints: "target_mdeg=N" sets the motor target. */
+static int io_write(resmgr_context_t *ctp, io_write_t *msg, RESMGR_OCB_T *ocb)
+{
+    int status = iofunc_write_verify(ctp, msg, ocb, NULL);    /* permission checks */
+    if (status != EOK) {
+        return status;
+    }
+    if ((msg->i.xtype & _IO_XTYPE_MASK) != _IO_XTYPE_NONE) {
+        return ENOSYS;
+    }
+    char buf[32];
+    size_t n = _IO_WRITE_GET_NBYTES(msg);
+    if (n == 0 || n >= sizeof(buf)) {
+        return EINVAL;
+    }
+    if (resmgr_msgget(ctp, buf, n, sizeof(msg->i)) != (ssize_t)n) {
+        return EFAULT;
+    }
+    buf[n] = '\0';
+    long t;
+    if (sscanf(buf, "target_mdeg=%ld", &t) != 1 || t < 0 || t > 90000) {
+        return EINVAL;
+    }
+    move_joint();               /* finish the old motion up to now */
+    target_mdeg = t;
+    _IO_SET_WRITE_NBYTES(ctp, n);
+    return EOK;
+}
+
 int main(void)
 {
     /* 1. A dispatch handle: the loop that receives messages for us. */
@@ -71,13 +116,15 @@ int main(void)
         return EXIT_FAILURE;
     }
 
-    /* 2. Start from QNX's default handlers, then override only read(). */
+    /* 2. Start from QNX's default handlers, then override read() and write(). */
     iofunc_func_init(_RESMGR_CONNECT_NFUNCS, &connect_funcs,
                      _RESMGR_IO_NFUNCS, &io_funcs);
     io_funcs.read = io_read;
+    io_funcs.write = io_write;
+    clock_gettime(CLOCK_MONOTONIC, &last_move);
 
-    /* 3. /dev/joints looks like a read-only character device (r--r--r--). */
-    iofunc_attr_init(&attr, S_IFCHR | 0444, NULL, NULL);
+    /* 3. /dev/joints: anyone may read the angle; only the owner (root) may set the target. */
+    iofunc_attr_init(&attr, S_IFCHR | 0644, NULL, NULL);
 
     /* 4. Claim the path. From now on, open("/dev/joints") reaches this process. */
     resmgr_attr_t rattr;

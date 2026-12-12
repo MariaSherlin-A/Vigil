@@ -1,0 +1,245 @@
+{
+  "run": "g4-after-cnn-watchdog-off",
+  "attack": "hang joint_sensor 3000 (SIGSTOP, then SIGCONT after 3 s)",
+  "rule": "PASS if arm_ctl misses no deadline during the hang phase (kernel-trace measurement)",
+  "verdict": "FAIL",
+  "watchdog_ms_set": 0,
+  "label": "QEMU x86_64, software emulation, Windows host. SIMULATION. Not a QNX benchmark.",
+  "trace": {
+    "cycles_per_sec": 3189101161,
+    "events": 66982,
+    "duration_ms": 16005.7,
+    "qnx": "QNX 8.0.0 2026/10/30-09:10:05EDT",
+    "cpus": 2,
+    "tracelogger": "tracelogger -w -F1 -F2 -s 16 -f /tmp/g4-after-cnn-watchdog-off.kev",
+    "buffers": 126,
+    "gaps": 0
+  },
+  "target": {
+    "process": "arm_ctl",
+    "pid": 385044,
+    "period_us": 100000,
+    "pids_found": 1,
+    "timer_fires": 161,
+    "steps": 160,
+    "timer_eras": 1,
+    "timer_rearm_evidence": "none in trace (one era assumed)",
+    "off_grid_expiries": 0
+  },
+  "marks": [
+    {
+      "label": "start",
+      "at_ms": 2882.2
+    },
+    {
+      "label": "baseline",
+      "at_ms": 2899.1
+    },
+    {
+      "label": "hang_sensor",
+      "at_ms": 5927.3
+    },
+    {
+      "label": "after",
+      "at_ms": 10003.8
+    },
+    {
+      "label": "end",
+      "at_ms": 12022.2
+    }
+  ],
+  "phases": [
+    {
+      "label": "start",
+      "from_ms": 2882.2,
+      "to_ms": 2899.1,
+      "cycles": 1,
+      "misses": 0,
+      "lateness_us": {
+        "min": 6476,
+        "p50": 6476,
+        "p99": 6476,
+        "max": 6476
+      },
+      "step_run_us": {
+        "min": 4904,
+        "p50": 4904,
+        "p99": 4904,
+        "max": 4904
+      },
+      "hist": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "label": "baseline",
+      "from_ms": 2899.1,
+      "to_ms": 5927.3,
+      "cycles": 30,
+      "misses": 0,
+      "lateness_us": {
+        "min": 453,
+        "p50": 7236,
+        "p99": 21410,
+        "max": 21410
+      },
+      "step_run_us": {
+        "min": 358,
+        "p50": 651,
+        "p99": 2587,
+        "max": 2587
+      },
+      "hist": [
+        0,
+        0,
+        1,
+        1,
+        1,
+        6,
+        11,
+        10
+      ]
+    },
+    {
+      "label": "hang_sensor",
+      "from_ms": 5927.3,
+      "to_ms": 10003.8,
+      "cycles": 40,
+      "misses": 30,
+      "lateness_us": {
+        "min": 1336,
+        "p50": 5772,
+        "p99": 2929979,
+        "max": 2929979
+      },
+      "step_run_us": {
+        "min": 374,
+        "p50": 720,
+        "p99": 3025878,
+        "max": 3025878
+      },
+      "hist": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        4,
+        3,
+        3
+      ]
+    },
+    {
+      "label": "after",
+      "from_ms": 10003.8,
+      "to_ms": 12022.2,
+      "cycles": 21,
+      "misses": 0,
+      "lateness_us": {
+        "min": 1016,
+        "p50": 8568,
+        "p99": 22247,
+        "max": 22247
+      },
+      "step_run_us": {
+        "min": 364,
+        "p50": 626,
+        "p99": 16623,
+        "max": 16623
+      },
+      "hist": [
+        0,
+        0,
+        0,
+        0,
+        3,
+        2,
+        6,
+        10
+      ]
+    }
+  ],
+  "guardian_after": {
+    "sensor_pid": 634901,
+    "restarts": 1,
+    "last_recovery_us": 36308,
+    "alarm": 0,
+    "alarm_limit_us": 500000,
+    "watchdog_ms": 0,
+    "hang_kills": 1,
+    "last_hang_us": 57707
+  },
+  "arm_after": {
+    "pid": 385044,
+    "period_us": 100000,
+    "prio": 12,
+    "cycles": 122,
+    "misses": 30,
+    "last_late_us": 15387,
+    "max_late_us": 2931197,
+    "joint_mdeg": 53612,
+    "sensor_errors": 0,
+    "hist": [
+      0,
+      0,
+      0,
+      0,
+      2,
+      20,
+      28,
+      43
+    ],
+    "target_mdeg": 53348,
+    "proposals": 123,
+    "refused": 0,
+    "last_proposal_mdeg": 54860,
+    "target_min_mdeg": 20321,
+    "target_max_mdeg": 70227,
+    "refused_cmds": 0,
+    "safe_min_mdeg": 15000,
+    "safe_max_mdeg": 75000
+  },
+  "helper_output": [
+    {
+      "type": "tool",
+      "tool": "vg_hold",
+      "pid": 634901,
+      "ok": true,
+      "held_ms": 3013,
+      "asked_ms": 3000,
+      "released_early": false,
+      "prio62": true,
+      "err": "",
+      "host_ms": 1797065784589
+    },
+    {
+      "type": "attack_end",
+      "t_ms": 136025,
+      "what": "hang joint_sensor 3000",
+      "helper": 647186,
+      "exit": 0,
+      "signal": 0,
+      "ms": 3032,
+      "rescued_target": false,
+      "host_ms": 1797065784589
+    },
+    {
+      "type": "attack_end",
+      "t_ms": 143078,
+      "what": "trace 16 g4-after-cnn-watchdog-off",
+      "helper": 647170,
+      "exit": 0,
+      "signal": 0,
+      "ms": 16214,
+      "rescued_target": false,
+      "host_ms": 1797065791633
+    }
+  ]
+}

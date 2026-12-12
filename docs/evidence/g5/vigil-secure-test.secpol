@@ -482,8 +482,10 @@ allow_attach vision_ai_t {
 allow vision_ai_t self:ability {
     nonroot
     prot_exec
+    connection
     map_fixed
     public_channel
+    channel_connect:arm_ctl_t
 };
 
 # === Mount point permission rules ============

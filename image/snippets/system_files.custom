@@ -9,3 +9,4 @@ bin/vg_hold=@BUILD@/vg_hold
 bin/vg_storm=@BUILD@/vg_storm
 bin/vg_probe=@BUILD@/vg_probe
 bin/vgctl=@BUILD@/vgctl
+bin/cnn_test=@BUILD@/cnn_test

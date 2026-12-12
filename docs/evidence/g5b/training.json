@@ -1,0 +1,35 @@
+{
+  "label": "SIMULATION: synthetic frames from tools/cnn/frames.py; the model is real",
+  "task": "regress the joint angle (0-90 deg) that points the arm at the part on the conveyor",
+  "input": "32x32 grey frame",
+  "architecture": "conv3x3(8)-pool-conv3x3(16)-pool-conv3x3(16)-pool-fc32-fc1, ReLU",
+  "parameters": 11825,
+  "size_kb_float32": 46.2,
+  "train_frames": 20000,
+  "held_out_frames": 2000,
+  "seeds": {
+    "train": 1,
+    "held_out": 2,
+    "golden": 3,
+    "torch": 7
+  },
+  "epochs": 25,
+  "batch": 64,
+  "lr": 0.002,
+  "optimizer": "Adam + cosine schedule",
+  "loss": "MSE",
+  "held_out": {
+    "mae_deg": 0.615,
+    "p95_abs_err_deg": 1.548,
+    "max_abs_err_deg": 3.243,
+    "within_1_deg_pct": 80.7,
+    "within_2_deg_pct": 99.1
+  },
+  "host": {
+    "python": "3.12.7",
+    "torch": "2.10.0+cpu",
+    "numpy": "1.26.4",
+    "frame_generation_s": 29.1,
+    "training_s": 72.0
+  }
+}
