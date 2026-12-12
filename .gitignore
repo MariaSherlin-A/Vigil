@@ -33,3 +33,5 @@ captures/
 vigil-out/
 # the site's baked reports are copies of docs/evidence, made by tools/site-data.mjs at build time
 dashboard/public/reports/
+# composed policy files for the secure images (README step 2)
+vm*.secpol

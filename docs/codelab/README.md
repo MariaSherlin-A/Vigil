@@ -119,4 +119,4 @@ Back to zero misses, with the same load still running.
 ## Go further
 
 - Try `-p 10`. In an emulator on a laptop, the host itself will cause misses. That's a good reminder to measure on your real target.
-- [Vigil](../../README.md) uses the same pattern for a simulated infusion pump. It adds crash recovery (`posix_spawn` + `waitpid`) and a security policy recorded with secpolgenerate.
+- [Vigil](../../README.md) checks this kind of deadline on a whole system, from outside. It reads the kernel trace (`tracelogger`), pairs each timer expiry with the step it started, and attacks the system around the loop: a frozen or crashed driver, a CPU storm at a sweep of priorities, a probe launched with an untrusted program's security type.

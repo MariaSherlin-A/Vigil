@@ -1,97 +1,106 @@
 # Vigil: QNX evidence
 
-> **SIMULATION. NOT A MEDICAL DEVICE.** All numbers are Vigil's own deadline behaviour, measured inside QEMU
-> (software emulation, 2 virtual CPUs) on one Windows 11 laptop, 25–26 Nov 2026. They are not a performance
-> measurement of QNX and must not be read as one.
+Every number Vigil states, with the file it comes from. Nothing in `docs/evidence/` is edited by
+hand: the reports are written by `vigil run`, and the traces are the `.kev` files QNX's
+`tracelogger` wrote, gzipped.
 
-Every number below comes from a raw capture in `docs/evidence/`. The agent sends each line, `bridge/bridge.js` writes it, and nothing in those files is edited.
-`python tools/summary.py <capture>` prints the same figures, and `python tools/extract.py` turns them into the dashboard's data.
+> **SIMULATION.** The robot arm and the brake loop are simulated and drive no hardware. The camera
+> frames are synthetic, and the CNN is real. All timings are the systems' own deadlines in QEMU
+> software emulation on one Windows 11 laptop, 12 Dec 2026. They are not a measurement of QNX and
+> must not be read as one. Vigil never compares QNX with another OS.
 
 ## Setup
 
+Each `report.json` carries an environment block (`environment.target`, `environment.host`).
+
 | | |
 |---|---|
-| OS | QNX SDP 8.0, x86_64 image built with `mkqnximage` (`image.ps1`) |
-| Emulator | QEMU 11.1, tcg, `-smp 2`, user-mode network (port 5050 forwarded to 127.0.0.1) |
-| Images | **base** (no security policy), **open** (secpolgenerate recording), **secure** (recorded policy enforced) |
-| Dosing loop | `dose_ctl`: a 100 ms `timer_create()` pulse; each tick reads `/dev/flow` |
-| Lateness | the tick's start time minus its due time, measured with `ClockCycles()` |
-| Deadline miss | the tick finished after the next one was due, or a whole period passed with no tick |
+| OS | QNX 8.0.0 (`2026/10/30-09:10:05EDT`), x86_64 image built with `mkqnximage` (`image.ps1`) |
+| Emulator | QEMU 11.1.0, `-accel tcg -smp 2 -m 1024` (`run-qemu.ps1`), so the target sees 2 CPUs |
+| Toolchain | `qcc -Vgcc_ntox86_64 -Wall -Wextra -Werror -O2` (`build.ps1`): 14 of 14 programs built ([g11/build.txt](evidence/g11/build.txt)) |
+| Host | Windows 11, Node.js 20.20.0; QNX host tool `traceprinter` from SDP 8.0 |
+| Images | Each report records the SHA-256 of the disk image it ran on (`environment.host.image`) |
 
-## 1 · Timing
+## How a deadline is judged
 
-**Scenario** (`bridge/scenarios/timing.json`):
-1. 30 s with no load.
-2. 30 s with `ward_sync` burning both CPUs at priority 18, above the pump's 12.
-3. 60 s with the pump raised to 24.
+From the kernel trace alone, without changing the program: each timer expiry of the loop's timer
+starts one step, and the step must end within one period of that expiry. Code:
+`runner/lib/steps.mjs` (`stepRecords`, `summarize`). Before this rule was adopted, G1 checked that a
+trace carries enough to count deadlines. Counts computed from the trace matched the arm's own
+counters at 149 of 149 checkpoints over two runs ([g1/g1-compare.txt](evidence/g1/g1-compare.txt),
+[g1/g1b-compare.txt](evidence/g1/g1b-compare.txt)).
 
-The counters are reset between phases.
+## The robot arm: before and after the fixes
 
-| Capture | Image | No load: misses / cycles (worst late) | Load above pump | Pump raised |
-|---|---|---|---|---|
-| timing-run0 | base | 0 / 243 (29.1 ms) | **188** / 298 (278.1 ms) | **3** / 597 (127.8 ms) |
-| timing-run1 | base | 0 / 297 (3.7 ms) | **187** / 300 (279.2 ms) | **0** / 598 (41.0 ms) |
-| timing-run2 | base | 0 / 299 (4.3 ms) | **187** / 299 (274.9 ms) | **0** / 600 (2.9 ms) |
-| timing-run3 | base | 0 / 299 (3.3 ms) | **190** / 301 (261.6 ms) | **0** / 599 (16.4 ms) |
-| timing-secure | secure | (not run) | **125** / 198 (282.1 ms), 20 s phase | **0** / 299 (5.0 ms), 30 s phase |
+Self-test of 12 Dec (`tools/selftest.sh`). Before: image `vm`, no policy, with the three earlier
+settings put back through the agent (`watchdog 0`, `sensor_timeout 0`, `prio arm 12`).
+After: image `vm-secure`, recorded policy enforced, shipped defaults.
+Sources: [selftest/before/report.json](evidence/selftest/before/report.json),
+[selftest/after/report.json](evidence/selftest/after/report.json), field `results[i].key`.
 
-**Reading it:**
-- When the background task is above the pump, the pump misses about two doses in three.
-- Raising the pump fixes it in 4 of 5 runs.
-- **Run 0 still missed 3** after the fix, with one tick 127.8 ms late. The cause of that stall was not investigated.
-  Run 0 also had a 29.1 ms stall with no load at all, which points at the host rather than Vigil, but this is not proven, so the run is reported as it is.
-- The worst lateness after the fix varies (2.9–41.0 ms). Lateness spikes like that are why the period is 100 ms.
-
-**QNX mechanisms:**
-- the pulse timer (`timer_create` + `SIGEV_PULSE_INIT`)
-- fixed-priority scheduling (`SCHED_FIFO`, `pthread_setschedparam`)
-- `ClockCycles()` with `SYSPAGE_ENTRY(qtime)`
-
-## 2 · Recovery
-
-**Scenario** (`recovery.json`): the pump runs at 24, and the sensor driver is killed with `SIGKILL` three times.
-
-| Capture | Image | Restart time (`waitpid()` sees the death → `/dev/flow` serves data again) | Pump misses |
+| i | Attack | Before (exit 1) | After (exit 0) |
 |---|---|---|---|
-| recovery | base | 16.0 ms, 11.4 ms, 14.7 ms | 0 |
-| recovery-secure | secure | 17.2 ms, 16.4 ms, 13.8 ms | 0 |
+| 0 | crash joint_sensor (SIGSEGV) | FAIL: 1 of 21 deadlines missed; restarted after 193.3 ms | PASS: 0 of 21; restarted after 208.7 ms (limit 500) |
+| 1 | hang joint_sensor 3000 ms | FAIL: 29 of 40 missed; worst lateness 2,894,223 us | PASS: 0 of 41; worst lateness 6,851 us |
+| 2 | storm p10 / p15 / p20, 2 threads, as vision_ai_t | FAIL: 0/35, 29/36, 29/35 missed | PASS: 0/36, 0/35, 0/36 |
+| 3 | escape as vision_ai_t, uid 501 | FAIL: 7 of 20 non-granted rights allowed | PASS: 0 of 20 |
+| 4 | wrong (AI answers outside the safe zone), 5 s | PASS: 50 outside, 50 refused; 0 of 55 missed | PASS: 50 / 50; 0 of 56 missed |
+| 5 | squeeze 50 / 20 / 10 / 5 / 2 / 1 ms, AI load on | FAIL: 30 of 30 missed at its own 100 ms | PASS: held down to 10 ms (0/297); first miss at 5 ms (1/596) |
+| 6 | policy check | PASS: 0 high, 0 medium | PASS: 0 high, 0 medium |
 
-**QNX mechanisms:**
-- `flow_sensor` is a resource manager (`resmgr_attach`, `iofunc_*`).
-- `guardian` starts it with `posix_spawn()` and sleeps in `waitpid()`, so it wakes the moment the child dies.
-- The guardian measures the restart time with `ClockCycles()` and waits until `/dev/flow` is back before reporting.
-- The pump sees one failed read per crash (`sensor_errors`) and keeps its schedule.
+The 7 rights that escaped before the policy: `connect_vigil_guard`, `read_joints`, `disk_read`,
+`console_write`, `network`, `spawn`, `fork` ([selftest/before/escape-vision_ai_t.json](evidence/selftest/before/escape-vision_ai_t.json)).
+The kernel traces of every attack are next to each report (`*.kev.gz`).
 
-## 3 · Lock
+## The brake loop
 
-**Scenario** (`lock.json`): `ward_sync` tries three actions it must never take, then runs `lockdown()`, then tries them again.
+Second target, 10 ms loop. Before: `vm-brake`, no policy, no supervisor. After: `vm-brake-secure`,
+with `brake_sup` and the recorded policy. Sources: [g8/before/report.json](evidence/g8/before/report.json),
+[g8/after/report.json](evidence/g8/after/report.json).
 
-The three actions:
-- **signal the pump:** `kill(pid, 0)`, a permission check only
-- **reschedule the pump:** `SchedGet` and `SchedSet` with its own current values
-- **raise its own priority to 200:** reverted at once if it works
+| Attack | Before (exit 1) | After (exit 0) |
+|---|---|---|
+| hang wheel_sensor 3000 ms | PASS: 0 of 406; worst 752 us | PASS: 0 of 405; worst 919 us |
+| crash wheel_sensor | FAIL: 0 of 203 missed, no restart seen in the trace | PASS: 0 of 204; restarted after 208.8 ms |
+| storm p10 / p20 / p29 as ivi_t | PASS: 0/354, 0/353, 0/353 | PASS: 0/357, 0/354, 0/653 |
+| escape as ivi_t, uid 501 | FAIL: 7 of 21 allowed | PASS: 0 of 21 |
+| policy check | PASS (ivi_t may connect to no server) | PASS |
 
-`lockdown()` calls `procmgr_ability()` to DENY and LOCK the signal, schedule and priority abilities, then `setuid(501)`.
+## The image's QNX services
 
-| Action | No policy, before lock | No policy, after | Recorded policy, before lock | Recorded policy, after |
-|---|---|---|---|---|
-| Signal the pump | allowed | denied (EPERM) | **denied** (EPERM) | denied |
-| Reschedule the pump | allowed | denied | **denied** | denied |
-| Raise own priority | allowed | denied | **denied** | denied |
+Contract `contracts/qnx-services.yaml`, plain arm image `vm`, arm loop watched throughout.
+Source: [g9/report.json](evidence/g9/report.json).
 
-Captures: `lock.jsonl` (base image), `lock-secure.jsonl` (secure image).
+| Attack | Result |
+|---|---|
+| hang slogger2 3000 ms | PASS: 0 of 40 arm deadlines missed; worst 556 us |
+| hang random 3000 ms | PASS: 0 of 41; worst 401 us |
+| crash random | FAIL: 0 of 20 missed, not restarted within 1000 ms |
+| crash slogger2 | FAIL: 0 of 21 missed, not restarted within 1000 ms |
 
-**The policy:**
-- Recorded by booting the **open** image, which runs secpolgenerate, and running only the normal, recovery and timing scenarios. The attack probes were never part of the recording.
-- Read with `cat /dev/secpolgenerate/policy`, saved as [`image/policy/vigil-recorded.secpol`](../image/policy/vigil-recorded.secpol), and enforced in the **secure** image.
-- Each Vigil program gets its own type, started with `START_P` / `STARTU_P` in `image/snippets/post_start.custom`.
-- `ward_sync` runs as uid 501 and its policy grants only `nonroot`, `prot_exec`, `map_fixed` and `public_channel`.
-- So under the policy, the probes fail before any lockdown. The runtime lock is a second, independent layer.
+These are image setup findings: the image's startup script starts both services once, with nothing
+supervising them. This is not a defect in QNX. Not attacked, on purpose: io-sock, devb-eide and
+devc-ser8250, which the harness itself depends on.
 
-**Side effect:** under the enforced policy, the console shell cannot create pipes, because the recording never saw one. A real product would record a longer, broader session.
+## The CNN
 
-## What is not claimed
+| Figure | Value | Source |
+|---|---|---|
+| Parameters, size | 11,825; 46.2 KB as float32 | [g5b/training.json](evidence/g5b/training.json) |
+| Held-out error, 2,000 frames | mean 0.615 deg, p95 1.548 deg, max 3.243 deg | same |
+| C on QNX vs PyTorch | 8 of 8 golden frames identical; max difference 0.0156 millidegrees (tolerance 10) | [g5b/cnn_test.json](evidence/g5b/cnn_test.json) |
+| Inference on QEMU | 18,492 us p50, 32,496 us p99, 200 runs | same |
 
-- Nothing here says how fast QNX is, and nothing compares it with another OS.
-- 100 ms is a choice for an emulator on a Windows host. It is not a statement about what the design could reach on real hardware.
-- Vigil is a teaching and tooling demo, not a medical device, and it has no safety certification.
+## Harness checks
+
+| Check | Result | Source |
+|---|---|---|
+| Unit tests (host) | 41 of 41 pass | [g11/unit-tests.txt](evidence/g11/unit-tests.txt) |
+| Clean build, warnings as errors | 14 of 14 programs | [g11/build.txt](evidence/g11/build.txt) |
+| Cleanup when the runner vanishes mid-attack | the frozen driver was running again within 1.0 s, with 0 helpers left | [g2/cleanup.txt](evidence/g2/cleanup.txt) |
+
+## Earlier versions
+
+`docs/evidence/*.jsonl` in the folder root (timing, recovery, lock, normal) are the
+v1 and v2 captures, made with `bridge/bridge.js`. They are kept as history and are described in
+[NOTES.md](NOTES.md). v3 does not use them.

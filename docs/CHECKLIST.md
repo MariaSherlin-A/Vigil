@@ -1,38 +1,52 @@
 # Vigil: submission checklist
 
-Status as of 26 Nov 2026. ✓ = done and checked · ✗ = not done · **Maria** = only Maria can do it.
-The rules facts come from qnx.devpost.com/rules (read 26 Nov). **Re-read the official page before submitting**, because this list is not a substitute for it.
+Status as of 12 Dec 2026, end of G11. Done = done and checked · Open = not done · **Maria** = only Maria can do it.
+Deadline: 15 Dec 2026, 2:00 PM ET = 16 Dec 00:30 IST. **Re-read the official rules page before submitting.**
 
-## Rules and licence
+## Hard requirements (fail one and nothing else counts)
 
 | Item | Status | Where / note |
 |---|---|---|
-| Uses QNX (SDP 8.0) | ✓ | five programs in `target/`, image via mkqnximage |
-| Track: Developer Tooling & Host Tools | ✓ | dashboard + bridge + evidence tooling |
-| Codelab (bonus; one bonus prize per project) | ✓ draft | `docs/codelab/`; results in it are real runs |
-| Simulation only, no high-risk use (licence §4.2.5) | ✓ | SIMULATION label: README, dashboard header and footer, every program's banner, LICENSE |
-| No QNX performance claims or OS comparisons (§4.6(i)) | ✓ | stated in README, QNX_EVIDENCE.md, dashboard footer, codelab |
-| No SDK files, QNX binaries or images in git (§4.6(g), §10) | ✓ | `.gitignore`; `git ls-files` checked: sources, captures, our policy text only |
-| Licence key never shared | ✓ | none in repo (`*.qlic`, `license*.txt` ignored) |
-| Not hosted in the cloud with QNX (§4.2.6) | ✓ | QNX runs only in local QEMU; the dashboard's replay mode has no QNX in it |
-| Open-source licence | ✓ | MIT, `LICENSE`. **Maria:** put your name in the copyright line if you want it there |
-| Every number traceable to a capture | ✓ | `docs/QNX_EVIDENCE.md` → `docs/evidence/*.jsonl` |
+| Uses QNX 8.0, builds and runs on it | Done | 14 programs, `qcc -Werror` (docs/evidence/g11/build.txt); every report's environment block says QNX 8.0.0 |
+| Build and run steps name SDP 8.0, QEMU x86_64, qcc | Done | README, "Build and run" |
+| Description points to files, functions and output that prove QNX use | Done | README "Where QNX is used" (file:line links); docs/DEVPOST.md, "How I built it" |
+| Open-source licence | Done | MIT, `LICENSE`. **Maria:** check that GitHub shows it in About after the push |
+| What was built in the submission period | Done | NOTES.md, "What was built, and when" (first commit 26 Nov) |
+| Public repo | Open, **Maria** | nothing pushed; push only on your word |
+| Video under 3 min, public on YouTube, shows the real QEMU run, no copyrighted music | Open | G12: stills for your review first |
+| Devpost form, category Developer Tooling & Host Tools | Open, **Maria** | text drafted in docs/DEVPOST.md |
+| Codelab URL (bonus) | Open, **Maria** | `docs/codelab/README.md`, tested on QEMU in v1; paste its URL after the push |
 
-## Submission pieces
+## Rules we hold ourselves to
 
-| Item | Status | Note |
+| Item | Status | Where |
 |---|---|---|
-| README with run steps | ✓ | `README.md` |
-| Evidence write-up | ✓ | `docs/QNX_EVIDENCE.md` |
-| API map for judges | ✓ | `docs/NOTES.md` |
-| Screenshots | ✓ | `dashboard/stills/` (1440 and 390) |
-| Fresh-clone test | ✓ | 26 Nov: clean clone on D: → `build.ps1` (5/5 ok) → `npm ci` + `npm run build` → Evidence and Policy tabs served from the clone's own files |
-| Demo video | ✓ approved by Maria (29 Nov) | 2:47, 1080p60, subtitled + clean, -16 LUFS; script and number sources in `docs/video/SCRIPT.md`, stills in `docs/video/stills/`. upload `video/out/vigil-film-subtitled.mp4` |
-| Public repo | ✗ **Maria** | nothing is pushed yet; push only on your word |
-| Devpost form, description, video upload | ✗ **Maria** | video must be public on YouTube; under 3 min ✓, no copyrighted music ✓, no other companies' logos ✓ |
-| Submit 3 days early (target 13 Dec) | ✗ | deadline 15 Dec 2026, 2:00 PM ET |
+| SIMULATION label everywhere | Done | README, QNX_EVIDENCE, NOTES, DEVPOST, every contract's `label`, the site's footer, `vigil --help` |
+| No QNX benchmark, no OS comparison | Done | stated in README, QNX_EVIDENCE, report environment note |
+| No invented numbers | Done | QNX_EVIDENCE maps each number to its file; the site shows each source on hover |
+| No compliance claims | Done | README and DEVPOST limits: "certifies nothing" |
+| No SDK files, binaries, images or licence key in git | Done | `.gitignore` (images, build/, *.core, captures); recheck `git ls-files` before the push |
+| QNX services findings worded as image setup findings | Done | README, QNX_EVIDENCE, the g9 report |
 
-## Known limits (already disclosed in README and QNX_EVIDENCE.md)
-- 100 ms dosing period, because the emulator on a Windows host stalls for tens of milliseconds.
-- Timing run 0 had 3 misses after the fix. Its cause wasn't investigated.
-- The enforced policy blocks pipes in the console shell.
+## Section 10 gate (PLAN-v3.md)
+
+| Row | Status | Proof |
+|---|---|---|
+| B1 resource manager + message passing | Done | target/agent_rm.c, target/vgctl.c |
+| B2 builds clean, input limits, whitelist | Done | docs/evidence/g11/build.txt; agent.c `ok_name`, `num` |
+| B3 tests | Done | 41 unit tests; cnn_test on QNX; tools/selftest.sh before exit 1, after exit 0 |
+| B4 safe to run | Done | docs/evidence/g2/cleanup.txt |
+| B5 contract validation | Done | runner/lib/contract.mjs, runner/test/contract.test.mjs |
+| B6 CI outputs | Done | report.json (docs/REPORT-SCHEMA.md), junit.xml in every evidence folder |
+| B7 numbers an engineer trusts | **Partly** | environment block with image SHA-256: done. `--runs n` with min / median / p99 / max: done, but stored reports are 1 run. Overhead (trace on vs off): **not measured** |
+| B8 CNN engineering | Done | docs/evidence/g5b (training.json, cnn_test.json) |
+| B9 readable architecture | Done | docs/ARCHITECTURE.md |
+| B10 proof map | Done | README "Where QNX is used" |
+| F1-F8 frontend | Done | NOTES G10; Lighthouse in docs/evidence/g10/lighthouse.jsonl. Below 90: home on mobile (79), contract on mobile (84) |
+| Fresh clone → README only → build → selftest → site | Open | G13 |
+
+## Still to do
+
+- G12: film. Stills first, for Maria's review, then narration and render. The v1 film sources in `video/` and `docs/video/` are replaced then.
+- G13: fresh-clone test following the README only; recheck `git ls-files`.
+- B7: a multi-run report and the trace-overhead measurement (needs QEMU time), or say it plainly as a limit (the README already does).

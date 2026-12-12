@@ -1,8 +1,36 @@
 # Vigil: build notes
 
-> **SIMULATION.** The systems Vigil tests here (a robot arm; earlier, an infusion pump) are simulated and drive no hardware.
-> Every timing number below is our own application's deadline behaviour inside QEMU on one Windows laptop.
-> None of it is a measurement of QNX itself.
+> **SIMULATION.** The systems Vigil tests here (a robot arm and a brake loop; in v1, an infusion pump)
+> are simulated and drive no hardware. Every timing number below is the systems' own deadline
+> behaviour inside QEMU on one Windows laptop. None of it is a measurement of QNX itself.
+
+The newest work is at the top. Every figure names the file in `docs/evidence/` it comes from.
+
+## What was built, and when
+
+All of it was built during the hackathon's submission period, starting with the first commit on 26 Nov 2026.
+
+| Version | Dates | What it was | Why it changed |
+|---|---|---|---|
+| v1 | 26-29 Nov | A simulated infusion pump (dose_ctl, flow_sensor, guardian, ward_sync, agent) with three checks (timing, recovery, lock), a dashboard and a demo film | The story hid the QNX work, and one fixed scenario is a demo, not a tool |
+| v2 | 11 Dec | The same programs as a robot arm (arm_ctl, joint_sensor, guardian, vision_ai), with a live console website ([PLAN-v2.md](PLAN-v2.md)) | A QNX jury would see a problem made on purpose and a self-attacking AI ([PLAN-v3.md](PLAN-v3.md), section 1) |
+| v3 | 12-15 Dec | Vigil as a tool: a contract, six kinds of attack, verdicts from QNX kernel traces, a CLI with report, JUnit and exit code, two targets plus QNX's own services, and a static site | |
+
+v3 goals, newest first: G11 docs, G10 website, G9 QNX services, G8 second target, G7 squeeze and
+policy check, G6 `vigil run`, G5b real CNN, G5 escape, G4 hang, G3 trace measurement, G2 attack
+tools, G1 kernel-trace test.
+
+## v3 G11: documentation (12 Dec 2026)
+
+README, QNX_EVIDENCE and this file were rewritten for v3 (they still described v1). New:
+docs/ARCHITECTURE.md (the parts, one attack end to end, where each attack's code lives, six design
+decisions, limits) and docs/DEVPOST.md (the submission text, for Maria). The README now opens with
+the result and a "Where QNX is used" table, where every row links to a file and line.
+Fresh evidence for the docs: `build.ps1` built 14 of 14 programs with warnings as errors
+(docs/evidence/g11/build.txt); `npm test` 41 of 41 (docs/evidence/g11/unit-tests.txt).
+Removed docs/HANDOFF.md (a v1 restart note, replaced by PLAN-v3.md). The v1 program names remain
+only in history: this file's v1 sections, PLAN-v2.md, the v1 evidence files and the v1 film
+sources (video/, docs/video/), which G12 replaces.
 
 ## v3 G10: the website, reshaped around findings (12 Dec 2026)
 
@@ -119,6 +147,8 @@ agent_t, but with SIGSTOP and SIGCONT. We have not pinned down which policy rule
 two. We did not add a test-mode right to get past it, because the question here (does anything
 restart these services?) is about how the image is set up, and the plain image answers it.
 
+
+## v3 G8: a second target, a vehicle brake loop (12 Dec 2026)
 
 SIMULATION: a simulated vehicle; no wheel, no brake, no hardware. Different shape from the arm:
 a 10 ms loop (arm: 100 ms), its own driver (/dev/wheel), and an untrusted program, the
@@ -602,7 +632,7 @@ type id 0), so the type request is a no-op here. G5 runs the probe on the secure
 **Limit:** if the agent *and* a hang helper are both SIGKILLed, the frozen process stays stopped until someone sends
 SIGCONT. G4's heartbeat watchdog is the supervisor that would catch that.
 
-## What works (Goal 1, v1)
+## v1 (26 Nov 2026): the infusion pump. What worked
 
 | Part | Status | Evidence |
 |---|---|---|
@@ -634,7 +664,9 @@ so it grants each program just what normal operation needed. ward_sync, for exam
 QEMU runs in software emulation (tcg) on a Windows host, and the host sometimes stalls the whole guest for about 40 ms.
 A 10 ms deadline would fail because of the host, not our code, so we use a period we can show honestly. On real hardware it would be configurable (`dose_ctl -p`).
 
-## Every QNX API we use, and where
+## v1: the QNX APIs it used
+
+History: these are the v1 program names. For v3, see the README's "Where QNX is used" table.
 
 | API | File | Function | What it does for us |
 |---|---|---|---|
@@ -655,7 +687,3 @@ A 10 ms deadline would fail because of the host, not our code, so we use a perio
 | `ConnectServerInfo()` | agent_sys.c | `sys_proc_json` | who is connected to whom (the channel graph) |
 | secpolgenerate / secpol (`mkqnximage --secpol=open/secure`) | image.ps1 | | record a policy, then enforce it |
 | mkqnximage snippets `START_P` / `STARTU_P` | image/snippets/post_start.custom | | start each program in its security type, with ward_sync as uid 501 |
-
-## Stretch items (not started)
-- A dose period shorter than 100 ms on hardware that doesn't stall.
-- Diffing the recorded policy between builds.
