@@ -24,6 +24,7 @@ video/public/rec
 video/public/audio
 video/public/music
 video/public/voice
+video/public/v3
 video/voice
 # raw trace captures from the guest (chosen ones are copied into docs/evidence)
 captures/

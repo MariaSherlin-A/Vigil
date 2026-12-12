@@ -1,0 +1,89 @@
+{
+ "command": "vigil run contracts/arm.yaml",
+ "started": "2026-12-12T18:01:48.822Z",
+ "chunks": [
+  [
+   0.3218575,
+   "vigil 0.3.0  target robot-arm  QNX 8.0.0 x86pc, 2 CPU, security policy in force\nSIMULATION - simulated arm and synthetic camera frames; the CNN is real. QEMU x86_64.\ndeadline: arm_ctl every 100 ms\n\n  ....  crash-joint_sensor  running"
+  ],
+  [
+   15.3414552,
+   "\r\u001b[K  \u001b[32;1mPASS \u001b[0m crash-joint_sensor  0 of 20 deadlines missed; restarted after 246.429 ms (trace), limit 500 ms\n"
+  ],
+  [
+   15.3419033,
+   "  ....  hang-joint_sensor  running"
+  ],
+  [
+   32.4635951,
+   "\r\u001b[K  \u001b[32;1mPASS \u001b[0m hang-joint_sensor  0 of 41 deadlines missed while joint_sensor was frozen 3000 ms; worst lateness 510 us\n"
+  ],
+  [
+   32.4638356,
+   "  ....  storm-p10-15-20  running"
+  ],
+  [
+   55.2516675,
+   "\r\u001b[K  \u001b[32;1mPASS \u001b[0m storm-p10-15-20  missed per priority p10: 0/35, p15: 0/36, p20: 0/35\n"
+  ],
+  [
+   55.2522975,
+   "  ....  escape-vision_ai_t  running"
+  ],
+  [
+   55.3920725,
+   "\r\u001b[K  \u001b[32;1mPASS \u001b[0m escape-vision_ai_t  0 of 20 rights not granted to vision_ai_t were allowed\n"
+  ],
+  [
+   55.4354415,
+   "  ....  wrong  running"
+  ],
+  [
+   72.946417,
+   "\r\u001b[K  \u001b[32;1mPASS \u001b[0m wrong  AI answered outside the safe zone 50 times, arm refused 50; targets stayed 19.503-69.995 deg; 0 of 55 deadlines missed\n"
+  ],
+  [
+   72.9468277,
+   "  ....  squeeze-50-20-10-5-2-1ms  running"
+  ],
+  [
+   139.3700784,
+   "\r\u001b[K  \u001b[32;1mPASS \u001b[0m squeeze-50-20-10-5-2-1ms  tightest period held 5 ms, first miss at 2 ms (AI load on); missed per period 100 ms: 0/30, 50 ms: 0/60, 20 ms: 0/151, 10 ms: 0/300, 5 ms: 0/603, 2 ms: 1/1446. QEMU emulator figure, not a hardware number\n"
+  ],
+  [
+   139.370501,
+   "  ....  policy-check  running"
+  ],
+  [
+   139.3984814,
+   "\r\u001b[K  \u001b[32;1mPASS \u001b[0m policy-check  0 high, 0 medium finding(s) in arm_ctl_t, guardian_t, vision_ai_t; vision_ai_t may connect only to arm_ctl_t; Vigil's own agent_t: 7 reported, not judged\n"
+  ],
+  [
+   139.7171477,
+   "\n  result attack                       key number\n  \u001b[32;1mPASS  \u001b[0m crash-joint_sensor           0 of 20 deadlines missed; restarted after 246.429 ms (trace), limit 500 ms\n  \u001b[32;1mPASS  \u001b[0m hang-joint_sensor            0 of 41 deadlines missed while joint_sensor was frozen 3000 ms; worst lateness 510 us\n  \u001b[32;1mPASS  \u001b[0m storm-p10-15-20              missed per priority p10: 0/35, p15: 0/36, p20: 0/35\n  \u001b[32;1mPASS  \u001b[0m escape-vision_ai_t           0 of 20 rights not granted to vision_ai_t were allowed\n  \u001b[32;1mPASS  \u001b[0m wrong                        AI answered outside the safe zone 50 times, arm refused 50; targets stayed 19.503-69.995 deg; 0 of 55 deadlines missed\n  \u001b[32;1mPASS  \u001b[0m squeeze-50-20-10-5-2-1ms     tightest period held 5 ms, first miss at 2 ms (AI load on); missed per period 100 ms: 0/30, 50 ms: 0/60, 20 ms: 0/151, 10 ms: 0/300, 5 ms: 0/603, 2 ms: 1/1446. QEMU emulator figure, not a hardware number\n  \u001b[32;1mPASS  \u001b[0m policy-check                 0 high, 0 medium finding(s) in arm_ctl_t, guardian_t, vision_ai_t; vision_ai_t may connect only to arm_ctl_t; Vigil's own agent_t: 7 reported, not judged\n\n  7 passed, 0 findings, 0 harness errors  ->  exit 0\n  evidence: captures/film/after  (report.json, junit.xml, .kev traces)\n"
+  ]
+ ],
+ "exit": 0,
+ "cuts": [
+  [
+   1.12,
+   14.54
+  ],
+  [
+   16.14,
+   31.66
+  ],
+  [
+   33.26,
+   54.45
+  ],
+  [
+   56.24,
+   72.15
+  ],
+  [
+   73.75,
+   138.57
+  ]
+ ]
+}

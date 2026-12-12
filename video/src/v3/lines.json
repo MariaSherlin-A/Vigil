@@ -1,0 +1,11 @@
+{
+  "_note": "Narration of the v3 film (docs/video/SCRIPT.md). {placeholders} are filled by scripts/voice-v3.py from the recorded runs' report.json (docs/evidence/film/before, after), so the voice says what the screen shows.",
+  "problem": "A robot arm runs a safety loop ten times a second, and right beside it, a neural network now decides where the arm should go. The loop must never be late. So what happens when a part around it goes wrong? A driver freezes. A driver crashes. The AI floods the processor, or reaches for rights it was never given.",
+  "vigil": "Vigil finds out before the field does. You write down what your QNX system must never do. Vigil attacks the running system until that breaks, and judges every attack from QNX's own kernel trace, without changing the program under test.",
+  "before": "This is a real run on QNX 8.0, in an emulator. The arm is simulated; its neural network is real. Freeze the sensor driver for three seconds: {hang_missed} of {hang_total} deadlines missed. The AI's security type reaches {escaped} rights it was never given. {findings} findings, and exit code one.",
+  "trace": "Every verdict comes with the kernel trace. The driver stops, the loop waits on it, and step after step lands late: the worst, almost {worst_s} seconds.",
+  "after": "The findings led to four fixes: a time limit on every sensor call, a watchdog that restarts a frozen driver, the loop above the AI's priority, and a security policy recorded by QNX itself, then enforced. Same contract, run again: no findings. Exit code zero, ready for CI.",
+  "qnx": "Vigil is made of QNX's own parts. Its agent is a resource manager, so an attack works straight from the QNX shell. It talks to the system with native message passing, starts its probe with the untrusted program's own security type, and writes every verdict to the system log.",
+  "tool": "And it works on more than one system. A ten-millisecond brake loop: two findings, then none. QNX's own services in this image: nothing restarts them after a crash, an image setup finding. The second system even found four bugs in Vigil itself, all fixed.",
+  "close": "Simulated systems, real kernel traces, every number traced to its file. Vigil: find where your robot breaks, before it does."
+}
