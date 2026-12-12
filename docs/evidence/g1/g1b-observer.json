@@ -1,0 +1,15 @@
+{
+ "trace": "captures/g1b.txt",
+ "A_ai_above_arm": {
+  "steps": 114,
+  "within_ms_after_agent_message": 2,
+  "near": 102,
+  "share": 0.895
+ },
+ "B_arm_above_ai": {
+  "steps": 191,
+  "within_ms_after_agent_message": 2,
+  "near": 53,
+  "share": 0.277
+ }
+}

@@ -1,10 +1,77 @@
 # Vigil: build notes
 
-> **SIMULATION.** Vigil is a simulated infusion pump. It drives no hardware, doses nothing and is not a medical device.
+> **SIMULATION.** The systems Vigil tests here (a robot arm; earlier, an infusion pump) are simulated and drive no hardware.
 > Every timing number below is our own application's deadline behaviour inside QEMU on one Windows laptop.
 > None of it is a measurement of QNX itself.
 
-## What works (Goal 1)
+## v3 G1: can a QNX kernel trace measure deadlines without changing the program? (12 Dec 2026)
+
+**Verdict: yes. Vigil v3 measures from kernel traces; the `vigil_tick()` fallback is not needed.**
+At every one of 149 checkpoints over two runs, the deadline counts computed only from the kernel trace
+were identical to the counts arm_ctl keeps about itself. The worst-lateness figure agreed within 68 µs.
+
+### The test
+- Image: the base `vm` image, which already contains `tracelogger`. QEMU x86_64, 2 vCPUs, software emulation (tcg).
+- `tools/g1_trace_test.py` runs `on -p 50 tracelogger -s 26 -w` on the target. During the trace it puts the arm in two setups:
+  - **window A**: the AI load runs at priority 18, above the arm at 12 (the known-bad setup), about 10 s;
+  - **window B**: the arm at 24, above the AI (the fix), about 10 s.
+- The guest uploads the .kev to the host with `curl -T` to `tools/kev_receiver.py` (QEMU's 10.0.2.2 is the host).
+  It is printed with QNX's host `traceprinter` and read by `runner/lib/kev.mjs`.
+- arm_ctl's own counters arrive 4 times a second through the agent. Each poll is one GET_STATS message to arm_ctl,
+  and that message is also in the trace. So the k-th poll after a window starts is compared with the trace
+  counted up to the k-th GET_STATS in the trace. The two are lined up by message order, not by clocks.
+- `runner/g1-compare.mjs` applies arm_ctl's own deadline rule to the trace events (`runner/lib/steps.mjs`).
+  Step n is due at base + n x period. A miss is a period with no step, or a step that ends after the next one is due.
+  - **mirror**: base = arm_ctl's `timer_settime` kernel call in the trace. Used only to validate.
+  - **generic**: base estimated from the kernel's timer expiries alone. Needs only the process name and the period,
+    so it works on code we did not write. **This is what Vigil will use.**
+
+Trace events used: `SYSTEM :TIMER pid:X` (timer expiry), `COMM :REC_PULSE pid:X` (step starts),
+`THREAD :THRECEIVE` (step ends), `THREAD :THREADY / THRUNNING` (preemption),
+`COMM :REC_MESSAGE pid:X` + `KER_EXIT :MSG_RECEIVEV` (message type, used only for lining up windows).
+
+### Results (`docs/evidence/g1/`)
+| Run | Window | Checkpoints | Steps / misses (arm_ctl) | Steps / misses (trace) | Checkpoints identical | Worst lateness: arm_ctl / mirror / generic |
+|---|---|---|---|---|---|---|
+| 1 | A: AI above arm | 38 | 107 / 69 | 107 / 69 | 38 / 38 | 295,709 / 295,673 / 294,696 µs |
+| 1 | B: arm above AI | 37 | 106 / 0 | 106 / 0 | 37 / 37 | 24,625 / 24,596 / 23,626 µs |
+| 2 | A: AI above arm | 37 | 106 / 68 | 106 / 68 | 37 / 37 | 338,180 / 338,154 / 337,643 µs |
+| 2 | B: arm above AI | 37 | 107 / 0 | 107 / 0 | 37 / 37 | 19,628 / 19,562 / 19,161 µs |
+
+- Largest gap in worst lateness at any checkpoint: mirror 42 / 50 / 57 / 68 µs; generic 1,019 / 1,019 / 568 / 470 µs.
+- The generic method reads up to about 1 ms **low**. The kernel's first timer expiry comes 0.4 to 1.0 ms after
+  arm_ctl's own base (measured: 977, 970, 512, 401 µs), because a timer can only fire on a clock tick.
+  Reports will state this.
+- Lateness histograms differ by a few counts near bucket edges (100 µs, 250 µs), for the same reason.
+- No events lost. Kernel buffer sequence numbers have no gaps: run 1 had 363 + 254 buffers (CPU 0 + CPU 1), run 2 had 411 + 260.
+- Size: run 1 was 9.9 MB, 245,976 events in 26 s; run 2 was 10.8 MB, 267,122 events (full wide trace, every class).
+
+### What the test taught us (each one changes the design)
+1. **Polling the target changes the result.** In window A, 99.1 % (run 1) and 89.5 % (run 2) of arm_ctl's steps
+   started within 2 ms after the agent sent it a message. In window B the share was 25.9 % and 27.7 %, roughly what you'd
+   expect from the agent's 250 ms timer lining up with the arm's 100 ms timer. The agent runs at priority 40, and while
+   arm_ctl serves a message it runs at the sender's priority (QNX priority inheritance). So in the bad setup the starved
+   arm mostly ran *because Vigil polled it*. The v1/v2 numbers, measured by polling, hid part of the failure.
+   **Rule for v3: no polling of the target during an attack. Measure from the trace only.** (`runner/g1-observer.mjs`)
+2. **Lowering a priority through a blocking message can hang the harness.** First attempt: "prio arm 12" was sent while the
+   AI load already ran. arm_ctl took the message at the agent's priority (40), set itself to 12 before replying, and was
+   starved by the AI. The agent stayed reply-blocked, and so did the console. Recovery needed a VM reboot.
+   **For B4:** every message the agent sends gets a timeout (`TimerTimeout`), and setup happens before the load starts.
+3. **A message counts only if `REC_MESSAGE` names the target.** Attributing `MsgReceive` returns by "who was running on that
+   CPU" also picked up vision_ai's and guardian's GET_STATS from the same poll (the first comparison was one checkpoint off).
+4. **Preempted right after receiving the pulse.** If the thread is preempted after `REC_PULSE` but before its first kernel call,
+   its own code has not started. arm_ctl reads its clock only when it runs again (example: pulse at 254.19 ms, ran at
+   506.80 ms). The trace rule uses the resume time in that case. That brief gap is the only moment where "start" is ambiguous.
+5. **tracelogger must outrank the load.** It runs at priority 50 so a CPU hog cannot starve it into losing events. It then
+   briefly preempts the target itself. Vigil's overhead (trace on vs off) is still to be measured (B7).
+
+### Costs and limits
+- About 10,000 events/s and about 0.4 MB/s for a full wide trace. Attacks will filter classes to cut this.
+- Single-threaded periodic loop driven by a timer pulse. A thread woken another way (a semaphore, a condvar,
+  `InterruptWait`) needs another start event. This is not done yet; the report will say which wake source was used.
+- Numbers are from QEMU in software emulation on a Windows host, which stalls the guest at times. They are not hardware figures and not QNX benchmarks.
+
+## What works (Goal 1, v1)
 
 | Part | Status | Evidence |
 |---|---|---|

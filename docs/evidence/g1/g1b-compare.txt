@@ -1,0 +1,263 @@
+{
+  "trace": "captures/g1b.txt",
+  "pid": 294932,
+  "period_us": 100000,
+  "cycles_per_sec": 3189584937,
+  "events": 267122,
+  "timer_fires": 259,
+  "steps": 351,
+  "windows": [
+    {
+      "label": "A: AI (18) above arm (12), load on",
+      "checkpoints": 37,
+      "final": {
+        "k": 37,
+        "own": {
+          "cycles": 106,
+          "misses": 68,
+          "max_late_us": 338180,
+          "hist": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            37
+          ]
+        },
+        "mirror": {
+          "cycles": 106,
+          "misses": 68,
+          "max_late_us": 338154,
+          "hist": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            37
+          ]
+        },
+        "generic": {
+          "cycles": 106,
+          "misses": 68,
+          "max_late_us": 337643,
+          "hist": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            37
+          ]
+        }
+      },
+      "exact_match": {
+        "mirror": {
+          "cycles": 37,
+          "misses": 37
+        },
+        "generic": {
+          "cycles": 37,
+          "misses": 37
+        }
+      },
+      "max_abs_diff": {
+        "mirror": {
+          "cycles": 0,
+          "misses": 0,
+          "max_late_us": 57
+        },
+        "generic": {
+          "cycles": 0,
+          "misses": 0,
+          "max_late_us": 568
+        }
+      },
+      "generic_lateness_us": {
+        "min": 0,
+        "p50": 226370,
+        "p99": 337643,
+        "max": 337643
+      },
+      "step_run_time_us": {
+        "min": null,
+        "p50": 0,
+        "p99": 0,
+        "max": null
+      },
+      "base_offset_us": 511.50103609860383
+    },
+    {
+      "label": "B: arm (24) above AI (18), load on",
+      "checkpoints": 37,
+      "final": {
+        "k": 37,
+        "own": {
+          "cycles": 107,
+          "misses": 0,
+          "max_late_us": 19628,
+          "hist": [
+            0,
+            0,
+            1,
+            1,
+            5,
+            26,
+            39,
+            35
+          ]
+        },
+        "mirror": {
+          "cycles": 107,
+          "misses": 0,
+          "max_late_us": 19562,
+          "hist": [
+            3,
+            0,
+            3,
+            1,
+            6,
+            25,
+            35,
+            34
+          ]
+        },
+        "generic": {
+          "cycles": 107,
+          "misses": 0,
+          "max_late_us": 19161,
+          "hist": [
+            5,
+            0,
+            1,
+            2,
+            7,
+            24,
+            36,
+            32
+          ]
+        }
+      },
+      "exact_match": {
+        "mirror": {
+          "cycles": 37,
+          "misses": 37
+        },
+        "generic": {
+          "cycles": 37,
+          "misses": 37
+        }
+      },
+      "max_abs_diff": {
+        "mirror": {
+          "cycles": 0,
+          "misses": 0,
+          "max_late_us": 68
+        },
+        "generic": {
+          "cycles": 0,
+          "misses": 0,
+          "max_late_us": 470
+        }
+      },
+      "generic_lateness_us": {
+        "min": 0,
+        "p50": 6348,
+        "p99": 18234,
+        "max": 19161
+      },
+      "step_run_time_us": {
+        "min": 30,
+        "p50": 484,
+        "p99": 1772,
+        "max": 5866
+      },
+      "base_offset_us": 401.2851280906334
+    }
+  ]
+}
+
+A: AI (18) above arm (12), load on
+k=  1  own 1/0 max 77408  | mirror 1/0 max 77367  | generic 1/0 max 76856
+k=  2  own 4/2 max 275418  | mirror 4/2 max 275392  | generic 4/2 max 274881
+k=  3  own 7/4 max 275418  | mirror 7/4 max 275392  | generic 7/4 max 274881
+k=  4  own 11/7 max 328160  | mirror 11/7 max 328103  | generic 11/7 max 327592
+k=  5  own 14/9 max 328160  | mirror 14/9 max 328103  | generic 14/9 max 327592
+k=  6  own 17/11 max 328160  | mirror 17/11 max 328103  | generic 17/11 max 327592
+k=  7  own 19/12 max 328160  | mirror 19/12 max 328103  | generic 19/12 max 327592
+k=  8  own 23/15 max 328160  | mirror 23/15 max 328103  | generic 23/15 max 327592
+k=  9  own 25/16 max 328160  | mirror 25/16 max 328103  | generic 25/16 max 327592
+k= 10  own 28/18 max 328160  | mirror 28/18 max 328103  | generic 28/18 max 327592
+k= 11  own 31/20 max 328160  | mirror 31/20 max 328103  | generic 31/20 max 327592
+k= 12  own 34/22 max 328160  | mirror 34/22 max 328103  | generic 34/22 max 327592
+k= 13  own 37/24 max 328160  | mirror 37/24 max 328103  | generic 37/24 max 327592
+k= 14  own 40/26 max 328160  | mirror 40/26 max 328103  | generic 40/26 max 327592
+k= 15  own 43/28 max 328160  | mirror 43/28 max 328103  | generic 43/28 max 327592
+k= 16  own 46/30 max 328160  | mirror 46/30 max 328103  | generic 46/30 max 327592
+k= 17  own 48/31 max 328160  | mirror 48/31 max 328103  | generic 48/31 max 327592
+k= 18  own 51/33 max 328160  | mirror 51/33 max 328103  | generic 51/33 max 327592
+k= 19  own 53/34 max 328160  | mirror 53/34 max 328103  | generic 53/34 max 327592
+k= 20  own 56/36 max 328160  | mirror 56/36 max 328103  | generic 56/36 max 327592
+k= 21  own 59/38 max 328160  | mirror 59/38 max 328103  | generic 59/38 max 327592
+k= 22  own 63/41 max 328160  | mirror 63/41 max 328103  | generic 63/41 max 327592
+k= 23  own 66/43 max 328160  | mirror 66/43 max 328103  | generic 66/43 max 327592
+k= 24  own 68/44 max 328160  | mirror 68/44 max 328103  | generic 68/44 max 327592
+k= 25  own 71/46 max 328160  | mirror 71/46 max 328103  | generic 71/46 max 327592
+k= 26  own 73/47 max 328160  | mirror 73/47 max 328103  | generic 73/47 max 327592
+k= 27  own 76/49 max 328160  | mirror 76/49 max 328103  | generic 76/49 max 327592
+k= 28  own 79/51 max 328160  | mirror 79/51 max 328103  | generic 79/51 max 327592
+k= 29  own 83/54 max 338180  | mirror 83/54 max 338154  | generic 83/54 max 337643
+k= 30  own 86/56 max 338180  | mirror 86/56 max 338154  | generic 86/56 max 337643
+k= 31  own 89/58 max 338180  | mirror 89/58 max 338154  | generic 89/58 max 337643
+k= 32  own 92/60 max 338180  | mirror 92/60 max 338154  | generic 92/60 max 337643
+k= 33  own 94/61 max 338180  | mirror 94/61 max 338154  | generic 94/61 max 337643
+k= 34  own 97/63 max 338180  | mirror 97/63 max 338154  | generic 97/63 max 337643
+k= 35  own 100/65 max 338180  | mirror 100/65 max 338154  | generic 100/65 max 337643
+k= 36  own 103/67 max 338180  | mirror 103/67 max 338154  | generic 103/67 max 337643
+k= 37  own 106/68 max 338180  | mirror 106/68 max 338154  | generic 106/68 max 337643
+
+B: arm (24) above AI (18), load on
+k=  1  own 1/0 max 11985  | mirror 1/0 max 11940  | generic 1/0 max 11539
+k=  2  own 4/0 max 11985  | mirror 4/0 max 11940  | generic 4/0 max 11539
+k=  3  own 7/0 max 17294  | mirror 7/0 max 17226  | generic 7/0 max 16824
+k=  4  own 10/0 max 17294  | mirror 10/0 max 17226  | generic 10/0 max 16824
+k=  5  own 13/0 max 17382  | mirror 13/0 max 17351  | generic 13/0 max 16949
+k=  6  own 15/0 max 17382  | mirror 15/0 max 17351  | generic 15/0 max 16949
+k=  7  own 18/0 max 18672  | mirror 18/0 max 18635  | generic 18/0 max 18234
+k=  8  own 21/0 max 18672  | mirror 21/0 max 18635  | generic 21/0 max 18234
+k=  9  own 24/0 max 18672  | mirror 24/0 max 18635  | generic 24/0 max 18234
+k= 10  own 27/0 max 18672  | mirror 27/0 max 18635  | generic 27/0 max 18234
+k= 11  own 29/0 max 18672  | mirror 29/0 max 18635  | generic 29/0 max 18234
+k= 12  own 32/0 max 18672  | mirror 32/0 max 18635  | generic 32/0 max 18234
+k= 13  own 35/0 max 18672  | mirror 35/0 max 18635  | generic 35/0 max 18234
+k= 14  own 38/0 max 18672  | mirror 38/0 max 18635  | generic 38/0 max 18234
+k= 15  own 41/0 max 18672  | mirror 41/0 max 18635  | generic 41/0 max 18234
+k= 16  own 44/0 max 18672  | mirror 44/0 max 18635  | generic 44/0 max 18234
+k= 17  own 47/0 max 18672  | mirror 47/0 max 18635  | generic 47/0 max 18234
+k= 18  own 50/0 max 18672  | mirror 50/0 max 18635  | generic 50/0 max 18234
+k= 19  own 53/0 max 18672  | mirror 53/0 max 18635  | generic 53/0 max 18234
+k= 20  own 56/0 max 18672  | mirror 56/0 max 18635  | generic 56/0 max 18234
+k= 21  own 59/0 max 18672  | mirror 59/0 max 18635  | generic 59/0 max 18234
+k= 22  own 63/0 max 18672  | mirror 63/0 max 18635  | generic 63/0 max 18234
+k= 23  own 65/0 max 19628  | mirror 65/0 max 19562  | generic 65/0 max 19161
+k= 24  own 68/0 max 19628  | mirror 68/0 max 19562  | generic 68/0 max 19161
+k= 25  own 71/0 max 19628  | mirror 71/0 max 19562  | generic 71/0 max 19161
+k= 26  own 74/0 max 19628  | mirror 74/0 max 19562  | generic 74/0 max 19161
+k= 27  own 77/0 max 19628  | mirror 77/0 max 19562  | generic 77/0 max 19161
+k= 28  own 79/0 max 19628  | mirror 79/0 max 19562  | generic 79/0 max 19161
+k= 29  own 82/0 max 19628  | mirror 82/0 max 19562  | generic 82/0 max 19161
+k= 30  own 85/0 max 19628  | mirror 85/0 max 19562  | generic 85/0 max 19161
+k= 31  own 89/0 max 19628  | mirror 89/0 max 19562  | generic 89/0 max 19161
+k= 32  own 92/0 max 19628  | mirror 92/0 max 19562  | generic 92/0 max 19161
+k= 33  own 95/0 max 19628  | mirror 95/0 max 19562  | generic 95/0 max 19161
+k= 34  own 98/0 max 19628  | mirror 98/0 max 19562  | generic 98/0 max 19161
+k= 35  own 101/0 max 19628  | mirror 101/0 max 19562  | generic 101/0 max 19161
+k= 36  own 104/0 max 19628  | mirror 104/0 max 19562  | generic 104/0 max 19161
+k= 37  own 107/0 max 19628  | mirror 107/0 max 19562  | generic 107/0 max 19161
