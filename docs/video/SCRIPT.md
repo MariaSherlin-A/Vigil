@@ -10,6 +10,13 @@ recording. No logos (QNX's or anyone's), no copyrighted music, no footage presen
 Palette and fonts are the website's (paper #EEECE7, ink #1F1F1D, accent #FF5B1F, pass #2F7A55,
 fail #B93C1B; Inter Tight, JetBrains Mono).
 
+**The guide.** A small drawn robot is Vigil itself ("vigil": keeping watch). It sleeps on an empty
+page for the first two seconds, wakes with a chime, and floats beside each highlight as the voice
+reaches it: worried (a blip) at each finding, glad (a chime) at each fix and at exit 0. At the close it
+waves and keeps watch. It is an original drawing (src/v3/Bot.tsx); its keys are in scene time, the
+same clock as the callouts. Sound: a quiet pad made in code (scripts/sfx-v3.mjs), minor until the
+fixes and major after, dipping under the voice.
+
 **What is real footage.** Scenes 3, 5 and 6 replay recordings made on QNX 8.0 in QEMU, at their true
 pace (idle waits cut, and the cut is shown). Scene 3 and 5 are `vigil run` in a terminal, recorded
 byte by byte with the time each byte arrived. Scene 6 is the QNX serial console, recorded the same

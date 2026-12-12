@@ -10,7 +10,8 @@ import { C, Subtitles, Sweep, useFonts, useJson } from "./kit";
 import { Close, Problem, Tool, Vigil } from "./Drawn";
 import { After, Before, Qnx, Trace, type Lab } from "./Recorded";
 import type { Rec } from "./Terminal";
-import { timeline, type Timed } from "./timing";
+import { FPS, INTRO, timeline, type Timed } from "./timing";
+import { BotTrack } from "./Bot";
 import type { Scene } from "./script";
 
 const CLEAN = Boolean((getInputProps() as { clean?: boolean }).clean);
@@ -31,10 +32,11 @@ export function Film3() {
   const qnx = useJson<Rec>(staticFile("rec/v3/qnx-console.json"));
   const lab = useJson<Lab>(staticFile("rec/v3/lab.json"));
   const tl: Timed[] = timeline(voice);
+  const speech: [number, number][] = tl.filter((s) => voice?.[s.id]).map((s) => [s.from + s.lead, s.from + s.lead + Math.round(voice![s.id]!.seconds * FPS)]);
   const n = voice?.nums ?? (before as unknown as { nums?: Record<string, string> } | null)?.nums ?? {};
   const scene = (s: Timed) => {
     switch (s.id) {
-      case "problem": return <Problem dur={s.frames} />;
+      case "problem": return <Sequence from={Math.round(INTRO * FPS)}><Problem dur={s.frames - Math.round(INTRO * FPS)} /></Sequence>;
       case "vigil": return <Vigil dur={s.frames} />;
       case "before": return <Before rec={before} dur={s.frames} nums={{ hang: n.hang ?? "hang", escape: n.escape ?? "escape", exit: n.exit ?? "exit 1" }} />;
       case "trace": return <Trace lab={lab} dur={s.frames} />;
@@ -47,9 +49,15 @@ export function Film3() {
   return <AbsoluteFill style={{ background: C.paper }}>
     {tl.map((s, i) => <Sequence key={s.id} from={s.from} durationInFrames={s.frames}>
       {scene(s)}
-      {voice?.[s.id] && <Audio src={staticFile(`v3/${voice[s.id]!.file}`)} startFrom={0} />}
-      {!CLEAN && <Subtitles words={s.words} />}
+      {voice?.[s.id] && <Sequence from={s.lead}><Audio src={staticFile(`v3/${voice[s.id]!.file}`)} /></Sequence>}
       {i > 0 && <Sweep color={BG[s.id]} />}
     </Sequence>)}
+    {/* the music bed dips under the voice: 0.32 alone, 0.12 under speech, eased over 0.4 s */}
+    <Audio src={staticFile("v3/bed.wav")} volume={(f) => {
+      const near = speech.reduce((m, [a, z]) => Math.min(m, f < a ? a - f : f > z ? f - z : 0), Infinity);
+      return 0.12 + 0.2 * Math.min(1, near / 24);
+    }} />
+    <BotTrack tl={tl} fps={FPS} />
+    {!CLEAN && tl.map((s) => <Sequence key={`sub-${s.id}`} from={s.from} durationInFrames={s.frames}><Subtitles words={s.words} /></Sequence>)}
   </AbsoluteFill>;
 }
