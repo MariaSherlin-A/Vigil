@@ -1,0 +1,223 @@
+{
+  "run": "g4-before-old-guardian",
+  "attack": "hang joint_sensor 3000 (SIGSTOP, then SIGCONT after 3 s)",
+  "rule": "PASS if arm_ctl misses no deadline during the hang phase (kernel-trace measurement)",
+  "verdict": "FAIL",
+  "watchdog_ms_set": "image default",
+  "label": "QEMU x86_64, software emulation, Windows host. SIMULATION. Not a QNX benchmark.",
+  "trace": {
+    "cycles_per_sec": 3185053486,
+    "events": 60405,
+    "duration_ms": 16001,
+    "qnx": "QNX 8.0.0 2026/10/30-09:10:05EDT",
+    "cpus": 2,
+    "tracelogger": "tracelogger -w -F1 -F2 -s 16 -f /tmp/g4-before-old-guardian.kev",
+    "buffers": 116,
+    "gaps": 0
+  },
+  "target": {
+    "process": "arm_ctl",
+    "pid": 569364,
+    "period_us": 100000,
+    "pids_found": 1,
+    "timer_fires": 160,
+    "steps": 160,
+    "timer_eras": 1,
+    "timer_rearm_evidence": "none in trace (one era assumed)",
+    "off_grid_expiries": 1
+  },
+  "marks": [
+    {
+      "label": "start",
+      "at_ms": 2976.2
+    },
+    {
+      "label": "baseline",
+      "at_ms": 2985.2
+    },
+    {
+      "label": "hang_sensor",
+      "at_ms": 6023.1
+    },
+    {
+      "label": "after",
+      "at_ms": 10108.1
+    },
+    {
+      "label": "end",
+      "at_ms": 12125.1
+    }
+  ],
+  "phases": [
+    {
+      "label": "start",
+      "from_ms": 2976.2,
+      "to_ms": 2985.2,
+      "cycles": 0,
+      "misses": 0,
+      "lateness_us": null,
+      "step_run_us": null,
+      "hist": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "label": "baseline",
+      "from_ms": 2985.2,
+      "to_ms": 6023.1,
+      "cycles": 30,
+      "misses": 0,
+      "lateness_us": {
+        "min": 356,
+        "p50": 4861,
+        "p99": 25990,
+        "max": 25990
+      },
+      "step_run_us": {
+        "min": 280,
+        "p50": 522,
+        "p99": 2629,
+        "max": 2629
+      },
+      "hist": [
+        0,
+        0,
+        1,
+        1,
+        4,
+        9,
+        9,
+        6
+      ]
+    },
+    {
+      "label": "hang_sensor",
+      "from_ms": 6023.1,
+      "to_ms": 10108.1,
+      "cycles": 41,
+      "misses": 29,
+      "lateness_us": {
+        "min": 487,
+        "p50": 7664,
+        "p99": 2860050,
+        "max": 2860050
+      },
+      "step_run_us": {
+        "min": 172,
+        "p50": 481,
+        "p99": 2947726,
+        "max": 2947726
+      },
+      "hist": [
+        0,
+        0,
+        1,
+        1,
+        0,
+        2,
+        5,
+        4
+      ]
+    },
+    {
+      "label": "after",
+      "from_ms": 10108.1,
+      "to_ms": 12125.1,
+      "cycles": 20,
+      "misses": 0,
+      "lateness_us": {
+        "min": 539,
+        "p50": 4423,
+        "p99": 47438,
+        "max": 47438
+      },
+      "step_run_us": {
+        "min": 266,
+        "p50": 503,
+        "p99": 1239,
+        "max": 1239
+      },
+      "hist": [
+        0,
+        0,
+        0,
+        1,
+        1,
+        8,
+        3,
+        7
+      ]
+    }
+  ],
+  "guardian_after": {
+    "sensor_pid": 565269,
+    "restarts": 0,
+    "last_recovery_us": 0,
+    "alarm": 0,
+    "alarm_limit_us": 500000
+  },
+  "arm_after": {
+    "pid": 569364,
+    "period_us": 100000,
+    "prio": 12,
+    "cycles": 122,
+    "misses": 29,
+    "last_late_us": 1201,
+    "max_late_us": 2860310,
+    "joint_mdeg": 43600,
+    "sensor_errors": 0,
+    "hist": [
+      0,
+      0,
+      0,
+      3,
+      8,
+      30,
+      25,
+      28
+    ]
+  },
+  "helper_output": [
+    {
+      "type": "tool",
+      "tool": "vg_hold",
+      "pid": 565269,
+      "ok": true,
+      "held_ms": 3001,
+      "asked_ms": 3000,
+      "released_early": false,
+      "prio62": true,
+      "err": "",
+      "host_ms": 1797061286070
+    },
+    {
+      "type": "attack_end",
+      "t_ms": 1577673,
+      "what": "hang joint_sensor 3000",
+      "helper": 1015826,
+      "exit": 0,
+      "signal": 0,
+      "ms": 3072,
+      "rescued_target": false,
+      "host_ms": 1797061286129
+    },
+    {
+      "type": "attack_end",
+      "t_ms": 1584585,
+      "what": "trace 16 g4-before-old-guardian",
+      "helper": 1015810,
+      "exit": 0,
+      "signal": 0,
+      "ms": 16112,
+      "rescued_target": false,
+      "host_ms": 1797061293021
+    }
+  ]
+}

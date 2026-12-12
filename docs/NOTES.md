@@ -4,6 +4,46 @@
 > Every timing number below is our own application's deadline behaviour inside QEMU on one Windows laptop.
 > None of it is a measurement of QNX itself.
 
+## v3 G4: hang attack, FAIL, watchdog, PASS (12 Dec 2026)
+
+SIMULATION: QEMU x86_64, software emulation, Windows host. Not a QNX benchmark.
+
+**Attack.** `hang joint_sensor 3000`: vg_hold sends SIGSTOP to the sensor driver and
+SIGCONT 3 s later. The driver is still alive, so guardian's waitpid() never fires.
+**Rule.** PASS if arm_ctl misses no deadline in the hang phase, measured from the kernel
+trace (G3 method, no polling). Run: `node runner/g4-hang.mjs NAME [--watchdog MS]`.
+Phases: baseline 3 s, hang_sensor 4 s (attack at its start), after 2 s.
+
+| run | guardian | hang phase periods / missed | worst lateness | verdict |
+|---|---|---|---|---|
+| g4-before-old-guardian | G3 image, no watchdog | 41 / 29 | 2,860,050 us | FAIL |
+| g4-same-image-watchdog-off | new image, `watchdog 0` | 41 / 29 | 2,843,046 us | FAIL |
+| g4-after-watchdog-on | new image, default 50 ms | 41 / 0 | 20,921 us | PASS |
+
+Baseline and after phases: 0 missed in all three runs. No trace buffer gaps.
+
+**Why it failed.** arm_ctl's read() on /dev/joints is REPLY-blocked on the frozen
+driver for the whole 3 s; nothing in the system notices a process that is stopped but alive.
+
+**The fix (target/guardian.c).** A heartbeat thread reads /dev/joints every 20 ms. A
+checker thread looks every 5 ms; if one open()/read() has been stuck longer than the hang
+limit (default 50 ms, `-w` flag or agent command `watchdog <ms>`, 0 = off) it SIGKILLs the
+driver. The kernel then fails the blocked reads, including arm_ctl's, and the existing
+waitpid() path starts a new copy. New guardian stats: watchdog_ms, hang_kills, last_hang_us.
+
+**Measured in the PASS run (guardian's own counters).** Hang detected and driver killed
+after 59,751 us blocked; new driver answering 18,615 us after the death; 1 restart.
+arm_ctl counted 1 sensor error (the read that was blocked at the kill; it keeps the last value).
+vg_hold's SIGCONT then failed with "No such process" (exit 4), which is expected: the
+watchdog had already replaced the frozen driver.
+
+**Limits, stated plainly.** The watchdog runs at priority 35: a storm above 35 starves it
+(that is a finding to show, not hide). Killing a hung driver loses its state; this driver
+has none. Detection time is bounded by limit + check period + scheduling, so about 55-60 ms
+here, under one 100 ms arm period.
+
+Evidence: docs/evidence/g4/*.json and *.kev.gz (traces print with traceprinter).
+
 ## v3 G1: can a QNX kernel trace measure deadlines without changing the program? (12 Dec 2026)
 
 **Verdict: yes. Vigil v3 measures from kernel traces; the `vigil_tick()` fallback is not needed.**

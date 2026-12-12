@@ -30,6 +30,7 @@ enum vigil_cmd_type {
     VIGIL_PROBE,                    /* vision_ai only: try forbidden actions */
     VIGIL_LOCKDOWN,                 /* vision_ai only: drop + lock abilities */
     VIGIL_RESET,                    /* arm_ctl only: zero the counters      */
+    VIGIL_SET_WATCHDOG,             /* guardian only: arg = hang limit ms, 0 = off */
 };
 
 /* Every command is this small header. */
@@ -96,6 +97,10 @@ typedef struct {
     uint32_t alarm;             /* 1 if the last recovery was too slow         */
     uint32_t alarm_limit_us;    /* the "too slow" limit                        */
     uint64_t last_restart_ns;   /* CLOCK_MONOTONIC time of the last restart    */
+    uint32_t watchdog_ms;       /* hang limit: a read blocked this long = hung, 0 = off */
+    uint32_t hang_kills;        /* times the watchdog killed a hung driver     */
+    uint32_t last_hang_us;      /* how long the read had been blocked at the kill */
+    uint32_t pad;
 } vigil_guard_stats_t;
 
 /* Convert a ClockCycles() difference to microseconds. */

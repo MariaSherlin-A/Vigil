@@ -1,0 +1,226 @@
+{
+  "run": "g4-after-watchdog-on",
+  "attack": "hang joint_sensor 3000 (SIGSTOP, then SIGCONT after 3 s)",
+  "rule": "PASS if arm_ctl misses no deadline during the hang phase (kernel-trace measurement)",
+  "verdict": "PASS",
+  "watchdog_ms_set": "image default",
+  "label": "QEMU x86_64, software emulation, Windows host. SIMULATION. Not a QNX benchmark.",
+  "trace": {
+    "cycles_per_sec": 3190449337,
+    "events": 83767,
+    "duration_ms": 16003.3,
+    "qnx": "QNX 8.0.0 2026/10/30-09:10:05EDT",
+    "cpus": 2,
+    "tracelogger": "tracelogger -w -F1 -F2 -s 16 -f /tmp/g4-after-watchdog-on.kev",
+    "buffers": 159,
+    "gaps": 0
+  },
+  "target": {
+    "process": "arm_ctl",
+    "pid": 385044,
+    "period_us": 100000,
+    "pids_found": 1,
+    "timer_fires": 161,
+    "steps": 161,
+    "timer_eras": 1,
+    "timer_rearm_evidence": "none in trace (one era assumed)",
+    "off_grid_expiries": 0
+  },
+  "marks": [
+    {
+      "label": "start",
+      "at_ms": 2953
+    },
+    {
+      "label": "baseline",
+      "at_ms": 2962.4
+    },
+    {
+      "label": "hang_sensor",
+      "at_ms": 5981
+    },
+    {
+      "label": "after",
+      "at_ms": 10050.4
+    },
+    {
+      "label": "end",
+      "at_ms": 12061.6
+    }
+  ],
+  "phases": [
+    {
+      "label": "start",
+      "from_ms": 2953,
+      "to_ms": 2962.4,
+      "cycles": 0,
+      "misses": 0,
+      "lateness_us": null,
+      "step_run_us": null,
+      "hist": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "label": "baseline",
+      "from_ms": 2962.4,
+      "to_ms": 5981,
+      "cycles": 30,
+      "misses": 0,
+      "lateness_us": {
+        "min": 325,
+        "p50": 3365,
+        "p99": 11231,
+        "max": 11231
+      },
+      "step_run_us": {
+        "min": 311,
+        "p50": 462,
+        "p99": 792,
+        "max": 792
+      },
+      "hist": [
+        0,
+        0,
+        2,
+        2,
+        5,
+        10,
+        9,
+        2
+      ]
+    },
+    {
+      "label": "hang_sensor",
+      "from_ms": 5981,
+      "to_ms": 10050.4,
+      "cycles": 41,
+      "misses": 0,
+      "lateness_us": {
+        "min": 188,
+        "p50": 4160,
+        "p99": 20921,
+        "max": 20921
+      },
+      "step_run_us": {
+        "min": 225,
+        "p50": 499,
+        "p99": 3950,
+        "max": 3950
+      },
+      "hist": [
+        0,
+        1,
+        0,
+        3,
+        3,
+        16,
+        9,
+        9
+      ]
+    },
+    {
+      "label": "after",
+      "from_ms": 10050.4,
+      "to_ms": 12061.6,
+      "cycles": 20,
+      "misses": 0,
+      "lateness_us": {
+        "min": 508,
+        "p50": 4430,
+        "p99": 15529,
+        "max": 15529
+      },
+      "step_run_us": {
+        "min": 201,
+        "p50": 444,
+        "p99": 912,
+        "max": 912
+      },
+      "hist": [
+        0,
+        0,
+        0,
+        3,
+        1,
+        7,
+        7,
+        2
+      ]
+    }
+  ],
+  "guardian_after": {
+    "sensor_pid": 774165,
+    "restarts": 1,
+    "last_recovery_us": 18615,
+    "alarm": 0,
+    "alarm_limit_us": 500000,
+    "watchdog_ms": 50,
+    "hang_kills": 1,
+    "last_hang_us": 59751
+  },
+  "arm_after": {
+    "pid": 385044,
+    "period_us": 100000,
+    "prio": 12,
+    "cycles": 121,
+    "misses": 0,
+    "last_late_us": 3099,
+    "max_late_us": 27104,
+    "joint_mdeg": 50800,
+    "sensor_errors": 1,
+    "hist": [
+      0,
+      0,
+      0,
+      0,
+      11,
+      44,
+      36,
+      30
+    ]
+  },
+  "helper_output": [
+    {
+      "type": "tool",
+      "tool": "vg_hold",
+      "pid": 380949,
+      "ok": false,
+      "held_ms": 3002,
+      "asked_ms": 3000,
+      "released_early": false,
+      "prio62": true,
+      "err": "No such process",
+      "host_ms": 1797061628901
+    },
+    {
+      "type": "attack_end",
+      "t_ms": 121016,
+      "what": "hang joint_sensor 3000",
+      "helper": 770066,
+      "exit": 4,
+      "signal": 0,
+      "ms": 3015,
+      "rescued_target": false,
+      "host_ms": 1797061628903
+    },
+    {
+      "type": "attack_end",
+      "t_ms": 127992,
+      "what": "trace 16 g4-after-watchdog-on",
+      "helper": 770050,
+      "exit": 0,
+      "signal": 0,
+      "ms": 16091,
+      "rescued_target": false,
+      "host_ms": 1797061635870
+    }
+  ]
+}

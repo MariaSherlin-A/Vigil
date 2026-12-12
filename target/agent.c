@@ -118,8 +118,10 @@ static void send_tick(void)
     if (sys_send(VIGIL_GUARD_NAME, VIGIL_GET_STATS, 0, &g, sizeof(g)) == EOK) {
         n += snprintf(line + n, sizeof(line) - n,
             ",\"guard\":{\"sensor_pid\":%d,\"restarts\":%u,\"last_recovery_us\":%u,"
-            "\"alarm\":%u,\"alarm_limit_us\":%u}",
-            g.sensor_pid, g.restarts, g.last_recovery_us, g.alarm, g.alarm_limit_us);
+            "\"alarm\":%u,\"alarm_limit_us\":%u,\"watchdog_ms\":%u,\"hang_kills\":%u,"
+            "\"last_hang_us\":%u}",
+            g.sensor_pid, g.restarts, g.last_recovery_us, g.alarm, g.alarm_limit_us,
+            g.watchdog_ms, g.hang_kills, g.last_hang_us);
     }
     snprintf(line + n, sizeof(line) - n, "}\n");
     put(line);
@@ -282,6 +284,10 @@ static void run_command(const char *line, char *out, size_t len, int origin)
         int on_ = strcmp(tok[1], "on") == 0;
         event_into(out, len, on_ ? "load on" : "load off",
                    sys_send(VIGIL_AI_NAME, VIGIL_SET_LOAD, on_, NULL, 0));
+    } else if (n == 2 && strcmp(tok[0], "watchdog") == 0 && num(tok[1], 0, 1000, &a)) {
+        char w[32];
+        snprintf(w, sizeof(w), "watchdog %ld", a);
+        event_into(out, len, w, sys_send(VIGIL_GUARD_NAME, VIGIL_SET_WATCHDOG, (int)a, NULL, 0));
     } else if (n == 1 && strcmp(tok[0], "reset") == 0) {
         event_into(out, len, "reset", sys_send(VIGIL_ARM_NAME, VIGIL_RESET, 0, NULL, 0));
     } else if (n == 2 && strcmp(tok[0], "lock") == 0 && strcmp(tok[1], "test") == 0) {
