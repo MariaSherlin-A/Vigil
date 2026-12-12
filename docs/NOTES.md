@@ -14,7 +14,11 @@ figure for this QEMU setup only: not a QNX benchmark, not a hardware number.
 | run (vm-secure, AI load on) | 100 ms | 50 ms | 20 ms | 10 ms | 5 ms |
 |---|---|---|---|---|---|
 | first try | 0/30 | 0/60 | 0/150 | 0/300 | 61/600 missed |
-| selftest run | 0/30 | 0/61 | 0/151 | 0/302 | 41/604 missed |
+| first selftest | 0/30 | 0/61 | 0/151 | 0/302 | 41/604 missed |
+| final selftest (QEMU throttling off) | 0/30 | 0/61 | 0/150 | 3/302 missed | - |
+
+So the margin on this laptop's QEMU is "held 10-20 ms", and it moves between boots (next
+section). Report it as a range from several runs, never as one number.
 
 With the load off the same image held 5 ms (0/602) and first missed at 2 ms (371/1499). So the
 load threads, although below arm_ctl's priority (18 vs 24), cost margin in this emulator. The
@@ -46,7 +50,31 @@ spawn_setuid/gid:501, trace from the test-mode file; xprocess_query ranges). A u
 widened policy (`channel_connect` with no list) shows the check does FAIL. These are review
 findings, not a certification.
 
-Selftest with all 7 attacks: before exit 1, after exit 0 (docs/evidence/selftest/). Unit tests 35/35.
+**Emulator timing (found while re-running the selftest).** Two runs in a row had one hang
+miss in the after image (1/42, 43 ms late; 1/41, 51.6 ms late), where every run before had 0.
+The trace showed it was not the program: arm_ctl's own kernel TIMER expiry was logged ~50 ms
+after it was due, and across the whole trace its 100 ms timer fired 94 / 110 ms apart (6 and 7
+steps of ~15.6 ms, Windows' default timer step). In the boots that held 10 ms the gaps were
+tight (p50 9,989 us). Windows 11 can power-throttle a background process and then ignore its
+request for fine timers; QEMU runs windowless in the background here. Fix in the tooling, not
+in Vigil: tools/qemu-timer.ps1 (run by boot.sh) opts QEMU out of power throttling. Hang timer
+gaps went from 92-110 ms to 96.7-102.9 ms, and the next selftest passed (hang 0/42).
+
+Tried and dropped: marking misses that fall in a stretch with no kernel events as "emulator
+stall". On real findings it excused all of them (hang 29/29, storm 29/29), because a CPU busy in
+user code, or a blocked loop, also logs no kernel events. A detector that hides true failures
+is worse than none; reverted. Marginal results (one miss) on QEMU are still possible; repeat
+runs (`runs:` in the contract) are the answer, not a filter.
+
+Selftest with all 7 attacks, final run: before exit 1, after exit 0 (docs/evidence/selftest/).
+Unit tests 36/36.
+
+**Generalized before G8.** The escape test no longer knows the arm: the contract names the
+loop's command channel and the servers/devices to try (`escape: { command, reach }`); the agent
+passes them to vg_probe (`-L pid:name -C channel -R name=type,...`). Same result on vm-secure
+(0/20, same rows, new ids such as connect_vigil_guard, read_joints). Agent: commands up to 255
+bytes and 16 words; and an old bug fixed: a line longer than the buffer used to run its tail as
+a command of its own; it is now dropped with "command too long". image.ps1 takes -Snippets.
 
 ## v3 G6: `vigil run` - contract in, report + JUnit + traces + exit code out (12 Dec 2026)
 

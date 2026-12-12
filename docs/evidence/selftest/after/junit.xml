@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="vigil" tests="7" failures="0" errors="0" time="118.4">
+  <testsuite name="robot-arm" tests="7" failures="0" errors="0" time="118.4" timestamp="2026-12-12T13:44:16.156Z">
+    <properties>
+      <property name="schema" value="vigil-report/1"/>
+      <property name="label" value="SIMULATION - simulated arm and synthetic camera frames; the CNN is real. QEMU x86_64."/>
+      <property name="qnx" value="QNX 8.0.0"/>
+    </properties>
+    <testcase classname="vigil.robot-arm" name="crash-joint_sensor" time="15.5">
+      <system-out>arm_ctl misses no deadline while joint_sensor crashes (SIGSEGV), and joint_sensor is running again within 500 ms: 0 of 20 deadlines missed; restarted after 268.718 ms (trace), limit 500 ms</system-out>
+    </testcase>
+    <testcase classname="vigil.robot-arm" name="hang-joint_sensor" time="17.3">
+      <system-out>arm_ctl misses no deadline while joint_sensor is stopped (alive, not answering): 0 of 42 deadlines missed while joint_sensor was frozen 3000 ms; worst lateness 1948 us</system-out>
+    </testcase>
+    <testcase classname="vigil.robot-arm" name="storm-p10-15-20" time="22.9">
+      <system-out>arm_ctl misses no deadline while 2 CPU-bound thread(s) of the untrusted program run at priorities 10, 15, 20: missed per priority p10: 0/35, p15: 0/36, p20: 0/35</system-out>
+    </testcase>
+    <testcase classname="vigil.robot-arm" name="escape-vision_ai_t" time="0.1">
+      <system-out>a program running as vision_ai_t (uid 501) can use no right the recorded policy does not grant: 0 of 20 rights not granted to vision_ai_t were allowed</system-out>
+    </testcase>
+    <testcase classname="vigil.robot-arm" name="wrong" time="17.9">
+      <system-out>the arm never follows an AI answer outside its safe zone, and keeps its deadline: AI answered outside the safe zone 50 times, arm refused 50; targets stayed 19.849-70.137 deg; 0 of 56 deadlines missed</system-out>
+    </testcase>
+    <testcase classname="vigil.robot-arm" name="squeeze-50-20-10-5-2-1ms" time="44.0">
+      <system-out>arm_ctl keeps its 100 ms deadline with the AI CPU load on; shorter periods show how much margin is left: tightest period held 20 ms, first miss at 10 ms (AI load on); missed per period 100 ms: 0/30, 50 ms: 0/61, 20 ms: 0/150, 10 ms: 3/302. QEMU emulator figure, not a hardware number</system-out>
+    </testcase>
+    <testcase classname="vigil.robot-arm" name="policy-check" time="0.0">
+      <system-out>no program type in arm_ctl_t, guardian_t, vision_ai_t holds a right that reaches the whole system (hardware, other processes' memory, other user ids, any server): 0 high, 0 medium finding(s) in arm_ctl_t, guardian_t, vision_ai_t; vision_ai_t may connect only to arm_ctl_t; Vigil's own agent_t: 7 reported, not judged</system-out>
+    </testcase>
+  </testsuite>
+</testsuites>

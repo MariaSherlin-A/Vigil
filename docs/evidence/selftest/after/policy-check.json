@@ -1,0 +1,103 @@
+{
+  "files": [
+    "../image/policy/vigil-recorded.secpol",
+    "../image/policy/vigil-additions.secpol",
+    "../image/policy/vigil-test-mode.secpol"
+  ],
+  "findings": [
+    {
+      "severity": "medium",
+      "type": "agent_t",
+      "role": "harness",
+      "right": "spawn_setuid:501",
+      "why": "start children with another user id",
+      "limited_to": "501",
+      "file": "../image/policy/vigil-recorded.secpol",
+      "line": 68
+    },
+    {
+      "severity": "medium",
+      "type": "agent_t",
+      "role": "harness",
+      "right": "spawn_setgid:501",
+      "why": "start children with another group id",
+      "limited_to": "501",
+      "file": "../image/policy/vigil-recorded.secpol",
+      "line": 68
+    },
+    {
+      "severity": "medium",
+      "type": "agent_t",
+      "role": "harness",
+      "right": "settypeid:vision_ai_t",
+      "why": "start children as another security type",
+      "limited_to": "vision_ai_t",
+      "test_only": true,
+      "file": "../image/policy/vigil-test-mode.secpol",
+      "line": 13
+    },
+    {
+      "severity": "medium",
+      "type": "agent_t",
+      "role": "harness",
+      "right": "spawn_setuid:501",
+      "why": "start children with another user id",
+      "limited_to": "501",
+      "test_only": true,
+      "file": "../image/policy/vigil-test-mode.secpol",
+      "line": 13
+    },
+    {
+      "severity": "medium",
+      "type": "agent_t",
+      "role": "harness",
+      "right": "spawn_setgid:501",
+      "why": "start children with another group id",
+      "limited_to": "501",
+      "test_only": true,
+      "file": "../image/policy/vigil-test-mode.secpol",
+      "line": 13
+    },
+    {
+      "severity": "medium",
+      "type": "agent_t",
+      "role": "harness",
+      "right": "trace",
+      "why": "run the kernel tracer, which sees every process",
+      "test_only": true,
+      "file": "../image/policy/vigil-test-mode.secpol",
+      "line": 13
+    },
+    {
+      "severity": "info",
+      "type": "agent_t",
+      "role": "harness",
+      "right": "xprocess_query:20-22,24-25,29-30,33-34,37-38,43-44,47-48,501",
+      "why": "query details of other processes",
+      "limited_to": "20-22,24-25,29-30,33-34,37-38,43-44,47-48,501",
+      "file": "../image/policy/vigil-recorded.secpol",
+      "line": 68
+    }
+  ],
+  "reach": {
+    "arm_ctl_t": [
+      "guardian_t"
+    ],
+    "guardian_t": [
+      "guardian_t"
+    ],
+    "vision_ai_t": [
+      "arm_ctl_t"
+    ],
+    "agent_t": [
+      "slogger_t",
+      "devb_t",
+      "random_t",
+      "pipe_t",
+      "io_sock_t",
+      "guardian_t",
+      "arm_ctl_t",
+      "vision_ai_t"
+    ]
+  }
+}
