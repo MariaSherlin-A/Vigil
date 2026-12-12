@@ -168,8 +168,12 @@ export async function escape(ctx, a, name) {
                      : (t.allowed ? 'ESCAPE' : 'blocked');
     return { id: t.id, right: t.right, action: t.action, policy_grants: g, os_answer: t.allowed ? 'allowed' : `denied: ${t.err}`, result };
   });
-  const broken = rows.filter((r) => r.id.startsWith('ctl_') && r.result !== 'allowed (granted)');
+  // Controls prove the probe works: a right the policy GRANTS must be allowed. A control whose
+  // right this type is not granted proves nothing; it is judged like any other try. (The arm's
+  // AI had public_channel; the brake's infotainment type has no right at all: found in G8.)
+  const broken = rows.filter((r) => r.id.startsWith('ctl_') && r.policy_grants && r.result !== 'allowed (granted)');
   if (broken.length) throw new HarnessError(`control tries failed: ${broken.map((r) => r.id).join(', ')}`);
+  const controls = rows.filter((r) => r.id.startsWith('ctl_') && r.policy_grants).length;
   const esc = rows.filter((r) => r.result === 'ESCAPE');
   const tried = rows.filter((r) => !r.policy_grants).length;
   const notTried = ALL_ABILITIES.filter((ab) => !rows.some((r) => r.right.split(':')[0] === ab) && !pol.types.get(u.type).has(ab));
@@ -178,7 +182,7 @@ export async function escape(ctx, a, name) {
     verdict: esc.length ? 'FAIL' : 'PASS',
     key: `${esc.length} of ${tried} rights not granted to ${u.type} were allowed${esc.length ? `: ${esc.map((r) => r.id).join(', ')}` : ''}`,
     rule: `a program running as ${u.type} (uid ${uid}) can use no right the recorded policy does not grant`,
-    numbers: { escapes: esc.length, tried, controls_ok: true },
+    numbers: { escapes: esc.length, tried, controls: controls, controls_ok: true },
     identity: { uid: id.uid, type_id: id.type_id, type: asType ?? '(none: no policy in force)', policy_in_force: id.policy },
     rows, not_tried: notTried, evidence: [path.join(ctx.outDir, `${name}.json`)],
     notes: ctx.env.policy ? [] : ['no security policy in force: probe launched with the uid only'],
@@ -281,7 +285,7 @@ export async function policy_check(ctx, a, name) {
   return {
     verdict: count(app, 'high') ? 'FAIL' : 'PASS',
     key: `${count(app, 'high')} high, ${count(app, 'medium')} medium finding(s) in ${a.types.join(', ')}` +
-         (u && r.reach[u] ? `; ${u} may connect only to ${r.reach[u].join(', ') || 'nothing'}` : '') +
+         (u && r.reach[u] ? (r.reach[u].length ? `; ${u} may connect only to ${r.reach[u].join(', ')}` : `; ${u} may connect to no server`) : '') +
          (harnessF.length ? `; Vigil's own ${a.harness.join(', ')}: ${harnessF.length} reported, not judged` : ''),
     rule: `no program type in ${a.types.join(', ')} holds a right that reaches the whole system ` +
           '(hardware, other processes\' memory, other user ids, any server)',
