@@ -17,6 +17,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 #include <unistd.h>
 #include <sys/dispatch.h>
 #include <sys/procfs.h>
@@ -39,16 +40,71 @@ int sys_send(const char *name, int type, int arg, void *reply, size_t reply_len)
         return errno;
     }
     vigil_cmd_t cmd = { .type = (uint16_t)type, .arg = arg };
+    /* Never wait forever on a server (G1: a starved server once held the agent for good).
+     * The send phase times out cleanly; the reply phase is honoured only by servers that
+     * answer the unblock pulse, so servers must also reply before doing anything slow. */
+    uint64_t limit_ns = SYS_SEND_TIMEOUT_NS;
+    if (TimerTimeout(CLOCK_MONOTONIC, _NTO_TIMEOUT_SEND | _NTO_TIMEOUT_REPLY,
+                     NULL, &limit_ns, NULL) == -1) {
+        int e = errno;
+        name_close(coid);
+        return e;
+    }
     long rc = MsgSend(coid, &cmd, sizeof(cmd), reply, reply_len);
     int err = (rc == -1) ? errno : (int)rc;     /* servers reply EOK or an errno */
     name_close(coid);
     return err;
 }
 
+/* Find a running process by program name (the file name of /proc/<pid>/exefile).
+ * EOK with the lowest matching pid, ESRCH if none, EINVAL for a bad name. */
+int sys_find_pid(const char *name, pid_t *pid)
+{
+    if (name == NULL || name[0] == '\0' || strlen(name) >= 32) {
+        return EINVAL;
+    }
+    DIR *d = opendir("/proc");
+    if (d == NULL) {
+        return errno;
+    }
+    pid_t best = 0;
+    struct dirent *e;
+    while ((e = readdir(d)) != NULL) {
+        pid_t p = (pid_t)atoi(e->d_name);
+        if (p <= 0) {
+            continue;
+        }
+        char path[64], exe[256];
+        snprintf(path, sizeof(path), "/proc/%d/exefile", (int)p);
+        int fd = open(path, O_RDONLY);
+        if (fd < 0) {
+            continue;                           /* gone, or not ours to read */
+        }
+        ssize_t n = read(fd, exe, sizeof(exe) - 1);
+        close(fd);
+        if (n <= 0) {
+            continue;
+        }
+        exe[n] = '\0';
+        const char *base = strrchr(exe, '/');
+        base = base ? base + 1 : exe;
+        if (strcmp(base, name) == 0 && (best == 0 || p < best)) {
+            best = p;
+        }
+    }
+    closedir(d);
+    if (best == 0) {
+        return ESRCH;
+    }
+    *pid = best;
+    return EOK;
+}
+
 static int is_ours(const char *n)
 {
     static const char *const names[] =
-        { "joint_sensor", "arm_ctl", "vision_ai", "guardian", "agent" };
+        { "joint_sensor", "arm_ctl", "vision_ai", "guardian", "agent",
+          "vg_hold", "vg_storm", "vg_probe" };
     for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); i++) {
         if (strcmp(n, names[i]) == 0) {
             return 1;

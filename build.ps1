@@ -11,12 +11,17 @@ $programs = [ordered]@{
   arm_ctl    = @('arm_ctl.c')
   vision_ai   = @('vision_ai.c')
   guardian    = @('guardian.c')
-  agent       = @('agent.c', 'agent_sys.c')
+  agent       = @('agent.c', 'agent_sys.c', 'agent_atk.c', 'agent_rm.c')
+  vg_hold     = @('vg_hold.c')
+  vg_storm    = @('vg_storm.c')
+  vg_probe    = @('vg_probe.c')
+  vgctl       = @('vgctl.c')
 }
+$libs_for = @{ agent = @('-lsocket', '-lslog2', '-lsecpol'); vg_probe = @('-lsecpol') }
 $failed = 0
 foreach ($p in $programs.Keys) {
   $src = @($programs[$p] | ForEach-Object { "$PSScriptRoot/target/$_" })
-  $libs = @(); if ($p -eq 'agent') { $libs = @('-lsocket') }
+  $libs = @(); if ($libs_for.ContainsKey($p)) { $libs = $libs_for[$p] }
   & qcc -Vgcc_ntox86_64 -Wall -Wextra -Werror -O2 -o "$out/$p" @src @libs
   if ($LASTEXITCODE -ne 0) { Write-Host "FAIL $p"; $failed++ } else { Write-Host "ok   $p" }
 }

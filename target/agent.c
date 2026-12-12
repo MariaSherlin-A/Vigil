@@ -7,12 +7,24 @@
  * time. Every 250 ms it asks each Vigil program for its numbers using QNX
  * message passing; every second it sends the process map.
  *
- * Commands from the laptop, one per line:
- *   prio arm N | prio ai N | load on | load off | reset
- *   crash sensor | lock test
+ * It is also a resource manager: /dev/vigil takes the same commands from the
+ * QNX shell (see agent_rm.c), and it runs Vigil's attacks (see agent_atk.c).
+ *
+ * Commands, one per line (a fixed grammar; anything else is refused):
+ *   crash <proc>                 SIGKILL a process by program name
+ *   hang <proc> <ms>             freeze it (SIGSTOP), always resumed (vg_hold)
+ *   storm <prio> <threads> <ms> [as <type>] [uid <n>]
+ *                                burn CPU at a priority, optionally as an
+ *                                untrusted security type and user (vg_storm)
+ *   probe [as <type>] [uid <n>]  launch Vigil's probe as that type (vg_probe)
+ *   status | release             list / stop every running attack
+ *   Simulated arm demo: prio arm N | prio ai N | load on | load off | reset
+ *                       crash sensor | lock test
+ * When the laptop disconnects, every attack it started is released at once.
  *
  * Commands need no password, so this is a lab tool only: run-qemu forwards
- * the port to 127.0.0.1 on the laptop and nowhere else.
+ * the port to 127.0.0.1 on the laptop and nowhere else, and /dev/vigil is
+ * root-only (mode 0600).
  *
  * Usage: agent [-P port]
  */
@@ -28,10 +40,18 @@
 #include <unistd.h>
 #include <sys/select.h>
 #include <sys/socket.h>
+#include <ctype.h>
+#include "agent_atk.h"
+#include "agent_rm.h"
 #include "agent_sys.h"
+#include "vg_tools.h"
 
 static int client = -1;             /* the connected laptop, or -1 */
 static char big[32768];             /* process-map line */
+/* One lock for everything below: the TCP loop and the /dev/vigil thread both run
+ * commands and write to the laptop. */
+static pthread_mutex_t g_lock = PTHREAD_MUTEX_INITIALIZER;
+static volatile sig_atomic_t quit_now;
 
 static unsigned long long now_ms(void)
 {
@@ -42,8 +62,11 @@ static unsigned long long now_ms(void)
 
 static void drop_client(void)
 {
+    char tmp[256];
     close(client);
     client = -1;
+    /* The runner went away (or crashed): undo everything it started. */
+    (void)atk_release(ATK_FROM_HOST, tmp, sizeof(tmp));
 }
 
 /* Send a whole string; TCP may accept only part of it at a time. */
@@ -59,15 +82,6 @@ static void put(const char *s)
         s += n;
         left -= (size_t)n;
     }
-}
-
-static void event(const char *what, int err)
-{
-    char line[256];
-    snprintf(line, sizeof(line),
-             "{\"type\":\"event\",\"t_ms\":%llu,\"what\":\"%s\",\"ok\":%s,\"err\":\"%s\"}\n",
-             now_ms(), what, err == EOK ? "true" : "false", err == EOK ? "" : strerror(err));
-    put(line);
 }
 
 /* One "tick" line: the latest numbers from all three servers. */
@@ -152,33 +166,150 @@ static int crash_sensor(void)
     return kill(g.sensor_pid, SIGKILL) == 0 ? EOK : errno;
 }
 
+static int ok_name(const char *s)
+{
+    size_t n = strlen(s);
+    if (n == 0 || n >= VG_NAME_MAX) {
+        return 0;
+    }
+    for (size_t i = 0; i < n; i++) {
+        if (!isalnum((unsigned char)s[i]) && s[i] != '_' && s[i] != '-' && s[i] != '.') {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+static int num(const char *s, long lo, long hi, long *v)
+{
+    char *end = NULL;
+    errno = 0;
+    long x = strtol(s, &end, 10);
+    if (errno != 0 || end == s || *end != '\0' || x < lo || x > hi) {
+        return 0;
+    }
+    *v = x;
+    return 1;
+}
+
+/* Optional "as <type>" and "uid <n>" after the fixed words. */
+static int options(char **tok, int n, int from, const char **type, long *uid)
+{
+    *type = NULL;
+    *uid = 0;
+    for (int i = from; i < n; i += 2) {
+        if (i + 1 >= n) {
+            return 0;
+        }
+        if (strcmp(tok[i], "as") == 0 && ok_name(tok[i + 1])) {
+            *type = tok[i + 1];
+        } else if (strcmp(tok[i], "uid") == 0 && num(tok[i + 1], 1, 65535, uid)) {
+            continue;
+        } else {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+static void event_into(char *out, size_t len, const char *what, int err)
+{
+    snprintf(out, len,
+             "{\"type\":\"event\",\"t_ms\":%llu,\"what\":\"%s\",\"ok\":%s,\"err\":\"%s\"}",
+             now_ms(), what, err == EOK ? "true" : "false", err == EOK ? "" : strerror(err));
+}
+
+/* Run one command line; one JSON result goes into out. Caller holds g_lock. */
+static void run_command(const char *line, char *out, size_t len, int origin)
+{
+    char buf[VG_CMD_MAX], *tok[10], *save = NULL;
+    int n = 0;
+    long a, b, c, uid;
+    const char *type;
+    snprintf(buf, sizeof(buf), "%s", line);
+    for (char *t = strtok_r(buf, " \t", &save); t != NULL && n < 10; t = strtok_r(NULL, " \t", &save)) {
+        tok[n++] = t;
+    }
+    if (n == 0) {
+        event_into(out, len, "empty command", EINVAL);
+    } else if (n == 2 && strcmp(tok[0], "crash") == 0 && strcmp(tok[1], "sensor") == 0) {
+        event_into(out, len, "crash sensor", crash_sensor());
+    } else if (n == 2 && strcmp(tok[0], "crash") == 0 && ok_name(tok[1])) {
+        (void)atk_crash(tok[1], out, len);
+    } else if (n == 3 && strcmp(tok[0], "hang") == 0 && ok_name(tok[1]) &&
+               num(tok[2], 1, VG_MAX_MS, &a)) {
+        (void)atk_hang(tok[1], a, origin, out, len);
+    } else if (n >= 4 && strcmp(tok[0], "storm") == 0 && num(tok[1], 1, 62, &a) &&
+               num(tok[2], 1, VG_MAX_THREADS, &b) && num(tok[3], 1, VG_MAX_MS, &c) &&
+               options(tok, n, 4, &type, &uid)) {
+        (void)atk_storm(a, b, c, type, uid, origin, out, len);
+    } else if (strcmp(tok[0], "probe") == 0 && options(tok, n, 1, &type, &uid)) {
+        (void)atk_probe(type, uid, origin, out, len);
+    } else if (n == 1 && strcmp(tok[0], "status") == 0) {
+        (void)atk_status(out, len);
+    } else if (n == 1 && strcmp(tok[0], "release") == 0) {
+        (void)atk_release(-1, out, len);
+    } else if (n == 3 && strcmp(tok[0], "prio") == 0 && strcmp(tok[1], "arm") == 0 &&
+               num(tok[2], 1, 63, &a)) {
+        char w[32];
+        snprintf(w, sizeof(w), "prio arm %ld", a);
+        event_into(out, len, w, sys_send(VIGIL_ARM_NAME, VIGIL_SET_PRIO, (int)a, NULL, 0));
+    } else if (n == 3 && strcmp(tok[0], "prio") == 0 && strcmp(tok[1], "ai") == 0 &&
+               num(tok[2], 1, 63, &a)) {
+        char w[32];
+        snprintf(w, sizeof(w), "prio ai %ld", a);
+        event_into(out, len, w, sys_send(VIGIL_AI_NAME, VIGIL_SET_PRIO, (int)a, NULL, 0));
+    } else if (n == 2 && strcmp(tok[0], "load") == 0 &&
+               (strcmp(tok[1], "on") == 0 || strcmp(tok[1], "off") == 0)) {
+        int on_ = strcmp(tok[1], "on") == 0;
+        event_into(out, len, on_ ? "load on" : "load off",
+                   sys_send(VIGIL_AI_NAME, VIGIL_SET_LOAD, on_, NULL, 0));
+    } else if (n == 1 && strcmp(tok[0], "reset") == 0) {
+        event_into(out, len, "reset", sys_send(VIGIL_ARM_NAME, VIGIL_RESET, 0, NULL, 0));
+    } else if (n == 2 && strcmp(tok[0], "lock") == 0 && strcmp(tok[1], "test") == 0) {
+        event_into(out, len, "lock test", lock_test());
+    } else {
+        event_into(out, len, "unknown command", EINVAL);   /* never echo raw input */
+    }
+}
+
+static void put_line(const char *s)
+{
+    put(s);
+    put("\n");
+}
+
+/* Helper-tool output: tag it so the laptop can tell it apart. */
+static void put_tool(const char *json)
+{
+    char line[2100];
+    snprintf(line, sizeof(line), "{\"type\":\"tool\",%s", json + 1);
+    put_line(line);
+}
+
 static void command(char *c)
 {
-    int v, rc;
-    char name[32];
-    if (sscanf(c, "prio arm %d", &v) == 1) {
-        rc = sys_send(VIGIL_ARM_NAME, VIGIL_SET_PRIO, v, NULL, 0);
-        snprintf(name, sizeof(name), "prio arm %d", v);
-    } else if (sscanf(c, "prio ai %d", &v) == 1) {
-        rc = sys_send(VIGIL_AI_NAME, VIGIL_SET_PRIO, v, NULL, 0);
-        snprintf(name, sizeof(name), "prio ai %d", v);
-    } else if (strcmp(c, "load on") == 0 || strcmp(c, "load off") == 0) {
-        rc = sys_send(VIGIL_AI_NAME, VIGIL_SET_LOAD, c[6] == 'n', NULL, 0);
-        snprintf(name, sizeof(name), "load %s", c[6] == 'n' ? "on" : "off");
-    } else if (strcmp(c, "reset") == 0) {
-        rc = sys_send(VIGIL_ARM_NAME, VIGIL_RESET, 0, NULL, 0);
-        snprintf(name, sizeof(name), "reset");
-    } else if (strcmp(c, "crash sensor") == 0) {
-        rc = crash_sensor();
-        snprintf(name, sizeof(name), "crash sensor");
-    } else if (strcmp(c, "lock test") == 0) {
-        rc = lock_test();
-        snprintf(name, sizeof(name), "lock test");
-    } else {
-        rc = EINVAL;                /* never echo raw input into JSON */
-        snprintf(name, sizeof(name), "unknown command");
+    char out[VG_REPLY_MAX];
+    run_command(c, out, sizeof(out), ATK_FROM_HOST);
+    put_line(out);
+}
+
+/* /dev/vigil commands (resource manager thread). The laptop sees them too. */
+static void rm_command(const char *line, char *out, size_t len)
+{
+    if (pthread_mutex_lock(&g_lock) != EOK) {
+        event_into(out, len, "busy", EAGAIN);
+        return;
     }
-    event(name, rc);
+    run_command(line, out, len, ATK_FROM_QNX);
+    put_line(out);
+    (void)pthread_mutex_unlock(&g_lock);
+}
+
+static void on_quit(int sig)
+{
+    (void)sig;
+    quit_now = 1;
 }
 
 /* Collect bytes into lines; a line that is too long is thrown away. */
@@ -215,12 +346,38 @@ int main(int argc, char *argv[])
             port = atoi(optarg);
         }
     }
-    signal(SIGPIPE, SIG_IGN);       /* a vanished client must not kill us */
+    if (port < 1 || port > 65535) {
+        fprintf(stderr, "agent: bad port\n");
+        return EXIT_FAILURE;
+    }
+    struct sigaction sa;
+    memset(&sa, 0, sizeof(sa));
+    sa.sa_handler = on_quit;
+    if (signal(SIGPIPE, SIG_IGN) == SIG_ERR ||          /* a vanished client must not kill us */
+        sigemptyset(&sa.sa_mask) == -1 || sigaction(SIGTERM, &sa, NULL) == -1 ||
+        sigaction(SIGINT, &sa, NULL) == -1) {
+        perror("agent: signals");
+        return EXIT_FAILURE;
+    }
     struct sched_param sp = { .sched_priority = 40 };   /* stay responsive */
-    pthread_setschedparam(pthread_self(), SCHED_RR, &sp);
+    int prc = pthread_setschedparam(pthread_self(), SCHED_RR, &sp);
+    if (prc != EOK) {
+        fprintf(stderr, "agent: priority 40: %s (continuing)\n", strerror(prc));
+    }
+
+    int tools_fd = atk_init();
+    if (tools_fd < 0) {
+        return EXIT_FAILURE;
+    }
+    int rmc = rm_start(rm_command);
+    if (rmc != EOK) {
+        fprintf(stderr, "agent: %s: %s (continuing with TCP only)\n", VG_DEV, strerror(rmc));
+    }
 
     int srv = socket(AF_INET, SOCK_STREAM, 0);
-    setsockopt(srv, SOL_SOCKET, SO_REUSEADDR, &on, sizeof(on));
+    if (srv >= 0 && setsockopt(srv, SOL_SOCKET, SO_REUSEADDR, &on, sizeof(on)) == -1) {
+        perror("agent: setsockopt");
+    }
     struct sockaddr_in a = { .sin_family = AF_INET, .sin_port = htons((uint16_t)port),
                              .sin_addr.s_addr = htonl(INADDR_ANY) };
     if (srv < 0 || bind(srv, (struct sockaddr *)&a, sizeof(a)) == -1 || listen(srv, 1) == -1) {
@@ -230,20 +387,36 @@ int main(int argc, char *argv[])
     printf("agent: listening on port %d (SIMULATION - drives no hardware)\n", port);
 
     unsigned long long next_tick = 0, next_map = 0;
-    for (;;) {
+    while (!quit_now) {
         fd_set rd;
         FD_ZERO(&rd);
         int watch = (client >= 0) ? client : srv;
         FD_SET(watch, &rd);
+        FD_SET(tools_fd, &rd);
+        int top = watch > tools_fd ? watch : tools_fd;
         struct timeval tv = { 0, 50000 };
-        if (select(watch + 1, &rd, NULL, NULL, &tv) > 0) {
+        int ready = select(top + 1, &rd, NULL, NULL, &tv);
+        if (ready == -1 && errno != EINTR) {
+            perror("agent: select");
+            break;
+        }
+        if (pthread_mutex_lock(&g_lock) != EOK) {
+            break;
+        }
+        if (ready > 0 && FD_ISSET(watch, &rd)) {
             if (watch == srv) {
                 client = accept(srv, NULL, NULL);
-                put("{\"type\":\"hello\",\"label\":\"SIMULATION - drives no hardware\"}\n");
+                if (client >= 0) {
+                    put("{\"type\":\"hello\",\"label\":\"SIMULATION - drives no hardware\"}\n");
+                }
             } else {
                 read_commands();
             }
         }
+        if (ready > 0 && FD_ISSET(tools_fd, &rd)) {
+            atk_read_pipe(put_tool);
+        }
+        atk_reap(put_line);
         unsigned long long t = now_ms();
         if (client >= 0 && t >= next_tick) {
             next_tick = t + 250;
@@ -255,5 +428,12 @@ int main(int argc, char *argv[])
                 put(big);
             }
         }
+        (void)pthread_mutex_unlock(&g_lock);
     }
+    /* Told to stop: undo every attack before leaving. */
+    char tmp[256];
+    (void)pthread_mutex_lock(&g_lock);
+    (void)atk_release(-1, tmp, sizeof(tmp));
+    atk_log("agent stopping: %s", tmp);
+    return EXIT_SUCCESS;
 }

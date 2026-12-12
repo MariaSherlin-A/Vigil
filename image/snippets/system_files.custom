@@ -5,3 +5,7 @@ bin/arm_ctl=@BUILD@/arm_ctl
 bin/vision_ai=@BUILD@/vision_ai
 bin/guardian=@BUILD@/guardian
 bin/agent=@BUILD@/agent
+bin/vg_hold=@BUILD@/vg_hold
+bin/vg_storm=@BUILD@/vg_storm
+bin/vg_probe=@BUILD@/vg_probe
+bin/vgctl=@BUILD@/vgctl

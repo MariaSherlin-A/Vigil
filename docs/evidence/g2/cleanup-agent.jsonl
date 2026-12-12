@@ -1,0 +1,3 @@
+{"type": "hello", "label": "SIMULATION - drives no hardware"}
+{"type": "attack", "t_ms": 27070, "what": "hang joint_sensor 20000", "ok": true, "err": "", "helper": 647170, "target_pid": 565269, "as_type": "", "as_uid": 0, "policy": false}
+{"type": "attack", "t_ms": 27082, "what": "storm 30 1 20000", "ok": true, "err": "", "helper": 647186, "target_pid": 0, "as_type": "", "as_uid": 0, "policy": false}

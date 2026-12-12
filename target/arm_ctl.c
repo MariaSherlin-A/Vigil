@@ -208,14 +208,19 @@ int main(int argc, char *argv[])
         case VIGIL_GET_STATS:
             MsgReply(rcvid, EOK, &st, sizeof(st));
             break;
-        case VIGIL_SET_PRIO: {
-            int rc = set_priority(msg.cmd.arg);
-            if (rc == EOK) {
+        case VIGIL_SET_PRIO:
+            /* Reply first, then change priority. Lowering our own priority before
+             * replying can leave the sender waiting on us while a CPU hog above us
+             * runs (seen in Vigil's G1 test). The range is checked before replying. */
+            if (msg.cmd.arg < 1 || msg.cmd.arg > 63) {
+                MsgError(rcvid, EINVAL);
+                break;
+            }
+            MsgReply(rcvid, EOK, NULL, 0);
+            if (set_priority(msg.cmd.arg) == EOK) {
                 reset_stats();      /* fresh numbers for the new setting */
             }
-            MsgReply(rcvid, rc, NULL, 0);
             break;
-        }
         case VIGIL_RESET:
             reset_stats();
             MsgReply(rcvid, EOK, NULL, 0);

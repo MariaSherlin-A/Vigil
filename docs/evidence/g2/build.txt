@@ -1,0 +1,13 @@
+Vigil build log, 2026-12-12T07:03Z. Command: powershell -File build.ps1
+Each program: qcc -Vgcc_ntox86_64 -Wall -Wextra -Werror -O2 (QNX SDP 8.0, x86_64)
+
+ok   joint_sensor
+ok   arm_ctl
+ok   vision_ai
+ok   guardian
+ok   agent
+ok   vg_hold
+ok   vg_storm
+ok   vg_probe
+ok   vgctl
+exit=0

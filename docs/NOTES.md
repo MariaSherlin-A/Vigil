@@ -71,6 +71,48 @@ Trace events used: `SYSTEM :TIMER pid:X` (timer expiry), `COMM :REC_PULSE pid:X`
   `InterruptWait`) needs another start event. This is not done yet; the report will say which wake source was used.
 - Numbers are from QEMU in software emulation on a Windows host, which stalls the guest at times. They are not hardware figures and not QNX benchmarks.
 
+## v3 G2: the attack tools (12 Dec 2026)
+
+Every attack is its own small helper process with a hard deadline (at most 60 s), so it ends and cleans up
+even if the agent or the host runner dies. The agent starts the helpers, tracks them and undoes them.
+
+| Tool | File | What it does | How cleanup is guaranteed |
+|---|---|---|---|
+| crash | `target/agent_atk.c` `atk_crash` | SIGKILL a process by program name (never pid 0/1 or the agent) | nothing to undo |
+| hang | `target/vg_hold.c` | SIGSTOP, wait, SIGCONT | SIGCONT at the deadline or on SIGTERM/INT/HUP; waits at priority 62; if vg_hold is killed, the agent sends SIGCONT (`atk_reap`) |
+| storm | `target/vg_storm.c` | N threads spinning at priority P (SCHED_FIFO, one per CPU) | main thread runs at P + 1 and only sleeps, then exits the process; refuses to start if it cannot get P + 1 |
+| probe | `target/vg_probe.c` | launched as a given security type and uid; reports its real uid, type and policy | runs once and exits |
+| launcher | `target/agent_atk.c` `spawn_tool` | `posix_spawn` + `posix_spawnattr_setcred` (uid) + `secpol_posix_spawnattr_settypeid(..., SECPOL_TYPE_NAME)` (type) | helper output goes to one pipe; the agent forwards it as `{"type":"tool",...}` |
+
+**Control paths (B1):** the agent is now a resource manager at `/dev/vigil` (`target/agent_rm.c`: `resmgr_attach`,
+iofunc, our own OCB, read/write/msg handlers). From the QNX shell, `echo "hang joint_sensor 3000" > /dev/vigil`
+runs a command and `cat /dev/vigil` shows the result. `vgctl hang joint_sensor 3000` (`target/vgctl.c`) sends a raw
+`_IO_MSG` with `MsgSend()` on the open file descriptor (in QNX an fd is a connection id) and gets the JSON result in the reply.
+The host keeps the TCP bridge on port 5050. Both paths use one command grammar (`agent.c` `run_command`).
+Anything else is refused: names may only use `[A-Za-z0-9_.-]` (at most 31 characters), and numbers are range-checked.
+
+**Findings in QNX's log:** every attack start, release and end goes to slog2 (buffer set `vigil`; read it with `slog2info -b vigil`).
+
+**G1 lessons applied:** agent messages have a 1 s `TimerTimeout`. arm_ctl now replies before it lowers its own priority.
+
+**Evidence (`docs/evidence/g2/`), QEMU:**
+- `build.txt`: all 9 programs build clean with `-Wall -Wextra -Werror`.
+- `tools.jsonl` (bridge scenario `bridge/scenarios/g2-tools.json`):
+  - hang held 2001 ms of 2000 asked; storm ran 2001 ms of 2000 with 2 burners (as root and as uid 501);
+  - probe reports uid 0 and uid 501 correctly; crash killed joint_sensor and guardian restarted it;
+  - release stopped a 20 s hang after 1.2 s;
+  - refused: pid 1 (EPERM), an unknown process (ESRCH), priority 70, a 999 s hang, the type name `bad;name`.
+- `cleanup.txt` (B4, `tools/g2_cleanup_test.py`):
+  - hang + storm running (joint_sensor STOPPED, 2 helpers);
+  - host connection cut with a TCP reset; 1.0 s later joint_sensor is in RECEIVE again and 0 helpers are left;
+  - vg_hold SIGKILLed mid-hang: the agent resumed joint_sensor itself (`exit=-1 signal=9 (target resumed by the agent)`);
+  - slog2 lines for all of it.
+
+**Not yet shown:** launch-as-type with a policy in force. This base image has no policy (probe reports `policy:false`,
+type id 0), so the type request is a no-op here. G5 runs the probe on the secure image.
+**Limit:** if the agent *and* a hang helper are both SIGKILLed, the frozen process stays stopped until someone sends
+SIGCONT. G4's heartbeat watchdog is the supervisor that would catch that.
+
 ## What works (Goal 1, v1)
 
 | Part | Status | Evidence |

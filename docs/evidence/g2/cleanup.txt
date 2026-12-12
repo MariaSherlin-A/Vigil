@@ -1,0 +1,34 @@
+Vigil G2/B4 cleanup test, 2026-12-12 12:33:07 (QEMU, SIMULATION)
+
+== before ==
+name               STATE         
+joint_sensor       RECEIVE       
+0
+
+== 1. attacks running (expect STOPPED and 2 helpers) ==
+name               STATE         
+joint_sensor       STOPPED       
+2
+
+== 2. 1.0 s after the runner vanished (expect not STOPPED, 0 helpers) ==
+name               STATE         
+joint_sensor       RECEIVE       
+0
+
+== 3. layer 3: hang from the QNX shell, then SIGKILL its helper ==
+{"type":"attack","t_ms":32926,"what":"hang joint_sensor 20000","ok":true,"err":"","helper":708626,"target_pid":565269,"as_type":"","as_uid":0,"policy":false}
+name               STATE         
+joint_sensor       STOPPED       
+name               STATE         
+joint_sensor       RECEIVE       
+0
+
+== 4. system log (slog2info -b vigil) ==
+Dec 12 07:02:45.442                   vigil.569368              attacks*     0  agent started (SIMULATION - drives no hardware)
+Dec 12 07:02:57.711                   vigil.569368              attacks      0  attack hang joint_sensor 20000 started helper=647170 target=565269 as_type=- as_uid=0
+Dec 12 07:02:57.723                   vigil.569368              attacks      0  attack storm 30 1 20000 started helper=647186 target=0 as_type=- as_uid=0
+Dec 12 07:03:01.087                   vigil.569368              attacks      0  release: 2 attack(s) told to stop, 0 signal error(s)
+Dec 12 07:03:01.145                   vigil.569368              attacks      0  attack hang joint_sensor 20000 ended exit=0 signal=0
+Dec 12 07:03:01.146                   vigil.569368              attacks      0  attack storm 30 1 20000 ended exit=0 signal=0
+Dec 12 07:03:03.566                   vigil.569368              attacks      0  attack hang joint_sensor 20000 started helper=708626 target=565269 as_type=- as_uid=0
+Dec 12 07:03:04.669                   vigil.569368              attacks      0  attack hang joint_sensor 20000 ended exit=-1 signal=9 (target resumed by the agent)
