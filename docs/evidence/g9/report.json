@@ -1,0 +1,764 @@
+{
+  "schema": "vigil-report/1",
+  "vigil_version": "0.3.0",
+  "target": "qnx-services",
+  "label": "SIMULATION robot-arm image, QEMU x86_64. Attacks on QNX system services; results describe this image's setup.",
+  "contract": {
+    "file": "contracts/qnx-services.yaml",
+    "sha256": "0fe7a6786314b08ef0430055ed4eb2867214f5221056cae21e72b747e22cc06e",
+    "deadline": {
+      "process": "arm_ctl",
+      "period_ms": 100
+    },
+    "untrusted": null,
+    "policy": null,
+    "runs": 1
+  },
+  "started": "2026-12-12T15:03:52.361Z",
+  "finished": "2026-12-12T15:04:55.712Z",
+  "duration_s": 63.4,
+  "environment": {
+    "target": {
+      "sysname": "QNX",
+      "release": "8.0.0",
+      "version": "2026/10/30-09:10:05EDT",
+      "machine": "x86pc",
+      "cpus": 2,
+      "cycles_per_sec": 3188984713,
+      "policy": false,
+      "policy_id": 0
+    },
+    "host": {
+      "os": "Windows_NT 10.0.26200",
+      "node": "v20.20.0",
+      "qemu": "QEMU emulator version 11.1.0 (v11.1.0-12130-ge470268ff4)",
+      "cpus": 12,
+      "image": {
+        "file": "disk-qemu",
+        "sha256": "a155496e0b811ba7f3328ac0ab2c535b8048e4420b8645d9af72b6e9b760d25e"
+      }
+    },
+    "note": "Numbers are this system's own deadlines on this machine. QEMU numbers are emulator numbers, not a benchmark of QNX."
+  },
+  "summary": {
+    "tests": 4,
+    "passed": 2,
+    "failed": 2,
+    "errors": 0,
+    "exit_code": 1
+  },
+  "results": [
+    {
+      "id": "hang-slogger2",
+      "attack": "hang",
+      "params": {
+        "process": "slogger2",
+        "ms": 3000
+      },
+      "contract_line": 21,
+      "verdict": "PASS",
+      "key": "0 of 40 deadlines missed while slogger2 was frozen 3000 ms; worst lateness 556 us",
+      "rule": "arm_ctl misses no deadline while slogger2 is stopped (alive, not answering)",
+      "runs": [
+        {
+          "verdict": "PASS",
+          "key": "0 of 40 deadlines missed while slogger2 was frozen 3000 ms; worst lateness 556 us",
+          "rule": "arm_ctl misses no deadline while slogger2 is stopped (alive, not answering)",
+          "numbers": {
+            "misses": 0,
+            "cycles": 40,
+            "worst_late_us": 556
+          },
+          "phases": [
+            {
+              "label": "start",
+              "from_ms": 2984.5,
+              "to_ms": 2990.5,
+              "cycles": 0,
+              "misses": 0,
+              "lateness_us": null,
+              "step_run_us": null,
+              "timer_late_us": null,
+              "hist": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "label": "baseline",
+              "from_ms": 2990.5,
+              "to_ms": 5001,
+              "cycles": 21,
+              "misses": 0,
+              "lateness_us": {
+                "min": 92,
+                "p50": 161,
+                "p99": 475,
+                "max": 475
+              },
+              "step_run_us": {
+                "min": 381,
+                "p50": 606,
+                "p99": 1576,
+                "max": 1576
+              },
+              "timer_late_us": {
+                "min": 0,
+                "p50": 0,
+                "p99": 1463,
+                "max": 1463
+              },
+              "hist": [
+                1,
+                16,
+                4,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "label": "hang",
+              "from_ms": 5001,
+              "to_ms": 9059.5,
+              "cycles": 40,
+              "misses": 0,
+              "lateness_us": {
+                "min": 102,
+                "p50": 174,
+                "p99": 556,
+                "max": 556
+              },
+              "step_run_us": {
+                "min": 391,
+                "p50": 660,
+                "p99": 1559,
+                "max": 1559
+              },
+              "timer_late_us": {
+                "min": 0,
+                "p50": 0,
+                "p99": 1805,
+                "max": 1805
+              },
+              "hist": [
+                0,
+                34,
+                5,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "label": "after",
+              "from_ms": 9059.5,
+              "to_ms": 11078.4,
+              "cycles": 20,
+              "misses": 0,
+              "lateness_us": {
+                "min": 120,
+                "p50": 165,
+                "p99": 345,
+                "max": 345
+              },
+              "step_run_us": {
+                "min": 518,
+                "p50": 778,
+                "p99": 1243,
+                "max": 1243
+              },
+              "timer_late_us": {
+                "min": 0,
+                "p50": 61,
+                "p99": 1605,
+                "max": 1605
+              },
+              "hist": [
+                0,
+                17,
+                3,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          ],
+          "trace": {
+            "cycles_per_sec": 3188984713,
+            "events": 163144,
+            "duration_ms": 15000.3,
+            "qnx": "QNX 8.0.0 2026/10/30-09:10:05EDT",
+            "cpus": 2,
+            "tracelogger": "tracelogger -w -F1 -F2 -s 15 -f /dev/shmem/hang-slogger2.kev",
+            "buffers": 310,
+            "gaps": 0
+          },
+          "supervisor": {
+            "sensor_pid": 290837,
+            "restarts": 0,
+            "last_recovery_us": 0,
+            "alarm": 0,
+            "alarm_limit_us": 500000,
+            "watchdog_ms": 50,
+            "hang_kills": 0,
+            "last_hang_us": 0
+          },
+          "evidence": [
+            "hang-slogger2.kev"
+          ],
+          "notes": [],
+          "run": 1,
+          "seconds": 17
+        }
+      ]
+    },
+    {
+      "id": "hang-random",
+      "attack": "hang",
+      "params": {
+        "process": "random",
+        "ms": 3000
+      },
+      "contract_line": 22,
+      "verdict": "PASS",
+      "key": "0 of 41 deadlines missed while random was frozen 3000 ms; worst lateness 401 us",
+      "rule": "arm_ctl misses no deadline while random is stopped (alive, not answering)",
+      "runs": [
+        {
+          "verdict": "PASS",
+          "key": "0 of 41 deadlines missed while random was frozen 3000 ms; worst lateness 401 us",
+          "rule": "arm_ctl misses no deadline while random is stopped (alive, not answering)",
+          "numbers": {
+            "misses": 0,
+            "cycles": 41,
+            "worst_late_us": 401
+          },
+          "phases": [
+            {
+              "label": "start",
+              "from_ms": 2982.4,
+              "to_ms": 2987.2,
+              "cycles": 0,
+              "misses": 0,
+              "lateness_us": null,
+              "step_run_us": null,
+              "timer_late_us": null,
+              "hist": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "label": "baseline",
+              "from_ms": 2987.2,
+              "to_ms": 4997.8,
+              "cycles": 20,
+              "misses": 0,
+              "lateness_us": {
+                "min": 79,
+                "p50": 154,
+                "p99": 469,
+                "max": 469
+              },
+              "step_run_us": {
+                "min": 437,
+                "p50": 604,
+                "p99": 1783,
+                "max": 1783
+              },
+              "timer_late_us": {
+                "min": 0,
+                "p50": 78,
+                "p99": 1568,
+                "max": 1568
+              },
+              "hist": [
+                1,
+                15,
+                4,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "label": "hang",
+              "from_ms": 4997.8,
+              "to_ms": 9056.8,
+              "cycles": 41,
+              "misses": 0,
+              "lateness_us": {
+                "min": 70,
+                "p50": 150,
+                "p99": 401,
+                "max": 401
+              },
+              "step_run_us": {
+                "min": 450,
+                "p50": 712,
+                "p99": 1964,
+                "max": 1964
+              },
+              "timer_late_us": {
+                "min": 0,
+                "p50": 0,
+                "p99": 1504,
+                "max": 1504
+              },
+              "hist": [
+                2,
+                35,
+                4,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "label": "after",
+              "from_ms": 9056.8,
+              "to_ms": 11067.9,
+              "cycles": 20,
+              "misses": 0,
+              "lateness_us": {
+                "min": 89,
+                "p50": 134,
+                "p99": 583,
+                "max": 583
+              },
+              "step_run_us": {
+                "min": 438,
+                "p50": 664,
+                "p99": 1373,
+                "max": 1373
+              },
+              "timer_late_us": {
+                "min": 0,
+                "p50": 50,
+                "p99": 1283,
+                "max": 1283
+              },
+              "hist": [
+                3,
+                15,
+                1,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          ],
+          "trace": {
+            "cycles_per_sec": 3188984713,
+            "events": 120038,
+            "duration_ms": 15001.3,
+            "qnx": "QNX 8.0.0 2026/10/30-09:10:05EDT",
+            "cpus": 2,
+            "tracelogger": "tracelogger -w -F1 -F2 -s 15 -f /dev/shmem/hang-random.kev",
+            "buffers": 230,
+            "gaps": 0
+          },
+          "supervisor": {
+            "sensor_pid": 290837,
+            "restarts": 0,
+            "last_recovery_us": 0,
+            "alarm": 0,
+            "alarm_limit_us": 500000,
+            "watchdog_ms": 50,
+            "hang_kills": 0,
+            "last_hang_us": 0
+          },
+          "evidence": [
+            "hang-random.kev"
+          ],
+          "notes": [],
+          "run": 1,
+          "seconds": 16.5
+        }
+      ]
+    },
+    {
+      "id": "crash-random",
+      "attack": "crash",
+      "params": {
+        "process": "random",
+        "recover_ms": 1000
+      },
+      "contract_line": 23,
+      "verdict": "FAIL",
+      "key": "0 of 20 deadlines missed; no restart seen in the trace, limit 1000 ms",
+      "rule": "arm_ctl misses no deadline while random crashes (SIGSEGV), and random is running again within 1000 ms",
+      "runs": [
+        {
+          "verdict": "FAIL",
+          "key": "0 of 20 deadlines missed; no restart seen in the trace, limit 1000 ms",
+          "rule": "arm_ctl misses no deadline while random crashes (SIGSEGV), and random is running again within 1000 ms",
+          "numbers": {
+            "misses": 0,
+            "cycles": 20,
+            "restart_ms": null
+          },
+          "phases": [
+            {
+              "label": "start",
+              "from_ms": 2986.5,
+              "to_ms": 2993.1,
+              "cycles": 0,
+              "misses": 0,
+              "lateness_us": null,
+              "step_run_us": null,
+              "timer_late_us": null,
+              "hist": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "label": "baseline",
+              "from_ms": 2993.1,
+              "to_ms": 5011.5,
+              "cycles": 21,
+              "misses": 0,
+              "lateness_us": {
+                "min": 93,
+                "p50": 180,
+                "p99": 695,
+                "max": 695
+              },
+              "step_run_us": {
+                "min": 598,
+                "p50": 722,
+                "p99": 1387,
+                "max": 1387
+              },
+              "timer_late_us": {
+                "min": 0,
+                "p50": 0,
+                "p99": 78737,
+                "max": 78737
+              },
+              "hist": [
+                1,
+                17,
+                2,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "label": "crash",
+              "from_ms": 5011.5,
+              "to_ms": 7056.3,
+              "cycles": 20,
+              "misses": 0,
+              "lateness_us": {
+                "min": 117,
+                "p50": 158,
+                "p99": 459,
+                "max": 459
+              },
+              "step_run_us": {
+                "min": 417,
+                "p50": 771,
+                "p99": 2287,
+                "max": 2287
+              },
+              "timer_late_us": {
+                "min": 0,
+                "p50": 56,
+                "p99": 1287,
+                "max": 1287
+              },
+              "hist": [
+                0,
+                18,
+                2,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "label": "after",
+              "from_ms": 7056.3,
+              "to_ms": 9073.3,
+              "cycles": 20,
+              "misses": 0,
+              "lateness_us": {
+                "min": 116,
+                "p50": 166,
+                "p99": 369,
+                "max": 369
+              },
+              "step_run_us": {
+                "min": 516,
+                "p50": 644,
+                "p99": 963,
+                "max": 963
+              },
+              "timer_late_us": {
+                "min": 0,
+                "p50": 45,
+                "p99": 1150,
+                "max": 1150
+              },
+              "hist": [
+                0,
+                18,
+                2,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          ],
+          "trace": {
+            "cycles_per_sec": 3188984713,
+            "events": 102553,
+            "duration_ms": 13001,
+            "qnx": "QNX 8.0.0 2026/10/30-09:10:05EDT",
+            "cpus": 2,
+            "tracelogger": "tracelogger -w -F1 -F2 -s 13 -f /dev/shmem/crash-random.kev",
+            "buffers": 197,
+            "gaps": 0
+          },
+          "supervisor": {
+            "sensor_pid": 290837,
+            "restarts": 0,
+            "last_recovery_us": 0,
+            "alarm": 0,
+            "alarm_limit_us": 500000,
+            "watchdog_ms": 50,
+            "hang_kills": 0,
+            "last_hang_us": 0
+          },
+          "evidence": [
+            "crash-random.kev"
+          ],
+          "notes": [
+            "no core file: No such file or directory"
+          ],
+          "run": 1,
+          "seconds": 14.4
+        }
+      ]
+    },
+    {
+      "id": "crash-slogger2",
+      "attack": "crash",
+      "params": {
+        "process": "slogger2",
+        "recover_ms": 1000
+      },
+      "contract_line": 24,
+      "verdict": "FAIL",
+      "key": "0 of 21 deadlines missed; no restart seen in the trace, limit 1000 ms",
+      "rule": "arm_ctl misses no deadline while slogger2 crashes (SIGSEGV), and slogger2 is running again within 1000 ms",
+      "runs": [
+        {
+          "verdict": "FAIL",
+          "key": "0 of 21 deadlines missed; no restart seen in the trace, limit 1000 ms",
+          "rule": "arm_ctl misses no deadline while slogger2 crashes (SIGSEGV), and slogger2 is running again within 1000 ms",
+          "numbers": {
+            "misses": 0,
+            "cycles": 21,
+            "restart_ms": null
+          },
+          "phases": [
+            {
+              "label": "start",
+              "from_ms": 2978.4,
+              "to_ms": 2982.5,
+              "cycles": 0,
+              "misses": 0,
+              "lateness_us": null,
+              "step_run_us": null,
+              "timer_late_us": null,
+              "hist": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "label": "baseline",
+              "from_ms": 2982.5,
+              "to_ms": 5001.2,
+              "cycles": 20,
+              "misses": 0,
+              "lateness_us": {
+                "min": 94,
+                "p50": 145,
+                "p99": 354,
+                "max": 354
+              },
+              "step_run_us": {
+                "min": 440,
+                "p50": 621,
+                "p99": 1072,
+                "max": 1072
+              },
+              "timer_late_us": {
+                "min": 0,
+                "p50": 0,
+                "p99": 1251,
+                "max": 1251
+              },
+              "hist": [
+                1,
+                18,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "label": "crash",
+              "from_ms": 5001.2,
+              "to_ms": 7052.3,
+              "cycles": 21,
+              "misses": 0,
+              "lateness_us": {
+                "min": 97,
+                "p50": 175,
+                "p99": 1397,
+                "max": 1397
+              },
+              "step_run_us": {
+                "min": 429,
+                "p50": 705,
+                "p99": 1053,
+                "max": 1053
+              },
+              "timer_late_us": {
+                "min": 0,
+                "p50": 0,
+                "p99": 2142,
+                "max": 2142
+              },
+              "hist": [
+                1,
+                16,
+                3,
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "label": "after",
+              "from_ms": 7052.3,
+              "to_ms": 9071.9,
+              "cycles": 20,
+              "misses": 0,
+              "lateness_us": {
+                "min": 102,
+                "p50": 140,
+                "p99": 457,
+                "max": 457
+              },
+              "step_run_us": {
+                "min": 481,
+                "p50": 724,
+                "p99": 1013,
+                "max": 1013
+              },
+              "timer_late_us": {
+                "min": 0,
+                "p50": 16,
+                "p99": 1789,
+                "max": 1789
+              },
+              "hist": [
+                0,
+                19,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          ],
+          "trace": {
+            "cycles_per_sec": 3188984713,
+            "events": 113978,
+            "duration_ms": 12999.6,
+            "qnx": "QNX 8.0.0 2026/10/30-09:10:05EDT",
+            "cpus": 2,
+            "tracelogger": "tracelogger -w -F1 -F2 -s 13 -f /dev/shmem/crash-slogger2.kev",
+            "buffers": 217,
+            "gaps": 0
+          },
+          "supervisor": {
+            "sensor_pid": 290837,
+            "restarts": 0,
+            "last_recovery_us": 0,
+            "alarm": 0,
+            "alarm_limit_us": 500000,
+            "watchdog_ms": 50,
+            "hang_kills": 0,
+            "last_hang_us": 0
+          },
+          "evidence": [
+            "crash-slogger2.kev",
+            "crash-slogger2.core"
+          ],
+          "notes": [],
+          "run": 1,
+          "seconds": 15
+        }
+      ]
+    }
+  ],
+  "evidence_dir": "captures/g9"
+}

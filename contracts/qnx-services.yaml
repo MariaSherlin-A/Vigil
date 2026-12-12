@@ -1,0 +1,24 @@
+# Vigil contract: QNX's own system services in this image (services we did not write).
+# Results are IMAGE SETUP findings ("this image has no supervisor for X"), never "QNX is broken":
+# whether a service is restarted is decided by how an image is put together, not by the service.
+#
+# Not attacked, on purpose (each would cut Vigil off or leave the VM unrecoverable):
+#   io-sock          the network stack: Vigil's runner talks to the target through it
+#   devb-eide        the disk driver: the system partition lives behind it
+#   devc-ser8250     the serial console Vigil uses to boot and record
+vigil: 1
+target: qnx-services
+label: "SIMULATION robot-arm image, QEMU x86_64. Attacks on QNX system services; results describe this image's setup."
+
+# The arm loop keeps running while QNX services are attacked: it must keep its deadline.
+deadline:
+  process: arm_ctl
+  period_ms: 100
+
+runs: 1
+
+attacks:
+  - hang:  { process: slogger2, ms: 3000 }      # the system logger freezes (alive, not answering)
+  - hang:  { process: random, ms: 3000 }        # the random-number service freezes
+  - crash: { process: random, recover_ms: 1000 }     # is it started again?
+  - crash: { process: slogger2, recover_ms: 1000 }   # last: Vigil's own slog2 lines stop after this
