@@ -17,7 +17,7 @@
 #define VG_MAX_TRACE_S  120                 /* longest trace the agent will record     */
 #define VG_MAX_MS       60000               /* no attack may last longer than this     */
 #define VG_NAME_MAX     32                  /* process and type names, with the NUL    */
-#define VG_CMD_MAX      128                 /* one command line, with the NUL          */
+#define VG_CMD_MAX      256                 /* one command line, with the NUL          */
 #define VG_REPLY_MAX    1024                /* one result (a JSON object), with the NUL */
 #define VG_MAX_THREADS  16                  /* vg_storm burner threads                 */
 #define VG_DEV          "/dev/vigil"        /* the agent's resource manager            */

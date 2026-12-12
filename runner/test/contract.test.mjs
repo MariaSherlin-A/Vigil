@@ -87,3 +87,13 @@ attacks:
   assert.ok(errors.some((e) => /policy_check needs "policy"/.test(e.message)));
   assert.ok(errors.some((e) => /types must be a list of names/.test(e.message)));
 });
+
+test('escape reach maps server names and /dev paths to types; bad entries name the fix', async () => {
+  const { loadContract } = await import('../lib/contract.mjs');
+  const head = 'vigil: 1\ntarget: t\ndeadline: { process: brake_ctl, period_ms: 10 }\nuntrusted: { process: ivi, type: ivi_t }\npolicy: p.secpol\nattacks:\n';
+  const ok = loadContract(head + '  - escape: { command: brake, reach: { brake: brake_ctl_t, /dev/wheels: wheel_t } }\n', 'c.yaml');
+  assert.deepEqual(ok.errors, []);
+  assert.deepEqual(ok.contract.attacks[0].reach, { brake: 'brake_ctl_t', '/dev/wheels': 'wheel_t' });
+  const bad = loadContract(head + '  - escape: { reach: { "/dev/../x": wheel_t } }\n', 'c.yaml');
+  assert.ok(bad.errors.some((e) => /reach must map/.test(e.message) && e.fix));
+});

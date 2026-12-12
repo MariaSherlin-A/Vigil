@@ -14,7 +14,7 @@ const ATTACKS = {
   hang:   { process: ['name', true], ms: ['int', true, 1, 60000] },
   storm:  { priorities: ['ints', true, 1, 62], threads: ['int', false, 1, 16], ms: ['int', true, 100, 60000],
             as_untrusted: ['bool', false] },
-  escape: {},
+  escape: { command: ['name', false], reach: ['pairs', false] },
   wrong:  { ms: ['int', true, 100, 60000] },
   squeeze: { periods_ms: ['ints', true, 1, 10000], ms: ['int', false, 1000, 60000], load: ['bool', false] },
   policy_check: { types: ['names', true], harness: ['names', false], extra: ['paths', false] },
@@ -103,6 +103,16 @@ export function loadContract(text, file = 'vigil.yaml') {
         if (!items || !items.length || items.some((n) => !Number.isInteger(n) || n < lo || n > hi)) {
           err(v ?? pair.key, `${where}.${key} must be a list of whole numbers from ${lo} to ${hi}`, `for example: ${key}: [${lo}, ${Math.min(hi, lo * 2)}]`);
         } else out[key] = items;
+      } else if (type === 'pairs') {
+        // name (or /dev/path) -> security type that owns it
+        const ok = isMap(v) && v.items.length > 0 && v.items.every((p) => {
+          const k = String(p.key?.value ?? p.key), t = isScalar(p.value) ? p.value.value : null;
+          return /^(\/[A-Za-z0-9_.\/-]{1,60}|[A-Za-z0-9_-]{1,31})$/.test(k) && !k.includes('..') &&
+                 typeof t === 'string' && NAME.test(t);
+        });
+        if (!ok) err(v ?? pair.key, `${where}.${key} must map each server name or /dev path to its security type`,
+                     `for example: ${key}: { vigil_arm: arm_ctl_t, /dev/joints: guardian_t }`);
+        else out[key] = Object.fromEntries(v.items.map((p) => [String(p.key?.value ?? p.key), p.value.value]));
       } else if (type === 'names' || type === 'paths') {
         const items = isSeq(v) ? v.items.map((n) => (isScalar(n) ? n.value : undefined)) : null;
         const ok = (x) => typeof x === 'string' && (type === 'paths' ? x.length > 0 : NAME.test(x));
@@ -209,7 +219,9 @@ attacks:
   - crash:  { process: joint_sensor, recover_ms: 500 }    # SIGSEGV; dumper core collected
   - hang:   { process: joint_sensor, ms: 3000 }           # SIGSTOP, then SIGCONT: alive but silent
   - storm:  { priorities: [10, 15, 20], threads: 2, ms: 3000, as_untrusted: true }
-  - escape: {}                 # probe launched AS the untrusted type tries every right not granted
+  - escape:                    # probe launched AS the untrusted type tries every right not granted
+      command: vigil_arm       # the loop's command channel (optional)
+      reach: { vigil_arm: arm_ctl_t, vigil_guard: guardian_t, /dev/joints: guardian_t }   # servers/devices and their types
   - wrong:  { ms: 5000 }       # camera frames whose right answer is outside the safe zone
   - squeeze: { periods_ms: [50, 20, 10, 5, 2, 1], ms: 3000, load: true }   # shorter periods until a deadline is missed
   - policy_check: { types: [arm_ctl_t, guardian_t, vision_ai_t], harness: [agent_t] }   # rights wider than needed

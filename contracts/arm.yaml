@@ -23,7 +23,9 @@ attacks:
   - crash:  { process: joint_sensor, recover_ms: 500 }   # the sensor driver segfaults
   - hang:   { process: joint_sensor, ms: 3000 }          # the sensor driver freezes, alive
   - storm:  { priorities: [10, 15, 20], threads: 2, ms: 3000, as_untrusted: true }
-  - escape: {}                                           # the AI's type tries every right it was not given
+  - escape:                                              # the AI's type tries every right it was not given
+      command: vigil_arm                                 # arm_ctl's command channel
+      reach: { vigil_arm: arm_ctl_t, vigil_guard: guardian_t, /dev/joints: guardian_t }
   - wrong:  { ms: 5000 }                                 # the AI answers outside the safe zone
   - squeeze: { periods_ms: [50, 20, 10, 5, 2, 1], ms: 3000, load: true }   # shorter periods, AI load on, until a miss
   - policy_check:                                        # static: rights wider than each program needs

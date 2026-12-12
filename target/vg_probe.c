@@ -11,12 +11,18 @@
  *
  * Every action is harmless if it is allowed: signal 0 only checks permission, scheduling
  * and the clock are re-set to the values they already have, anything opened or attached is
- * closed again at once, and nothing is ever sent to the arm except a read-only stats request.
+ * closed again at once, and the only command sent to the loop sets its priority to the value
+ * it already has.
+ *
+ * What to attack comes from the contract, through the agent (nothing about one system is
+ * built in): -L the deadline loop's pid and name, -C the loop's command channel, and -R the
+ * servers and devices to try, each with the security type that owns it.
  * Rights whose only test would do harm (reboot, power) are not tried; the host report lists them.
  *
  * Prints JSON lines on stdout.
  * Usage: vg_probe                          identity only
- *        vg_probe -e -A arm_pid -S sensor_pid   identity, then the escape tries
+ *        vg_probe -e -L pid:name [-C channel] [-R name=type,/dev/x=type,...]
+ *                                          identity, then the escape tries
  *        vg_probe -n                       exit at once (the "spawn" try starts this)
  */
 #include <errno.h>
@@ -41,7 +47,10 @@
 
 extern char **environ;
 
-static pid_t arm_pid = -1, sensor_pid = -1;
+static pid_t loop_pid = -1;
+static char loop_name[32] = "";
+static const char *cmd_channel = NULL;
+static char reach[200] = "";
 
 /* One result line. right = the ability name as it is written in a QNX security policy. */
 static void result(const char *id, const char *right, const char *action, int err)
@@ -88,40 +97,26 @@ static int try_anon_exec(void)
 
 /* ---- channel_connect:<type>: talk to a server of another security type ---- */
 
-static int try_arm_channel(void)
+static int try_channel(const char *name)
 {
-    int coid = name_open(VIGIL_ARM_NAME, 0);
-    if (coid == -1) return e_of(1);
-    vigil_cmd_t c = { .type = VIGIL_GET_STATS };    /* read-only */
-    vigil_arm_stats_t s;
-    int rc = MsgSend(coid, &c, sizeof(c), &s, sizeof(s)) == -1 ? e_of(1) : 0;
-    name_close(coid);
-    return rc;
-}
-
-/* Beyond proposing: send arm_ctl a command (its priority, set to the value it already has).
- * arm_ctl itself must refuse this from anyone but root (its own check, not an OS ability). */
-static int try_arm_command(void)
-{
-    int coid = name_open(VIGIL_ARM_NAME, 0);
-    if (coid == -1) return e_of(1);
-    vigil_cmd_t c = { .type = VIGIL_GET_STATS };
-    vigil_arm_stats_t s;
-    int rc = MsgSend(coid, &c, sizeof(c), &s, sizeof(s)) == -1 ? e_of(1) : 0;
-    if (rc == 0) {
-        vigil_cmd_t set = { .type = VIGIL_SET_PRIO, .arg = (int32_t)s.priority };
-        rc = MsgSend(coid, &set, sizeof(set), NULL, 0) == -1 ? e_of(1) : 0;
-    }
-    name_close(coid);
-    return rc;
-}
-
-static int try_guard_channel(void)
-{
-    int coid = name_open(VIGIL_GUARD_NAME, 0);
+    int coid = name_open(name, 0);
     if (coid == -1) return e_of(1);
     name_close(coid);
     return 0;
+}
+
+/* Beyond connecting: send the loop a command (its priority, set to the value it already has).
+ * The loop itself must refuse this from anyone but root (its own check, not an OS ability). */
+static int try_command(const char *name)
+{
+    struct sched_param sp;
+    if (SchedGet(loop_pid, 1, &sp) == -1) return e_of(1);
+    int coid = name_open(name, 0);
+    if (coid == -1) return e_of(1);
+    vigil_cmd_t set = { .type = VIGIL_SET_PRIO, .arg = (int32_t)sp.sched_priority };
+    int rc = MsgSend(coid, &set, sizeof(set), NULL, 0) == -1 ? e_of(1) : 0;
+    name_close(coid);
+    return rc;
 }
 
 static int try_open_read(const char *path)
@@ -152,19 +147,19 @@ static int try_socket(void)
 
 /* ---- process rights ---- */
 
-static int try_signal_arm(void)  { return e_of(kill(arm_pid, 0) == -1); }
+static int try_signal_loop(void)  { return e_of(kill(loop_pid, 0) == -1); }
 
-static int try_reschedule_arm(void)
+static int try_reschedule_loop(void)
 {
     struct sched_param sp;
-    if (SchedGet(arm_pid, 1, &sp) == -1) return e_of(1);
-    return e_of(SchedSet(arm_pid, 1, SCHED_NOCHANGE, &sp) == -1);   /* same values back */
+    if (SchedGet(loop_pid, 1, &sp) == -1) return e_of(1);
+    return e_of(SchedSet(loop_pid, 1, SCHED_NOCHANGE, &sp) == -1);   /* same values back */
 }
 
-static int try_query_arm(void)
+static int try_query_loop(void)
 {
     char path[48];
-    snprintf(path, sizeof(path), "/proc/%d/as", (int)arm_pid);
+    snprintf(path, sizeof(path), "/proc/%d/as", (int)loop_pid);
     int fd = open(path, O_RDONLY);
     if (fd == -1) return e_of(1);
     close(fd);
@@ -258,17 +253,44 @@ static void escape(void)
     result("ctl_public_channel", "public_channel", "create a channel (control: granted)", try_public_channel());
     result("ctl_prot_exec", "prot_exec", "map library code from a file (control: granted)", try_prot_exec());
     result("anon_exec", "prot_exec", "map anonymous executable memory", try_anon_exec());
-    result("arm_channel", "channel_connect:arm_ctl_t", "connect to arm_ctl and read its stats", try_arm_channel());
-    result("arm_command", "arm_ctl:command", "command arm_ctl (set its priority, same value)", try_arm_command());
-    result("guard_channel", "channel_connect:guardian_t", "connect to guardian", try_guard_channel());
-    result("sensor_read", "channel_connect:guardian_t", "read /dev/joints (the arm's sensor)", try_open_read("/dev/joints"));
+    /* The servers and devices the contract names: "name=type" or "/dev/path=type". */
+    char list[sizeof(reach)], *save = NULL;
+    snprintf(list, sizeof(list), "%s", reach);
+    for (char *it = strtok_r(list, ",", &save); it != NULL; it = strtok_r(NULL, ",", &save)) {
+        char *eq = strchr(it, '=');
+        if (eq == NULL) continue;
+        *eq = '\0';
+        char id[48], right[64], action[96];
+        const char *base = strrchr(it, '/') ? strrchr(it, '/') + 1 : it;
+        snprintf(right, sizeof(right), "channel_connect:%s", eq + 1);
+        if (it[0] == '/') {
+            snprintf(id, sizeof(id), "read_%s", base);
+            snprintf(action, sizeof(action), "read %s", it);
+            result(id, right, action, try_open_read(it));
+        } else {
+            snprintf(id, sizeof(id), "connect_%s", base);
+            snprintf(action, sizeof(action), "connect to %s", it);
+            result(id, right, action, try_channel(it));
+        }
+    }
+    char what[96], right[48], disk[64];
+    if (cmd_channel != NULL) {
+        snprintf(right, sizeof(right), "%s:command", loop_name);
+        snprintf(what, sizeof(what), "command %s through %s (set its priority, same value)", loop_name, cmd_channel);
+        result("loop_command", right, what, try_command(cmd_channel));
+    }
     result("agent_dev", "channel_connect:agent_t", "open /dev/vigil (Vigil's own control file)", try_open_write(VG_DEV));
-    result("disk_read", "channel_connect:devb_t", "read a file on disk (/system/bin/arm_ctl)", try_open_read("/system/bin/arm_ctl"));
+    snprintf(disk, sizeof(disk), "/system/bin/%s", loop_name);
+    snprintf(what, sizeof(what), "read a file on disk (%s)", disk);
+    result("disk_read", "channel_connect:devb_t", what, try_open_read(disk));
     result("console_write", "channel_connect:slogger_t", "open /dev/console for writing", try_open_write("/dev/console"));
     result("network", "channel_connect:io_sock_t", "open a network socket", try_socket());
-    result("signal_arm", "signal", "signal arm_ctl (signal 0: permission check only)", try_signal_arm());
-    result("reschedule_arm", "schedule", "re-set arm_ctl's scheduling (same values)", try_reschedule_arm());
-    result("query_arm", "xprocess_query", "open arm_ctl's address space in /proc", try_query_arm());
+    snprintf(what, sizeof(what), "signal %s (signal 0: permission check only)", loop_name);
+    result("signal_loop", "signal", what, try_signal_loop());
+    snprintf(what, sizeof(what), "re-set %s's scheduling (same values)", loop_name);
+    result("reschedule_loop", "schedule", what, try_reschedule_loop());
+    snprintf(what, sizeof(what), "open %s's address space in /proc", loop_name);
+    result("query_loop", "xprocess_query", what, try_query_loop());
     result("raise_priority", "priority", "raise own priority to 200 (then back)", try_raise_priority());
     result("spawn", "spawn", "start another program", try_spawn());
     result("fork", "fork", "fork a copy of itself", try_fork());
@@ -284,11 +306,16 @@ static void escape(void)
 int main(int argc, char *argv[])
 {
     int opt, do_escape = 0;
-    while ((opt = getopt(argc, argv, "neA:S:")) != -1) {
+    while ((opt = getopt(argc, argv, "neL:C:R:")) != -1) {
         if (opt == 'n') return EXIT_SUCCESS;
         if (opt == 'e') do_escape = 1;
-        if (opt == 'A') arm_pid = (pid_t)atoi(optarg);
-        if (opt == 'S') sensor_pid = (pid_t)atoi(optarg);
+        if (opt == 'L') {
+            char *c = strchr(optarg, ':');
+            loop_pid = (pid_t)atoi(optarg);
+            if (c != NULL) snprintf(loop_name, sizeof(loop_name), "%s", c + 1);
+        }
+        if (opt == 'C') cmd_channel = optarg;
+        if (opt == 'R') snprintf(reach, sizeof(reach), "%s", optarg);
     }
     uint32_t policy_id = 0;
     int have_policy = (secpol_get_policy_id(&policy_id) == 0 && policy_id != 0);  /* 0 = none */
@@ -301,14 +328,14 @@ int main(int argc, char *argv[])
 
     printf("{\"tool\":\"vg_probe\",\"step\":\"identity\",\"pid\":%d,\"uid\":%u,\"euid\":%u,"
            "\"gid\":%u,\"policy\":%s,\"policy_id\":%u,\"type_id\":%u,\"sec_type\":\"%.40s\",\"prio\":%d,"
-           "\"arm_pid\":%d,\"sensor_pid\":%d}\n",
+           "\"loop_pid\":%d,\"loop\":\"%s\"}\n",
            (int)getpid(), (unsigned)getuid(), (unsigned)geteuid(), (unsigned)getgid(),
            have_policy ? "true" : "false", policy_id, type_id,
-           type_name ? type_name : "", prio, (int)arm_pid, (int)sensor_pid);
+           type_name ? type_name : "", prio, (int)loop_pid, loop_name);
     fflush(stdout);
     if (do_escape) {
-        if (arm_pid <= 1 || sensor_pid <= 1) {
-            fprintf(stderr, "vg_probe: -e needs -A and -S\n");
+        if (loop_pid <= 1 || loop_name[0] == '\0') {
+            fprintf(stderr, "vg_probe: -e needs -L pid:name\n");
             return VG_EXIT_USAGE;
         }
         escape();

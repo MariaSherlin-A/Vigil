@@ -251,6 +251,49 @@ static int options(char **tok, int n, int from, const char **type, long *uid)
     return 1;
 }
 
+/* "name=type,/dev/path=type,...": the servers and devices an escape test tries to reach. */
+static int ok_reach(const char *s)
+{
+    size_t n = strlen(s);
+    if (n == 0 || n >= 200 || strstr(s, "..") != NULL || strchr(s, '=') == NULL) {
+        return 0;
+    }
+    for (size_t i = 0; i < n; i++) {
+        if (!isalnum((unsigned char)s[i]) && strchr("_-./=,", s[i]) == NULL) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+/* escape [as T] [uid N] loop P [cmd C] [reach SPEC] */
+static int escape_options(char **tok, int n, const char **type, long *uid, const char **loop,
+                          const char **chan, const char **reach)
+{
+    *type = *loop = *chan = *reach = NULL;
+    *uid = 0;
+    for (int i = 1; i < n; i += 2) {
+        if (i + 1 >= n) {
+            return 0;
+        }
+        const char *k = tok[i], *v = tok[i + 1];
+        if (strcmp(k, "as") == 0 && ok_name(v)) {
+            *type = v;
+        } else if (strcmp(k, "uid") == 0 && num(v, 1, 65535, uid)) {
+            continue;
+        } else if (strcmp(k, "loop") == 0 && ok_name(v)) {
+            *loop = v;
+        } else if (strcmp(k, "cmd") == 0 && ok_name(v)) {
+            *chan = v;
+        } else if (strcmp(k, "reach") == 0 && ok_reach(v)) {
+            *reach = v;
+        } else {
+            return 0;
+        }
+    }
+    return *loop != NULL;
+}
+
 static void event_into(char *out, size_t len, const char *what, int err)
 {
     snprintf(out, len,
@@ -279,12 +322,12 @@ static void env_into(char *out, size_t len)
 /* Run one command line; one JSON result goes into out. Caller holds g_lock. */
 static void run_command(const char *line, char *out, size_t len, int origin)
 {
-    char buf[VG_CMD_MAX], *tok[10], *save = NULL;
+    char buf[VG_CMD_MAX], *tok[16], *save = NULL;
     int n = 0;
     long a, b, c, uid;
-    const char *type;
+    const char *type, *loop, *chan, *reach;
     snprintf(buf, sizeof(buf), "%s", line);
-    for (char *t = strtok_r(buf, " \t", &save); t != NULL && n < 10; t = strtok_r(NULL, " \t", &save)) {
+    for (char *t = strtok_r(buf, " \t", &save); t != NULL && n < 16; t = strtok_r(NULL, " \t", &save)) {
         tok[n++] = t;
     }
     if (n == 0) {
@@ -315,8 +358,8 @@ static void run_command(const char *line, char *out, size_t len, int origin)
         (void)atk_storm(a, b, c, type, uid, origin, out, len);
     } else if (strcmp(tok[0], "probe") == 0 && options(tok, n, 1, &type, &uid)) {
         (void)atk_probe(type, uid, origin, out, len);
-    } else if (strcmp(tok[0], "escape") == 0 && options(tok, n, 1, &type, &uid)) {
-        (void)atk_escape(type, uid, origin, out, len);
+    } else if (strcmp(tok[0], "escape") == 0 && escape_options(tok, n, &type, &uid, &loop, &chan, &reach)) {
+        (void)atk_escape(type, uid, loop, chan, reach, origin, out, len);
     } else if ((n == 3 || n == 4) && strcmp(tok[0], "trace") == 0 &&
                num(tok[1], 1, VG_MAX_TRACE_S, &a) && ok_name(tok[2]) &&
                (n == 3 || strcmp(tok[3], "full") == 0)) {
@@ -433,9 +476,10 @@ static void on_quit(int sig)
 /* Collect bytes into lines; a line that is too long is thrown away. */
 static void read_commands(void)
 {
-    static char buf[128];
+    static char buf[VG_CMD_MAX];
     static size_t used;
-    char in[128];
+    static int too_long;            /* drop the rest of an over-long line, never run its tail */
+    char in[256];
     ssize_t n = recv(client, in, sizeof(in), 0);
     if (n <= 0) {
         drop_client();
@@ -446,12 +490,21 @@ static void read_commands(void)
         if (in[i] == '\n') {
             buf[used] = '\0';
             used = 0;
-            command(buf);
-        } else if (in[i] != '\r') {
+            if (too_long) {
+                too_long = 0;
+                char out[160];
+                event_into(out, sizeof(out), "command too long", E2BIG);
+                put_line(out);
+            } else {
+                command(buf);
+            }
+        } else if (in[i] != '\r' && !too_long) {
             if (used >= sizeof(buf) - 1) {
                 used = 0;
+                too_long = 1;
+            } else {
+                buf[used++] = in[i];
             }
-            buf[used++] = in[i];
         }
     }
 }

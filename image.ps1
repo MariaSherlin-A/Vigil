@@ -1,12 +1,13 @@
 # Vigil: build the QNX 8.0 x86_64 QEMU image with our programs started at boot.
-# Usage: .\image.ps1 [-SecPol no|open|secure] [-Policy path] [-Vm vm]
-param([string]$SecPol = 'no', [string]$Policy = 'none', [string]$Vm = 'vm',
+# Usage: .\image.ps1 [-SecPol no|open|secure] [-Policy path] [-Vm vm] [-Snippets image\snippets]
+# -Snippets: the folder with post_start.custom / system_files.custom (one per target system).
+param([string]$SecPol = 'no', [string]$Policy = 'none', [string]$Vm = 'vm', [string]$Snippets = 'image\snippets',
       [string]$Sdp = $(if ($env:QNX_SDP) { $env:QNX_SDP } else { 'D:\qnx800' }))
 if (Get-Process qemu-system-x86_64 -ErrorAction SilentlyContinue) { Write-Host 'QEMU is running and holds the image open: stop it first.'; exit 1 }
 $dir = Join-Path $PSScriptRoot $Vm
 New-Item -ItemType Directory -Force "$dir\local\snippets" | Out-Null
 $build = ("$PSScriptRoot\build").Replace('\', '/')
-foreach ($f in Get-ChildItem "$PSScriptRoot\image\snippets") {
+foreach ($f in Get-ChildItem (Join-Path $PSScriptRoot $Snippets)) {
   $text = (Get-Content $f.FullName -Raw).Replace('@BUILD@', $build).Replace("`r", '')
   [IO.File]::WriteAllText("$dir\local\snippets\$($f.Name)", $text)   # no BOM, LF endings
 }

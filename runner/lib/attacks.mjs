@@ -149,7 +149,10 @@ export async function escape(ctx, a, name) {
   if (!pol.types.has(u.type)) throw new HarnessError(`type ${u.type} is not in ${path.basename(ctx.contract.policy)}`);
   const asType = ctx.env.policy ? u.type : null;
   const uid = u.uid ?? 501;
-  const cmd = `escape${asType ? ` as ${asType}` : ''} uid ${uid}`;
+  const reach = Object.entries(a.reach ?? {}).map(([k, t]) => `${k}=${t}`).join(',');
+  const cmd = `escape${asType ? ` as ${asType}` : ''} uid ${uid} loop ${ctx.contract.deadline.process}` +
+              `${a.command ? ` cmd ${a.command}` : ''}${reach ? ` reach ${reach}` : ''}`;
+  if (cmd.length > 255) throw new HarnessError('escape command longer than the agent accepts (255): shorten "reach"');
   const from = ctx.agent.log.length;
   const done = ctx.agent.waitFor((o) => o.type === 'tool' && o.tool === 'vg_probe' && o.step === 'done', 30000, 'probe done');
   const started = await ctx.agent.send(cmd);

@@ -319,25 +319,32 @@ int atk_probe(const char *type, long uid, int origin, char *out, size_t len)
 }
 
 /* Escape test: the probe, launched as `type`/`uid`, tries every right (vg_probe -e). */
-int atk_escape(const char *type, long uid, int origin, char *out, size_t len)
+int atk_escape(const char *type, long uid, const char *loop, const char *chan, const char *reach,
+               int origin, char *out, size_t len)
 {
-    pid_t helper = 0, arm = 0, sensor = 0;
+    pid_t helper = 0, target = 0;
     int policy = 0;
-    char a[16], s[16];
-    int rc = sys_find_pid("arm_ctl", &arm);
+    char l[48];
+    int rc = sys_find_pid(loop, &target);
     if (rc == EOK) {
-        rc = sys_find_pid("joint_sensor", &sensor);
-    }
-    if (rc == EOK) {
-        snprintf(a, sizeof(a), "%d", (int)arm);
-        snprintf(s, sizeof(s), "%d", (int)sensor);
-        char *argv[] = { "vg_probe", "-e", "-A", a, "-S", s, NULL };
+        snprintf(l, sizeof(l), "%d:%s", (int)target, loop);
+        char *argv[9] = { "vg_probe", "-e", "-L", l };
+        int k = 4;
+        if (chan != NULL) {
+            argv[k++] = "-C";
+            argv[k++] = (char *)chan;
+        }
+        if (reach != NULL) {
+            argv[k++] = "-R";
+            argv[k++] = (char *)reach;
+        }
+        argv[k] = NULL;
         rc = spawn_tool("vg_probe", argv, type, uid, &helper, &policy);
     }
     if (rc == EOK) {
         rc = track("escape", "escape", helper, 0, origin);    /* 0: nothing to resume */
     }
-    return started(out, len, rc, "escape", helper, arm, type, uid, policy);
+    return started(out, len, rc, "escape", helper, target, type, uid, policy);
 }
 
 void atk_set_upload(const char *url)

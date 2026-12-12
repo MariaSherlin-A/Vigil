@@ -38,7 +38,7 @@ let code = 2;
 try {
   await agent.connect();
   await agent.send('quiet on');
-  const cmd = `escape${type ? ` as ${type}` : ''} uid ${uid}`;
+  const cmd = `escape${type ? ` as ${type}` : ''} uid ${uid} loop arm_ctl cmd vigil_arm reach vigil_arm=arm_ctl_t,vigil_guard=guardian_t,/dev/joints=guardian_t`;
   const done = agent.waitFor((o) => o.type === 'tool' && o.tool === 'vg_probe' && o.step === 'done', 30000, 'probe done');
   const started = await agent.send(cmd);
   if (!started.ok) throw new HarnessError(`"${cmd}" refused by the agent: ${started.err}`);
