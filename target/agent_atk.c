@@ -360,7 +360,9 @@ int atk_trace(long seconds, const char *name, int full, int origin, char *out, s
     pid_t helper = 0;
     int policy = 0;
     snprintf(what, sizeof(what), "trace %ld %s", seconds, name);
-    snprintf(file, sizeof(file), "/tmp/%s.kev", name);
+    /* In RAM (/dev/shmem), not /tmp on disk: writing the trace through the disk driver
+     * preempted a 10 ms loop for ~3 ms (the brake target, G8). On a 100 ms loop it hid. */
+    snprintf(file, sizeof(file), "/dev/shmem/%s.kev", name);
     snprintf(secs, sizeof(secs), "%ld", seconds);
     for (int i = 0; i < ATK_MAX; i++) {
         if (atks[i].used && strcmp(atks[i].kind, "trace") == 0) {
@@ -507,7 +509,7 @@ void atk_reap(void (*emit)(const char *line))
             if (strcmp(a->kind, "trace") == 0 && code == 0) {
                 start_upload(a, emit);
             } else if (strcmp(a->kind, "upload") == 0 && code == 0 && a->file[0] != '\0') {
-                (void)unlink(a->file);          /* uploaded: free the target's /tmp */
+                (void)unlink(a->file);          /* uploaded: free the RAM it used */
             }
         }
     }
