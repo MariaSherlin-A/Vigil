@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseTrace, findPid } from '../lib/kev.mjs';
-import { collect, stepRecords, summarize, timerEras } from '../lib/steps.mjs';
+import { collect, stepRecords, summarize } from '../lib/steps.mjs';
 import { marks } from '../lib/measure.mjs';
 
 // 1 tick = 1 cycle per us, so times below read directly as microseconds.
@@ -27,6 +27,9 @@ function step(t, workUs = 300) {
     ev(t + workUs, 'THREAD', 'THRECEIVE', `pid:${ARM} tid:1 priority:12 policy:1`),
   ];
 }
+// A timer expiry that delivers the loop's pulse (queued if the thread is busy).
+const fire = (t) => [ev(t, 'SYSTEM', 'TIMER', `pid:${ARM} tid:0 timer_id:0 flags:0x00000011`),
+                     ev(t + 5, 'COMM', 'SND_PULSE_EXE', `scoid:0x00010001 pid:${ARM}`)];
 function trace(lines) { return HEADER + [time(1), ...proc(2, ARM, 'arm_ctl'), ...lines].join('\n') + '\n'; }
 function measure(text) {
   const { events } = parseTrace(text);
@@ -61,8 +64,13 @@ test('the low 32 bits wrap: events after the wrap get the next high word', () =>
 test('a skipped period is a miss', () => {
   const lines = [...step(1000 + P), ...step(1000 + 2 * P)];
   // period 3 fires but the thread never gets a step for it; period 4 runs late, 30 ms after its expiry
-  lines.push(ev(1000 + 3 * P, 'SYSTEM', 'TIMER', `pid:${ARM} tid:0 timer_id:0 flags:0x00000011`));
+  // period 3 fires but its step only runs at period 4 + 30 ms (the thread was held); the queued
+  // pulse for period 4 is taken straight after. Expiry 3's step ends 130 ms after it: a miss.
+  lines.push(...fire(1000 + 3 * P));
   lines.push(...step(1000 + 4 * P).map((l, i) => (i >= 2 ? l.replace(/^t:0x([0-9a-f]+)/, (m, h) => `t:${hex(parseInt(h, 16) + 30000)}`) : l)));
+  const t5 = 1000 + 4 * P + 30400;
+  lines.push(ev(t5, 'COMM', 'REC_PULSE', `scoid:0x00010001 pid:${ARM}`), ev(t5 + 300, 'THREAD', 'THRECEIVE', `pid:${ARM} tid:1 priority:12 policy:1`));
+  lines.push(...fire(1000 + 5 * P));                          // a later expiry, so 4 is not the last
   const { s } = measure(trace(lines));
   assert.equal(s.misses, 1);
   assert.equal(s.cycles, 4);
@@ -83,8 +91,7 @@ test('a step that runs straight on into a queued pulse ends there (G3 hang)', ()
   const t = 1000 + P;
   const lines = [
     ...step(t).slice(0, 5),                                   // received the pulse, sent to the driver
-    ev(t + 2 * P, 'SYSTEM', 'TIMER', `pid:${ARM} tid:0 timer_id:0 flags:0x00000011`),
-    ev(t + 3 * P, 'SYSTEM', 'TIMER', `pid:${ARM} tid:0 timer_id:0 flags:0x00000011`),
+    ...fire(t + P), ...fire(t + 2 * P),
     ev(t + 250000, 'COMM', 'REC_PULSE', `scoid:0x00010001 pid:${ARM}`),   // next pulse at once
     ev(t + 250100, 'THREAD', 'THRECEIVE', `pid:${ARM} tid:1 priority:12 policy:1`),
   ];
@@ -109,12 +116,6 @@ test('preempted before doing anything: the step starts when the thread runs agai
   ];
   const { c } = measure(trace(lines));
   assert.equal(c.steps[0].resume, BigInt(1 + t + 40000 - 1));
-});
-
-test('timer eras split only on the program\'s own timer_settime calls (G3)', () => {
-  const fires = [100n, 200n, 315n, 400n, 500n];               // jitter, no re-arm
-  assert.equal(timerEras(fires, 100n).length, 1);
-  assert.equal(timerEras(fires, 100n, [350n]).length, 2);
 });
 
 test('a mark whose label is a multiple of 4 bytes is decoded from its data words (G3)', () => {
@@ -152,4 +153,21 @@ test('a time-limit expiry (TIMER with no pulse) is not a tick (G8)', () => {
   assert.equal(c.fires.length, 12);
   assert.equal(s.misses, 0);
   assert.equal(s.lateness_us.max < 1000, true, `lateness ${s.lateness_us.max}`);
+});
+
+// Timer jitter under load: a 15.2 ms gap then a 4.8 ms gap is two periods, not three (G8 storm).
+test('a jittery timer is numbered against the fitted period, not gap by gap (G8)', () => {
+  const p = 10000, lines = [];
+  let t = 1000;
+  for (let i = 1; i <= 300; i++) {
+    t = 1000 + i * p + (i === 150 ? 5200 : 0) + (i % 7 === 0 ? 1800 : 0) - (i % 11 === 0 ? 1500 : 0);
+    lines.push(...step(t, 300));
+  }
+  const { events } = parseTrace(trace(lines));
+  const pid = findPid(events, 'arm_ctl')[0];
+  const c = collect(events, pid, 1000000);
+  const { recs } = stepRecords(c.steps, c.fires, 10000n, 1, c.settimes);
+  const s = summarize(recs, 0n, 1n << 62n);
+  assert.equal(s.cycles, 300);
+  assert.equal(s.misses, 0);
 });

@@ -10,7 +10,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseTrace, findPid } from './kev.mjs';
-import { collect, stepRecords, summarize, phaseJumps } from './steps.mjs';
+import { collect, stepRecords, summarize } from './steps.mjs';
 
 export const MARK_CODE = 86;       // VG_MARK_CODE in target/vg_tools.h
 
@@ -80,7 +80,7 @@ export function measureText(text, { process: name, period_us }) {
   if (pids.length === 0) throw new Error(`process "${name}" is not in the trace`);
   const pid = pids[0];
   const c = collect(events, pid, Number(cps));
-  const { eras, recs, periods_us } = stepRecords(c.steps, c.fires, P, cyclesPerUs, c.settimes);
+  const { recs, periods_us, unpaired_steps } = stepRecords(c.steps, c.fires, P, cyclesPerUs);
   const t0 = events[0].t;
   const tEnd = events[events.length - 1].t;
   const ms = (t) => Math.round(Number(t - t0) / cyclesPerUs / 100) / 10;
@@ -99,9 +99,8 @@ export function measureText(text, { process: name, period_us }) {
              cpus: Number(header.TRACE_CPU_NUM), tracelogger: header.TRACE_TRACELOGGER_ARGS,
              ...bufferGaps(text) },
     target: { process: name, pid, period_us, pids_found: pids.length, timer_fires: c.fires.length,
-              steps: c.steps.length, timer_eras: eras, timer_period_us: periods_us,
-              timer_rearm_evidence: c.settimes.length > 0 ? 'timer_settime calls' : 'none in trace (one era assumed)',
-              off_grid_expiries: phaseJumps(c.fires, P) },
+              steps: c.steps.length, timer_period_us: periods_us, unpaired_steps,
+              rule: 'each timer expiry starts one step, which must end within one period of that expiry' },
     marks: mk.map((m) => ({ label: m.label, at_ms: ms(m.t) })),
     phases,
     _recs: recs, _events: events, _pid: pid,

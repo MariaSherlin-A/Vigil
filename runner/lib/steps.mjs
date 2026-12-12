@@ -125,113 +125,47 @@ export function evaluate(steps, base, periodCyc, cyclesPerUs, from, to) {
   return r;
 }
 
-// The grid for one era: the timer's real period and the base. The period is fitted to the
-// expiries (least squares over their period numbers), because an emulated timer can run a
-// little off its nominal period: 10.013 ms instead of 10 on the brake target, which against a
-// fixed 10 ms grid added up to 27 ms in 21 s and turned on-time steps into "misses" (G8).
-// A fit more than 1 % off the nominal period is not trusted; the nominal one is used.
-// The base is the earliest phase on that grid, so a late timer expiry itself still counts.
-export function gridFromFires(fires, periodCyc, from, to) {
-  const inWin = fires.filter((t) => t >= from && t < to);
-  if (inWin.length === 0) return null;
-  const first = inWin[0];
-  // Period numbers from the gap to the previous expiry (not from the first one): with a slow
-  // timer the total drift passes half a period and a fixed grid would number expiries wrong.
-  const k = [0];
-  for (let i = 1; i < inWin.length; i++) {
-    k.push(k[i - 1] + Math.max(1, Number((inWin[i] - inWin[i - 1] + periodCyc / 2n) / periodCyc)));
-  }
-  const y = inWin.map((t) => Number(t - first));
-  let P = periodCyc;
-  if (inWin.length >= 10) {
-    const n = k.length, mk = k.reduce((a, b) => a + b, 0) / n, my = y.reduce((a, b) => a + b, 0) / n;
-    let num = 0, den = 0;
-    for (let i = 0; i < n; i++) { num += (k[i] - mk) * (y[i] - my); den += (k[i] - mk) ** 2; }
-    const fit = den > 0 ? num / den : Number(periodCyc);
-    if (Math.abs(fit - Number(periodCyc)) / Number(periodCyc) < 0.01) P = BigInt(Math.round(fit));
-  }
-  let best = null;
-  inWin.forEach((t, i) => {
-    const phase = t - BigInt(k[i]) * P;
-    if (best === null || phase < best) best = phase;
-  });
-  return { base: best - P, period: P };   // step 1 is due one period after the base
-}
-
-// Kept for callers that want only the base on the nominal grid.
-export function baseFromFires(fires, periodCyc, from, to) {
-  const g = gridFromFires(fires, periodCyc, from, to);
-  return g === null ? null : g.base;
-}
-
 export function percentile(sorted, p) {
   if (sorted.length === 0) return null;
   const i = Math.min(sorted.length - 1, Math.ceil((p / 100) * sorted.length) - 1);
   return sorted[Math.max(0, i)];
 }
 
-// Split the timer expiries into eras: a new era starts where the program re-armed its timer,
-// shown by its own timer_settime calls (KER_CALL, only in a full trace). Guessing re-arms from
-// the expiry times alone was tried and failed: under QEMU, expiries jitter by tens of ms and two
-// different rules both split runs that had no re-arm (G3). Without kernel calls the whole trace
-// is one era; phaseJumps() reports expiries that look like a re-arm, as a warning only.
-export function timerEras(fires, P, settimes = []) {
-  if (fires.length === 0) return [];
-  const eras = [{ start: fires[0], fires: [] }];
-  let si = 0;
-  while (si < settimes.length && settimes[si] <= fires[0]) si++;
-  for (const f of fires) {
-    if (si < settimes.length && f > settimes[si]) {
-      eras.push({ start: f, fires: [] });
-      while (si < settimes.length && settimes[si] < f) si++;
+// One record per timer expiry (G8 rule). Each expiry of the loop's timer starts one step,
+// in order (QNX queues the pulses); that step must END within one period of ITS expiry.
+// An expiry whose step ends later, or never runs, is a miss. No global grid: an emulated
+// timer drifts (10.013 ms for 10) and jitters by milliseconds under load, and every grid we
+// fitted to it either hid misses or invented them on a 10 ms loop (brake target, G8). How
+// late the timer itself fired is kept apart (tick_late_us), never folded in or dropped.
+//   { t: expiry, start, late_us: start - expiry, end_late, run_us, tick_late_us, skipped: 0 }
+export function stepRecords(steps, fires, P, cyclesPerUs) {
+  const recs = [];
+  const us = (c) => Number(c) / cyclesPerUs;
+  const starts = steps.map((s) => s.resume ?? s.start);
+  // Steps already running when the trace began, without their expiry in it, are dropped.
+  let j = 0;
+  while (j < steps.length && fires.length && starts[j] < fires[0]) j++;
+  for (let i = 0; i < fires.length; i++) {
+    const f = fires[i];
+    const tick = i > 0 ? Math.max(0, Math.round(us(f - fires[i - 1] - P))) : 0;
+    const due = f + P;
+    if (j < steps.length) {
+      const s = steps[j];
+      recs.push({ t: f, start: starts[j], skipped: 0, late_us: Math.max(0, Math.floor(us(starts[j] - f))),
+                  end_late: s.end === null || s.end > due, run_us: s.end !== null ? us(s.end - s.start) : null,
+                  tick_late_us: tick });
+      j++;
+    } else if (i < fires.length - 1) {
+      // No step for this expiry although a later one fired: a miss. (The last expiry of the
+      // trace may simply have its step after the trace ended: not counted.)
+      recs.push({ t: f, start: null, skipped: 1, late_us: Math.floor(us(fires[fires.length - 1] - f)),
+                  end_late: false, run_us: null, tick_late_us: tick });
     }
-    eras[eras.length - 1].fires.push(f);
   }
-  return eras.filter((e) => e.fires.length > 0);
-}
-
-// Expiries more than a quarter period off the grid of the first one (a re-arm, or heavy jitter).
-export function phaseJumps(fires, P) {
-  if (fires.length === 0) return 0;
-  let n = 0;
-  for (const f of fires) {
-    const r = (f - fires[0]) % P;
-    const off = r > P / 2n ? P - r : r;
-    if (off > P / 4n) n++;
-  }
-  return n;
-}
-
-// One record per step that counted (arm_ctl's rule, generic base per era):
-//   { t, skipped, late_us, end_late }  - t is when the step started (resume time if preempted
-//   before it did anything). skipped periods and a late finish are misses.
-export function stepRecords(steps, fires, P0, cyclesPerUs, settimes = []) {
-  const eras = timerEras(fires, P0, settimes);
-  const recs = [], periods = [];
-  eras.forEach((era, i) => {
-    const end = i + 1 < eras.length ? eras[i + 1].start : null;
-    const g = gridFromFires(era.fires, P0, era.start, end ?? era.fires[era.fires.length - 1] + 1n);
-    if (g === null) return;
-    const { base, period: P } = g;
-    periods.push(P);
-    let nDue = 0n;
-    for (const step of steps) {
-      const t = step.resume ?? step.start;
-      if (t < era.start - P || (end !== null && t >= end)) continue;
-      const nowN = (t - base + P / 10n) / P;
-      if (nowN <= nDue) continue;
-      const due = base + (nDue + 1n) * P;
-      recs.push({
-        t,
-        skipped: Number(nowN - nDue - 1n),
-        late_us: Math.floor(t > due ? Number(t - due) / cyclesPerUs : 0),
-        end_late: step.end !== null && step.end > base + (nowN + 1n) * P,
-        run_us: step.end !== null ? Number(step.end - step.start) / cyclesPerUs : null,
-      });
-      nDue = nowN;
-    }
-  });
-  return { eras: eras.length, recs, periods_us: periods.map((p) => Math.round(Number(p) / cyclesPerUs * 1000) / 1000) };
+  const n = fires.length;
+  const mean = n > 1 ? us(fires[n - 1] - fires[0]) / (n - 1) : null;
+  return { eras: 1, recs, periods_us: mean === null ? [] : [Math.round(mean * 1000) / 1000],
+           unpaired_steps: Math.max(0, steps.length - j) };
 }
 
 // Deadline results for the records whose step started in [from, to).
@@ -239,10 +173,11 @@ export function summarize(recs, from, to) {
   const sel = recs.filter((r) => r.t >= from && r.t < to);
   const hist = new Array(HIST_EDGES_US.length + 1).fill(0);
   let cycles = 0, misses = 0;
-  const late = [], run = [];
+  const late = [], run = [], tick = [];
   for (const r of sel) {
-    cycles += r.skipped + 1;
-    misses += r.skipped + (r.end_late ? 1 : 0);
+    tick.push(r.tick_late_us ?? 0);
+    cycles += 1;                        // one record = one timer expiry
+    misses += r.skipped || r.end_late ? 1 : 0;
     late.push(r.late_us);
     if (r.run_us !== null) run.push(r.run_us);
     let b = 0;
@@ -252,5 +187,7 @@ export function summarize(recs, from, to) {
   late.sort((a, b) => a - b);
   run.sort((a, b) => a - b);
   const q = (arr) => (arr.length ? { min: arr[0], p50: percentile(arr, 50), p99: percentile(arr, 99), max: arr[arr.length - 1] } : null);
-  return { cycles, misses, lateness_us: q(late), step_run_us: q(run.map((x) => Math.round(x))), hist };
+  tick.sort((a, b) => a - b);
+  return { cycles, misses, lateness_us: q(late), step_run_us: q(run.map((x) => Math.round(x))),
+           timer_late_us: q(tick), hist };
 }
