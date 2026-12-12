@@ -7,7 +7,11 @@
  * scenes' callouts use). Between two keys it holds, then glides to the next one in the last `MOVE` s.
  */
 import React from "react";
-import { Audio, Easing, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
+import { Audio, Easing, Sequence, getInputProps, interpolate, staticFile, useCurrentFrame } from "remotion";
+import { ArmFigure } from "./Arm";
+
+/** Which guide the film uses: the one-arm robot (default) or the round bot (`--props '{"guide":"bot"}'`). */
+const GUIDE = ((getInputProps() as { guide?: string }).guide ?? "arm") === "bot" ? "bot" : "arm";
 import { C, F } from "./kit";
 import type { Scene } from "./script";
 import type { Timed } from "./timing";
@@ -145,8 +149,9 @@ export function BotTrack({ tl, fps }: { tl: Timed[]; fps: number }) {
   const x = n ? lerp(k.x, n.x) : k.x, y = n ? lerp(k.y, n.y) : k.y, s = n ? lerp(k.s ?? 1, n.s ?? 1) : (k.s ?? 1);
   const pose = k.pose ?? "idle";
   const wokeAt = keys[1].g;
-  const hop = t >= wokeAt && t < wokeAt + 0.5 ? -Math.sin(((t - wokeAt) / 0.5) * Math.PI) * 26 : 0;
-  const bob = pose === "sleep" ? 0 : Math.sin(t * 2.3) * 5;
+  const hop = GUIDE === "bot" && t >= wokeAt && t < wokeAt + 0.5 ? -Math.sin(((t - wokeAt) / 0.5) * Math.PI) * 26 : 0;
+  const bob = pose === "sleep" || GUIDE === "arm" ? 0 : Math.sin(t * 2.3) * 5;
+  const unfold = Easing.out(Easing.back(1.6))(Math.max(0, Math.min(1, (t - wokeAt) / 0.7)));   // the arm stretching up as it wakes
   const breathe = pose === "sleep" ? 1 + Math.sin(t * 2) * 0.02 : 1;
   const glow = pose === "sleep" ? 0 : 0.6 + 0.4 * Math.sin(t * 3);
   const scene = tl.find((sc) => t * fps >= sc.from && t * fps < sc.from + sc.frames)?.id ?? "problem";
@@ -158,8 +163,11 @@ export function BotTrack({ tl, fps }: { tl: Timed[]; fps: number }) {
     const file = j === 1 ? "sfx-wake.wav" : kk.mark === "!" ? "sfx-alert.wav" : kk.mark === "ok" ? "sfx-ok.wav" : null;
     return file ? [<Sequence key={`s${j}`} from={Math.round(kk.g * fps)} durationInFrames={Math.round(1.6 * fps)}><Audio src={staticFile(`v3/${file}`)} volume={0.55} /></Sequence>] : [];
   });
-  return <>{sounds}<div style={{ position: "absolute", left: x - 80, top: y - 100 + bob + hop, transform: `scale(${s * breathe})`, transformOrigin: "80px 100px", opacity: fade, pointerEvents: "none" }}>
-    <BotFigure pose={pose === "wake" ? "idle" : pose} look={k.look} point={p > 0.2 && n ? n.point ?? null : k.point ?? null} wave={k.wave}
-      glow={glow} mark={markOn} t={t} dark={DARK[scene]} />
+  return <>{sounds}<div style={{ position: "absolute", left: x - 80, top: y - 100 + bob + hop, transform: `scale(${s * breathe * (GUIDE === "arm" ? 1.15 : 1)})`, transformOrigin: "80px 100px", opacity: fade, pointerEvents: "none" }}>
+    {GUIDE === "arm"
+      ? <ArmFigure pose={pose === "wake" ? "idle" : pose} look={k.look} point={p > 0.2 && n ? n.point ?? null : k.point ?? null} wave={k.wave}
+          glow={glow} mark={markOn} t={t} dark={DARK[scene]} unfold={unfold} />
+      : <BotFigure pose={pose === "wake" ? "idle" : pose} look={k.look} point={p > 0.2 && n ? n.point ?? null : k.point ?? null} wave={k.wave}
+          glow={glow} mark={markOn} t={t} dark={DARK[scene]} />}
   </div></>;
 }

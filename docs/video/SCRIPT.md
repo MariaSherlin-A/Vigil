@@ -10,11 +10,13 @@ recording. No logos (QNX's or anyone's), no copyrighted music, no footage presen
 Palette and fonts are the website's (paper #EEECE7, ink #1F1F1D, accent #FF5B1F, pass #2F7A55,
 fail #B93C1B; Inter Tight, JetBrains Mono).
 
-**The guide.** A small drawn robot is Vigil itself ("vigil": keeping watch). It sleeps on an empty
-page for the first two seconds, wakes with a chime, and floats beside each highlight as the voice
-reaches it: worried (a blip) at each finding, glad (a chime) at each fix and at exit 0. At the close it
-waves and keeps watch. It is an original drawing (src/v3/Bot.tsx); its keys are in scene time, the
-same clock as the callouts. Sound: a quiet pad made in code (scripts/sfx-v3.mjs), minor until the
+**The guide.** A small one-arm robot is Vigil itself ("vigil": keeping watch), the same shape as
+the arm the demo protects. It sleeps folded on its base for the first two seconds, wakes with a chime,
+stretches up, and moves beside each highlight as the voice reaches it, pointing with its gripper:
+worried (a blip) at each finding, glad (a chime) at each fix and at exit 0. At the close it waves
+and keeps watch. It is an original drawing (src/v3/Arm.tsx; the earlier round bot in src/v3/Bot.tsx
+renders with --props '{"guide":"bot"}'); its keys are in scene time, the same clock as the
+callouts. Sound: a quiet pad made in code (scripts/sfx-v3.mjs), minor until the
 fixes and major after, dipping under the voice.
 
 **What is real footage.** Scenes 3, 5 and 6 replay recordings made on QNX 8.0 in QEMU, at their true
