@@ -38,7 +38,7 @@ Deadline: 15 Dec 2026, 2:00 PM ET = 16 Dec 00:30 IST. **Re-read the official rul
 | B4 safe to run | Done | docs/evidence/g2/cleanup.txt |
 | B5 contract validation | Done | runner/lib/contract.mjs, runner/test/contract.test.mjs |
 | B6 CI outputs | Done | report.json (docs/REPORT-SCHEMA.md), junit.xml in every evidence folder |
-| B7 numbers an engineer trusts | **Partly** | environment block with image SHA-256: done. `--runs n` with min / median / p99 / max: done, but stored reports are 1 run. Overhead (trace on vs off): **not measured** |
+| B7 numbers an engineer trusts | **Done** | environment block with image SHA-256. `--runs 5` report of the fixed arm (7/7 PASS each run, docs/evidence/b7/arm-after-x5). Overhead, trace on vs off: worst lateness median 3.4 ms off, 4.7 ms on, 0 misses (docs/evidence/b7/trace-overhead.json). Found and fixed a Vigil bug on the way (trace names over 31 characters) |
 | B8 CNN engineering | Done | docs/evidence/g5b (training.json, cnn_test.json) |
 | B9 readable architecture | Done | docs/ARCHITECTURE.md |
 | B10 proof map | Done | README "Where QNX is used" |
@@ -49,4 +49,3 @@ Deadline: 15 Dec 2026, 2:00 PM ET = 16 Dec 00:30 IST. **Re-read the official rul
 
 - G12: film. Stills first, for Maria's review, then narration and render. The v1 film sources in `video/` and `docs/video/` are replaced then.
 - G13: fresh-clone test following the README only; recheck `git ls-files`.
-- B7: a multi-run report and the trace-overhead measurement (needs QEMU time), or say it plainly as a limit (the README already does).

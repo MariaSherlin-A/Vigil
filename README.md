@@ -190,8 +190,13 @@ How the parts fit, and why they are built this way: [docs/ARCHITECTURE.md](docs/
 - **Emulator numbers.** QEMU's software emulation on a Windows host has timer jitter of milliseconds, so
   "held down to 10 ms" is a figure for this laptop, not for hardware. The arm's loop runs at 100 ms
   and the brake's at 10 ms for the same reason.
-- **One run per attack** in the stored reports (`runs: 1`). `--runs n` repeats each attack and reports
-  min / median / p99 / max. Vigil's own overhead (trace on versus off) is not measured yet.
+- **Repeats.** The main stored reports are one run per attack. A five-run report of the fixed arm is in
+  [docs/evidence/b7/arm-after-x5](docs/evidence/b7/arm-after-x5) (7 of 7 PASS every run; hang worst
+  lateness 381 / 463 / 1270 us min / median / max; restart 160 / 231 / 244 ms).
+- **Vigil's own overhead.** With the kernel trace on, the arm's worst step lateness per 20 s window had a
+  median of 4.7 ms, against 3.4 ms with it off (6 windows each, 0 missed deadlines either way, 100 ms
+  period). The trace costs about a millisecond of worst-case lateness here
+  ([docs/evidence/b7/trace-overhead.json](docs/evidence/b7/trace-overhead.json)).
 - **Both systems are simulated**, and the attacks are the six kinds listed. A PASS means the rule held
   under these attacks on this image. It does not mean the system is safe.
 - Vigil supports the kind of fault-injection testing that functional-safety standards describe. It

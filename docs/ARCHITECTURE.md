@@ -108,5 +108,6 @@ finding that led to it.
   authentication, because it is meant for a test bench, not a deployed system.
 - Vigil needs its agent and tools in the image, plus the test-mode policy file for the escape
   attack and tracing under an enforced policy.
-- The stored reports are one run per attack. `--runs n` gives min / median / p99 / max. Vigil's own
-  overhead (trace on versus off) is not measured yet.
+- The main stored reports are one run per attack; one five-run report exists (docs/evidence/b7).
+  Turning the trace on raised the arm's worst step lateness per window from a median of 3.4 ms to
+  4.7 ms, with no missed deadlines (docs/evidence/b7/trace-overhead.json).

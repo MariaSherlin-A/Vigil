@@ -95,9 +95,24 @@ devc-ser8250, which the harness itself depends on.
 
 | Check | Result | Source |
 |---|---|---|
-| Unit tests (host) | 41 of 41 pass | [g11/unit-tests.txt](evidence/g11/unit-tests.txt) |
+| Unit tests (host) | 43 of 43 pass (41 at G11, plus 2 for the trace-name fix) | [b7/unit-tests.txt](evidence/b7/unit-tests.txt) |
 | Clean build, warnings as errors | 14 of 14 programs | [g11/build.txt](evidence/g11/build.txt) |
 | Cleanup when the runner vanishes mid-attack | the frozen driver was running again within 1.0 s, with 0 helpers left | [g2/cleanup.txt](evidence/g2/cleanup.txt) |
+
+## Repeats and Vigil's own overhead (B7)
+
+| What | Result | Source |
+|---|---|---|
+| Fixed arm, `--runs 5` on the secure image | 7 of 7 PASS in every run, exit 0 | [b7/arm-after-x5/report.json](evidence/b7/arm-after-x5/report.json) |
+| Crash: restart time | min 159.5, median 230.9, max 244.0 ms (limit 500) | same |
+| Hang: worst lateness | min 381, median 463, max 1270 us; 0 misses | same |
+| Squeeze: tightest period held | min 2, median 5, max 5 ms (emulator figure) | same |
+| CNN inference p50 | median 14,284 us | same |
+| Trace off: worst step lateness per 20 s window | median 3415 us (3129 to 5257), 1199 steps, 0 misses | [b7/trace-overhead.json](evidence/b7/trace-overhead.json) |
+| Trace on: same | median 4715 us (3157 to 8199), 1200 steps, 0 misses | same |
+
+The overhead test alternates 6 pairs of 20 s windows, trace on and off, and reads arm_ctl's own
+counters after `reset`, with the runner's polling off. The arm's period is 100 ms.
 
 ## Earlier versions
 

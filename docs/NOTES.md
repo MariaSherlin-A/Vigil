@@ -20,6 +20,25 @@ v3 goals, newest first: G11 docs, G10 website, G9 QNX services, G8 second target
 policy check, G6 `vigil run`, G5b real CNN, G5 escape, G4 hang, G3 trace measurement, G2 attack
 tools, G1 kernel-trace test.
 
+## v3 B7: repeats and Vigil's own overhead (12 Dec 2026)
+
+**Overhead.** runner/b7-overhead.mjs runs 6 alternating pairs of 20 s windows on the fixed arm (secure
+image), kernel trace on versus off, and reads arm_ctl's own stats after a `reset`, with the runner's
+polling off (`quiet on`). Off: 1199 steps, 0 misses, worst lateness per window median 3415 us (3129 to
+5257). On: 1200 steps, 0 misses, median 4715 us (3157 to 8199). So the trace costs about a millisecond
+of worst-case lateness in this emulator, against a 100 ms period. Histograms are in
+docs/evidence/b7/trace-overhead.json.
+
+**Five runs.** `vigil run contracts/arm.yaml --runs 5` on the secure image: 7 of 7 PASS in every run,
+exit 0. Restart 159.5 / 230.9 / 244.0 ms (min / median / max), hang worst lateness 381 / 463 / 1270 us,
+squeeze held 2 / 5 / 5 ms. Report and JUnit in docs/evidence/b7/arm-after-x5 (the 140 MB of traces
+stay out of git).
+
+**A bug B7 found in Vigil.** The first five-run attempt ended with exit 2: the squeeze attack's trace
+names with a run suffix reached 33 characters, and the agent refuses names over 31 (`VG_NAME_MAX`), so
+it answered EINVAL. `traceName()` in runner/lib/session.mjs now shortens long names and keeps the
+unique tail; two unit tests cover it (43 of 43 pass). The rerun above is after the fix.
+
 ## v3 G11: documentation (12 Dec 2026)
 
 README, QNX_EVIDENCE and this file were rewritten for v3 (they still described v1). New:

@@ -99,12 +99,13 @@ instead of asking the system to report on itself.
 
 ## What's next
 
-Repeated runs by default with min / median / p99 / max, Vigil's own overhead measured (trace on
-versus off), runs on real hardware, and more attack kinds (message floods, memory pressure).
+Repeated runs as the default (they exist as `--runs n` today), runs on real hardware, and more attack
+kinds (message floods, memory pressure).
 
 ## Limits
 
-Simulated systems, emulator timings, one run per attack in the stored reports. A PASS means the rule
+Simulated systems, emulator timings, one run per attack in most stored reports (one five-run report).
+The kernel trace adds about a millisecond of worst-case lateness in the emulator. A PASS means the rule
 held under these attacks on this image, not that a system is safe. Vigil supports the kind of fault
 injection testing that functional-safety standards describe. It certifies nothing.
 

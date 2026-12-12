@@ -1,0 +1,319 @@
+{
+ "test": "b7-trace-overhead",
+ "label": "SIMULATION robot arm, QEMU x86_64. arm_ctl's own counters (lateness of each step's start against its schedule), trace on vs off. Not a QNX benchmark.",
+ "method": {
+  "pairs": 6,
+  "window_s": 20,
+  "polling": "off (quiet on) in every window",
+  "trace": "tracelogger -w -F1 -F2 into /dev/shmem, as for an attack",
+  "order": "alternating per pair"
+ },
+ "hist_upper_edges_us": [
+  100,
+  250,
+  500,
+  1000,
+  2000,
+  5000,
+  10000
+ ],
+ "environment": {
+  "type": "env",
+  "ok": true,
+  "sysname": "QNX",
+  "release": "8.0.0",
+  "version": "2026/10/30-09:10:05EDT",
+  "machine": "x86pc",
+  "cpus": 2,
+  "cycles_per_sec": 3195946429,
+  "policy": true,
+  "policy_id": 2642411958,
+  "host_ms": 1797096844323
+ },
+ "summary": {
+  "off": {
+   "windows": 6,
+   "cycles": 1199,
+   "misses": 0,
+   "max_late_us": {
+    "min": 3129,
+    "median": 3415,
+    "max": 5257
+   },
+   "hist": [
+    0,
+    0,
+    0,
+    44,
+    712,
+    442,
+    1,
+    0
+   ],
+   "late_over_1ms": 1155
+  },
+  "on": {
+   "windows": 6,
+   "cycles": 1200,
+   "misses": 0,
+   "max_late_us": {
+    "min": 3157,
+    "median": 4715,
+    "max": 8199
+   },
+   "hist": [
+    0,
+    0,
+    0,
+    27,
+    667,
+    503,
+    3,
+    0
+   ],
+   "late_over_1ms": 1173
+  }
+ },
+ "windows": [
+  {
+   "pair": 0,
+   "trace": "off",
+   "host_ms": 20012,
+   "cycles": 200,
+   "misses": 0,
+   "max_late_us": 4754,
+   "hist": [
+    0,
+    0,
+    0,
+    9,
+    125,
+    66,
+    0,
+    0
+   ],
+   "period_us": 100000,
+   "prio": 24
+  },
+  {
+   "pair": 0,
+   "trace": "on",
+   "host_ms": 20009,
+   "cycles": 200,
+   "misses": 0,
+   "max_late_us": 7129,
+   "hist": [
+    0,
+    0,
+    0,
+    5,
+    114,
+    80,
+    1,
+    0
+   ],
+   "period_us": 100000,
+   "prio": 24
+  },
+  {
+   "pair": 1,
+   "trace": "on",
+   "host_ms": 20010,
+   "cycles": 200,
+   "misses": 0,
+   "max_late_us": 8199,
+   "hist": [
+    0,
+    0,
+    0,
+    2,
+    114,
+    83,
+    1,
+    0
+   ],
+   "period_us": 100000,
+   "prio": 24
+  },
+  {
+   "pair": 1,
+   "trace": "off",
+   "host_ms": 20021,
+   "cycles": 200,
+   "misses": 0,
+   "max_late_us": 3415,
+   "hist": [
+    0,
+    0,
+    0,
+    4,
+    117,
+    79,
+    0,
+    0
+   ],
+   "period_us": 100000,
+   "prio": 24
+  },
+  {
+   "pair": 2,
+   "trace": "off",
+   "host_ms": 20009,
+   "cycles": 199,
+   "misses": 0,
+   "max_late_us": 3480,
+   "hist": [
+    0,
+    0,
+    0,
+    5,
+    128,
+    66,
+    0,
+    0
+   ],
+   "period_us": 100000,
+   "prio": 24
+  },
+  {
+   "pair": 2,
+   "trace": "on",
+   "host_ms": 20009,
+   "cycles": 200,
+   "misses": 0,
+   "max_late_us": 3157,
+   "hist": [
+    0,
+    0,
+    0,
+    6,
+    116,
+    78,
+    0,
+    0
+   ],
+   "period_us": 100000,
+   "prio": 24
+  },
+  {
+   "pair": 3,
+   "trace": "on",
+   "host_ms": 20009,
+   "cycles": 200,
+   "misses": 0,
+   "max_late_us": 3228,
+   "hist": [
+    0,
+    0,
+    0,
+    5,
+    104,
+    91,
+    0,
+    0
+   ],
+   "period_us": 100000,
+   "prio": 24
+  },
+  {
+   "pair": 3,
+   "trace": "off",
+   "host_ms": 20023,
+   "cycles": 200,
+   "misses": 0,
+   "max_late_us": 3250,
+   "hist": [
+    0,
+    0,
+    0,
+    8,
+    126,
+    66,
+    0,
+    0
+   ],
+   "period_us": 100000,
+   "prio": 24
+  },
+  {
+   "pair": 4,
+   "trace": "off",
+   "host_ms": 20018,
+   "cycles": 200,
+   "misses": 0,
+   "max_late_us": 3129,
+   "hist": [
+    0,
+    0,
+    0,
+    7,
+    107,
+    86,
+    0,
+    0
+   ],
+   "period_us": 100000,
+   "prio": 24
+  },
+  {
+   "pair": 4,
+   "trace": "on",
+   "host_ms": 20017,
+   "cycles": 200,
+   "misses": 0,
+   "max_late_us": 6166,
+   "hist": [
+    0,
+    0,
+    0,
+    8,
+    103,
+    88,
+    1,
+    0
+   ],
+   "period_us": 100000,
+   "prio": 24
+  },
+  {
+   "pair": 5,
+   "trace": "on",
+   "host_ms": 20011,
+   "cycles": 200,
+   "misses": 0,
+   "max_late_us": 4715,
+   "hist": [
+    0,
+    0,
+    0,
+    1,
+    116,
+    83,
+    0,
+    0
+   ],
+   "period_us": 100000,
+   "prio": 24
+  },
+  {
+   "pair": 5,
+   "trace": "off",
+   "host_ms": 20017,
+   "cycles": 200,
+   "misses": 0,
+   "max_late_us": 5257,
+   "hist": [
+    0,
+    0,
+    0,
+    11,
+    109,
+    79,
+    1,
+    0
+   ],
+   "period_us": 100000,
+   "prio": 24
+  }
+ ]
+}
