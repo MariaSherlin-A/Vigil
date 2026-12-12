@@ -53,7 +53,14 @@ e.g. `no core file: ...`). Per attack:
 | policy_check | `findings[]` (`severity` high/medium/info, `type`, `role` app/harness, `right`, `why`, `limited_to`, `nonroot`, `test_only`, `file`, `line`), `reach` (per type: the server types it may connect to) | `high`, `medium`, `info` (app types only), `harness_findings`, `ability_blocks`. Static: reads the policy files, runs nothing. FAIL on any high finding in an app type. |
 
 `phases[]`: one per trace mark (`baseline`, the attack phase(s), `after`): `label`, `from_ms`,
-`to_ms`, `cycles`, `misses`, `lateness_us {min, p50, p99, max}`, `step_run_us`, `hist`.
+`to_ms`, `cycles`, `misses`, `lateness_us {min, p50, p99, max}`, `step_run_us`, `timer_late_us`, `hist`.
+
+The deadline rule (since G8): each expiry of the loop's timer (a kernel TIMER event that delivers
+the loop's pulse) starts one step, in order; that step must end within one period of that expiry.
+`cycles` = timer expiries in the phase; `misses` = expiries whose step ended later, or never ran
+while later expiries came. `lateness_us` = step start minus its expiry. `timer_late_us` = how much
+longer than one period the gap before each expiry was: the timer's own lateness, kept apart so
+it is neither folded into the misses nor hidden (an emulated timer jitters by milliseconds).
 `trace`: `cycles_per_sec`, `events`, `duration_ms`, `qnx`, `cpus`, `tracelogger`, `buffers`, `gaps`.
 
 ## Exit codes and JUnit

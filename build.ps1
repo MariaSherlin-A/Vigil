@@ -17,6 +17,11 @@ $programs = [ordered]@{
   vg_probe    = @('vg_probe.c')
   vgctl       = @('vgctl.c')
   cnn_test    = @('cnn_test.c', 'camera.c', 'cnn.c')
+  # second target (G8): vehicle brake loop + infotainment AI
+  wheel_sensor = @('wheel_sensor.c')
+  brake_sup   = @('brake_sup.c')
+  brake_ctl   = @('brake_ctl.c')
+  ivi         = @('ivi.c', 'camera.c', 'cnn.c')
 }
 $libs_for = @{ agent = @('-lsocket', '-lslog2', '-lsecpol'); vg_probe = @('-lsecpol', '-lsocket'); cnn_test = @('-lm') }
 $failed = 0

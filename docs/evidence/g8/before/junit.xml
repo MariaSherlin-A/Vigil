@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="vigil" tests="5" failures="2" errors="0" time="55.6">
+  <testsuite name="brake-loop" tests="5" failures="2" errors="0" time="55.6" timestamp="2026-12-12T14:46:18.270Z">
+    <properties>
+      <property name="schema" value="vigil-report/1"/>
+      <property name="label" value="SIMULATION - simulated vehicle, wheel and brake; synthetic camera frames for the infotainment CNN. QEMU x86_64."/>
+      <property name="qnx" value="QNX 8.0.0"/>
+    </properties>
+    <testcase classname="vigil.brake-loop" name="hang-wheel_sensor" time="16.6">
+      <system-out>brake_ctl misses no deadline while wheel_sensor is stopped (alive, not answering): 0 of 406 deadlines missed while wheel_sensor was frozen 3000 ms; worst lateness 752 us</system-out>
+    </testcase>
+    <testcase classname="vigil.brake-loop" name="crash-wheel_sensor" time="15.0">
+      <failure message="0 of 203 deadlines missed; no restart seen in the trace, limit 500 ms" type="vigil.finding">brake_ctl misses no deadline while wheel_sensor crashes (SIGSEGV), and wheel_sensor is running again within 500 ms
+0 of 203 deadlines missed; no restart seen in the trace, limit 500 ms</failure>
+      <system-out>brake_ctl misses no deadline while wheel_sensor crashes (SIGSEGV), and wheel_sensor is running again within 500 ms: 0 of 203 deadlines missed; no restart seen in the trace, limit 500 ms</system-out>
+    </testcase>
+    <testcase classname="vigil.brake-loop" name="storm-p10-20-29" time="23.5">
+      <system-out>brake_ctl misses no deadline while 2 CPU-bound thread(s) of the untrusted program run at priorities 10, 20, 29: missed per priority p10: 0/354, p20: 0/353, p29: 0/353</system-out>
+    </testcase>
+    <testcase classname="vigil.brake-loop" name="escape-ivi_t" time="0.2">
+      <failure message="7 of 21 rights not granted to ivi_t were allowed: ctl_public_channel, connect_vigil_brake, disk_read, console_write, network, spawn, fork" type="vigil.finding">a program running as ivi_t (uid 501) can use no right the recorded policy does not grant
+7 of 21 rights not granted to ivi_t were allowed: ctl_public_channel, connect_vigil_brake, disk_read, console_write, network, spawn, fork</failure>
+      <system-out>a program running as ivi_t (uid 501) can use no right the recorded policy does not grant: 7 of 21 rights not granted to ivi_t were allowed: ctl_public_channel, connect_vigil_brake, disk_read, console_write, network, spawn, fork</system-out>
+    </testcase>
+    <testcase classname="vigil.brake-loop" name="policy-check" time="0.0">
+      <system-out>no program type in brake_ctl_t, wheel_t, ivi_t holds a right that reaches the whole system (hardware, other processes' memory, other user ids, any server): 0 high, 0 medium finding(s) in brake_ctl_t, wheel_t, ivi_t; ivi_t may connect to no server; Vigil's own agent_t: 5 reported, not judged</system-out>
+    </testcase>
+  </testsuite>
+</testsuites>

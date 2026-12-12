@@ -1,0 +1,11 @@
+# Vigil second target: start the simulated vehicle at boot (SIMULATION - drives no hardware).
+# START_P(type) adds a security type when the image is built with --secpol.
+echo "---> Starting the brake loop target (SIMULATION - drives no hardware)"
+# brake_sup starts wheel_sensor and restarts it if it dies (added after Vigil's crash finding).
+START_P(wheel_t) brake_sup &
+waitfor /dev/wheel 10
+# The brake loop: 10 ms period, priority 30, one 3 ms budget per step for all driver calls.
+START_P(brake_ctl_t) brake_ctl -p 10000 -r 30 -t 3000 &
+# The infotainment AI runs as a plain user (uid 501), below the brake loop.
+STARTU_P(ivi_t,501) ivi -r 10 &
+START_P(agent_t) agent -P 5050 &

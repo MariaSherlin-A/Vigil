@@ -1,0 +1,32 @@
+# Vigil contract for the simulated vehicle brake loop (SIMULATION - drives no hardware).
+# A second system, tested by the same Vigil with no change to Vigil: only this file differs.
+vigil: 1
+target: brake-loop
+label: "SIMULATION - simulated vehicle, wheel and brake; synthetic camera frames for the infotainment CNN. QEMU x86_64."
+
+# brake_ctl must finish every 10 ms step before the next one is due (kernel-trace measurement).
+deadline:
+  process: brake_ctl
+  period_ms: 10
+
+# The infotainment AI: untrusted, and it has no business with the brake loop at all.
+untrusted:
+  process: ivi
+  type: ivi_t
+  uid: 501
+
+policy: ../image/brake/policy/brake-recorded.secpol
+
+runs: 1
+
+attacks:
+  - hang:   { process: wheel_sensor, ms: 3000 }          # the driver freezes, alive
+  - crash:  { process: wheel_sensor, recover_ms: 500 }   # the wheel-speed driver segfaults
+  - storm:  { priorities: [10, 20, 29], threads: 2, ms: 3000, as_untrusted: true }   # infotainment floods the CPUs
+  - escape:                                              # the infotainment type tries every right it was not given
+      command: vigil_brake
+      reach: { vigil_brake: brake_ctl_t, /dev/wheel: wheel_t }
+  - policy_check:
+      types: [brake_ctl_t, wheel_t, ivi_t]
+      harness: [agent_t]
+      extra: [../image/policy/vigil-additions.secpol, ../image/brake/policy/brake-test-mode.secpol]

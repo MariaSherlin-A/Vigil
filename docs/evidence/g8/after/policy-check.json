@@ -1,0 +1,76 @@
+{
+  "files": [
+    "../image/brake/policy/brake-recorded.secpol",
+    "../image/policy/vigil-additions.secpol",
+    "../image/brake/policy/brake-test-mode.secpol"
+  ],
+  "findings": [
+    {
+      "severity": "medium",
+      "type": "agent_t",
+      "role": "harness",
+      "right": "settypeid:ivi_t",
+      "why": "start children as another security type",
+      "limited_to": "ivi_t",
+      "test_only": true,
+      "file": "../image/brake/policy/brake-test-mode.secpol",
+      "line": 8
+    },
+    {
+      "severity": "medium",
+      "type": "agent_t",
+      "role": "harness",
+      "right": "spawn_setuid:501",
+      "why": "start children with another user id",
+      "limited_to": "501",
+      "test_only": true,
+      "file": "../image/brake/policy/brake-test-mode.secpol",
+      "line": 8
+    },
+    {
+      "severity": "medium",
+      "type": "agent_t",
+      "role": "harness",
+      "right": "spawn_setgid:501",
+      "why": "start children with another group id",
+      "limited_to": "501",
+      "test_only": true,
+      "file": "../image/brake/policy/brake-test-mode.secpol",
+      "line": 8
+    },
+    {
+      "severity": "medium",
+      "type": "agent_t",
+      "role": "harness",
+      "right": "trace",
+      "why": "run the kernel tracer, which sees every process",
+      "test_only": true,
+      "file": "../image/brake/policy/brake-test-mode.secpol",
+      "line": 8
+    },
+    {
+      "severity": "info",
+      "type": "agent_t",
+      "role": "harness",
+      "right": "xprocess_query:20-22,24-25,29-30,33-34,37-38,43-44,47-48,501",
+      "why": "query details of other processes",
+      "limited_to": "20-22,24-25,29-30,33-34,37-38,43-44,47-48,501",
+      "file": "../image/brake/policy/brake-recorded.secpol",
+      "line": 63
+    }
+  ],
+  "reach": {
+    "brake_ctl_t": [
+      "wheel_t"
+    ],
+    "wheel_t": [],
+    "ivi_t": [],
+    "agent_t": [
+      "slogger_t",
+      "devb_t",
+      "random_t",
+      "pipe_t",
+      "io_sock_t"
+    ]
+  }
+}

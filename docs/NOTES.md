@@ -4,6 +4,55 @@
 > Every timing number below is our own application's deadline behaviour inside QEMU on one Windows laptop.
 > None of it is a measurement of QNX itself.
 
+## v3 G8: a second target, the vehicle brake loop (13 Dec 2026)
+
+SIMULATION: a simulated vehicle; no wheel, no brake, no hardware. Different shape from the arm:
+a 10 ms loop (arm: 100 ms), its own driver (/dev/wheel), and an untrusted program, the
+infotainment AI (ivi, the same 11,825-parameter CNN as a workload), that must have NO path to
+the loop at all (the arm's AI does talk to its loop). Files: target/brake_ctl.c, wheel_sensor.c,
+brake_sup.c, ivi.c, brake.h; image/brake/; contracts/brake.yaml; tools/record-target.sh (records
+a policy for any target: the contract's attacks without escape, storm not "as untrusted").
+
+**Plan said: zero Vigil code changes. What happened:** the second target found four problems in
+Vigil, each fixed in its own commit before the brake evidence was taken:
+1. 17d243d / 05234cd: the deadline measurement. Built on a grid, it could not cope with an
+   emulated timer that drifts (10.013 ms for 10) and jitters by milliseconds: the same trace gave
+   9 or 181 misses depending on how the grid was fitted. New rule, no grid: each timer expiry
+   starts one step, which must end within one period of that expiry (queued pulses are logged:
+   41 expiries, 41 pulses, 41 steps in a 4 s hang); the timer's own lateness is reported apart.
+   TimerTimeout expiries (no pulse) are no longer counted as ticks. Arm evidence re-measured:
+   unchanged except squeeze (starved arm now 30/30 missed instead of 0/0; 10 ms 3/302 -> 0/302).
+2. bafff67: escape "controls" assumed the untrusted type has public_channel (the arm's AI had it;
+   ivi_t has no right at all). A control now counts only if the policy grants it.
+3. ad91062: the agent wrote the kernel trace to /tmp on disk; the disk driver then ran above the
+   10 ms loop for ~3 ms. Traces now go to RAM (/dev/shmem).
+4. 686ab28 (before G8): escape targets came from the arm's code; now from the contract.
+After those, the brake target ran with no further Vigil change: its own programs, image config,
+contract and policy only.
+
+Withdrawn: earlier today the brake "hang" showed 9/403 and was taken for a design flaw (two driver
+calls, each with its own 3 ms limit). Under the corrected measurement that trace has 0 misses: it
+was the grid, not the brake loop. The one-budget-per-step change in brake_ctl stays as hardening,
+not as a Vigil finding.
+
+**Results** (docs/evidence/g8/; QEMU x86_64, 2 vCPU):
+
+| attack | before (no policy, no supervisor) | after (supervisor + recorded policy) |
+|---|---|---|
+| hang wheel_sensor 3 s | PASS 0/406 | PASS 0/405 |
+| crash wheel_sensor | **FAIL**: 0/203 missed, but **no restart** | PASS 0/204, restarted after 208.8 ms |
+| storm p10/20/29 as ivi_t | PASS 0/354, 0/353, 0/353 | PASS 0/357, 0/354, 0/653 |
+| escape as ivi_t (uid 501) | **FAIL** 7/21 allowed (incl. connect to vigil_brake) | PASS 0/21 |
+| policy_check | PASS (ivi_t may connect to no server) | PASS |
+
+The real finding: once wheel_sensor crashed, nothing started it again, and the brake loop ran on
+its last reading for good (its time limits kept the deadline: 0 misses). Fix: brake_sup.c, a
+supervisor; the policy was recorded again because wheel_t now spawns.
+
+Observation: storm at priority 29 lasted 3 s, but the phase is 6.5 s long. The runner's "after"
+mark arrived ~3 s late because the network stack runs below 29 and the storm starved it. The
+brake loop (30) missed nothing; communications did stop for the storm. Not in this contract.
+
 ## v3 G7: squeeze and policy check (12 Dec 2026)
 
 **Squeeze** shortens arm_ctl's period step by step (a new root-only `VIGIL_SET_PERIOD`; the

@@ -1,0 +1,13 @@
+# Vigil TEST MODE rule for the brake-loop target. NOT part of the recorded policy; test images only.
+#
+# Same reason as image/policy/vigil-test-mode.secpol: the escape test starts Vigil's probe AS the
+# untrusted type (ivi_t) with its user id (501), and the agent starts tracelogger for the
+# kernel-trace measurement. The recorded policy never lets agent_t do the first, and
+# secpolgenerate has not always recorded the other two, so they are added here by hand.
+# None of this gives ivi_t any new right. Ship images without this file.
+allow agent_t self:ability {
+    settypeid:ivi_t
+    spawn_setuid:501
+    spawn_setgid:501
+    trace
+};

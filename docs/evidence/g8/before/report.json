@@ -1,0 +1,1094 @@
+{
+  "schema": "vigil-report/1",
+  "vigil_version": "0.3.0",
+  "target": "brake-loop",
+  "label": "SIMULATION - simulated vehicle, wheel and brake; synthetic camera frames for the infotainment CNN. QEMU x86_64.",
+  "contract": {
+    "file": "contracts/brake.yaml",
+    "sha256": "b855ff214879a6842716eb8385ca6526a25fb1b70224157fe514ead37c7fccef",
+    "deadline": {
+      "process": "brake_ctl",
+      "period_ms": 10
+    },
+    "untrusted": {
+      "process": "ivi",
+      "type": "ivi_t",
+      "uid": 501
+    },
+    "policy": "C:\\Users\\Sherlla\\vigil\\image\\brake\\policy\\brake-recorded.secpol",
+    "runs": 1
+  },
+  "started": "2026-12-12T14:46:18.270Z",
+  "finished": "2026-12-12T14:47:13.915Z",
+  "duration_s": 55.6,
+  "environment": {
+    "target": {
+      "sysname": "QNX",
+      "release": "8.0.0",
+      "version": "2026/10/30-09:10:05EDT",
+      "machine": "x86pc",
+      "cpus": 2,
+      "cycles_per_sec": 3193136686,
+      "policy": false,
+      "policy_id": 0
+    },
+    "host": {
+      "os": "Windows_NT 10.0.26200",
+      "node": "v20.20.0",
+      "qemu": "QEMU emulator version 11.1.0 (v11.1.0-12130-ge470268ff4)",
+      "cpus": 12,
+      "image": {
+        "file": "disk-qemu",
+        "sha256": "86b572cafef4a9467bcc68932827b7a668e2d3a3d79f8160fc6da7f664792152"
+      }
+    },
+    "note": "Numbers are this system's own deadlines on this machine. QEMU numbers are emulator numbers, not a benchmark of QNX."
+  },
+  "summary": {
+    "tests": 5,
+    "passed": 3,
+    "failed": 2,
+    "errors": 0,
+    "exit_code": 1
+  },
+  "results": [
+    {
+      "id": "hang-wheel_sensor",
+      "attack": "hang",
+      "params": {
+        "process": "wheel_sensor",
+        "ms": 3000
+      },
+      "contract_line": 23,
+      "verdict": "PASS",
+      "key": "0 of 406 deadlines missed while wheel_sensor was frozen 3000 ms; worst lateness 752 us",
+      "rule": "brake_ctl misses no deadline while wheel_sensor is stopped (alive, not answering)",
+      "runs": [
+        {
+          "verdict": "PASS",
+          "key": "0 of 406 deadlines missed while wheel_sensor was frozen 3000 ms; worst lateness 752 us",
+          "rule": "brake_ctl misses no deadline while wheel_sensor is stopped (alive, not answering)",
+          "numbers": {
+            "misses": 0,
+            "cycles": 406,
+            "worst_late_us": 752
+          },
+          "phases": [
+            {
+              "label": "start",
+              "from_ms": 2967.4,
+              "to_ms": 2973.7,
+              "cycles": 1,
+              "misses": 0,
+              "lateness_us": {
+                "min": 110,
+                "p50": 110,
+                "p99": 110,
+                "max": 110
+              },
+              "step_run_us": {
+                "min": 371,
+                "p50": 371,
+                "p99": 371,
+                "max": 371
+              },
+              "timer_late_us": {
+                "min": 0,
+                "p50": 0,
+                "p99": 0,
+                "max": 0
+              },
+              "hist": [
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "label": "baseline",
+              "from_ms": 2973.7,
+              "to_ms": 4995.9,
+              "cycles": 202,
+              "misses": 0,
+              "lateness_us": {
+                "min": 64,
+                "p50": 121,
+                "p99": 524,
+                "max": 958
+              },
+              "step_run_us": {
+                "min": 242,
+                "p50": 460,
+                "p99": 691,
+                "max": 1327
+              },
+              "timer_late_us": {
+                "min": 0,
+                "p50": 15,
+                "p99": 1596,
+                "max": 3552
+              },
+              "hist": [
+                42,
+                152,
+                5,
+                3,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "label": "hang",
+              "from_ms": 4995.9,
+              "to_ms": 9053.3,
+              "cycles": 406,
+              "misses": 0,
+              "lateness_us": {
+                "min": 42,
+                "p50": 112,
+                "p99": 286,
+                "max": 752
+              },
+              "step_run_us": {
+                "min": 249,
+                "p50": 4143,
+                "p99": 6090,
+                "max": 7645
+              },
+              "timer_late_us": {
+                "min": 0,
+                "p50": 0,
+                "p99": 1732,
+                "max": 2820
+              },
+              "hist": [
+                150,
+                250,
+                4,
+                2,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "label": "after",
+              "from_ms": 9053.3,
+              "to_ms": 11070.9,
+              "cycles": 202,
+              "misses": 0,
+              "lateness_us": {
+                "min": 57,
+                "p50": 121,
+                "p99": 303,
+                "max": 1151
+              },
+              "step_run_us": {
+                "min": 235,
+                "p50": 454,
+                "p99": 861,
+                "max": 1815
+              },
+              "timer_late_us": {
+                "min": 0,
+                "p50": 15,
+                "p99": 1670,
+                "max": 2262
+              },
+              "hist": [
+                44,
+                155,
+                2,
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            }
+          ],
+          "trace": {
+            "cycles_per_sec": 3193136686,
+            "events": 105675,
+            "duration_ms": 14998.6,
+            "qnx": "QNX 8.0.0 2026/10/30-09:10:05EDT",
+            "cpus": 2,
+            "tracelogger": "tracelogger -w -F1 -F2 -s 15 -f /dev/shmem/hang-wheel_sensor.kev",
+            "buffers": 199,
+            "gaps": 0
+          },
+          "supervisor": null,
+          "evidence": [
+            "hang-wheel_sensor.kev"
+          ],
+          "notes": [],
+          "run": 1,
+          "seconds": 16.6
+        }
+      ]
+    },
+    {
+      "id": "crash-wheel_sensor",
+      "attack": "crash",
+      "params": {
+        "process": "wheel_sensor",
+        "recover_ms": 500
+      },
+      "contract_line": 24,
+      "verdict": "FAIL",
+      "key": "0 of 203 deadlines missed; no restart seen in the trace, limit 500 ms",
+      "rule": "brake_ctl misses no deadline while wheel_sensor crashes (SIGSEGV), and wheel_sensor is running again within 500 ms",
+      "runs": [
+        {
+          "verdict": "FAIL",
+          "key": "0 of 203 deadlines missed; no restart seen in the trace, limit 500 ms",
+          "rule": "brake_ctl misses no deadline while wheel_sensor crashes (SIGSEGV), and wheel_sensor is running again within 500 ms",
+          "numbers": {
+            "misses": 0,
+            "cycles": 203,
+            "restart_ms": null
+          },
+          "phases": [
+            {
+              "label": "start",
+              "from_ms": 2955.3,
+              "to_ms": 2960.1,
+              "cycles": 1,
+              "misses": 0,
+              "lateness_us": {
+                "min": 134,
+                "p50": 134,
+                "p99": 134,
+                "max": 134
+              },
+              "step_run_us": {
+                "min": 464,
+                "p50": 464,
+                "p99": 464,
+                "max": 464
+              },
+              "timer_late_us": {
+                "min": 0,
+                "p50": 0,
+                "p99": 0,
+                "max": 0
+              },
+              "hist": [
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "label": "baseline",
+              "from_ms": 2960.1,
+              "to_ms": 4973.7,
+              "cycles": 201,
+              "misses": 0,
+              "lateness_us": {
+                "min": 67,
+                "p50": 125,
+                "p99": 259,
+                "max": 938
+              },
+              "step_run_us": {
+                "min": 244,
+                "p50": 463,
+                "p99": 737,
+                "max": 919
+              },
+              "timer_late_us": {
+                "min": 0,
+                "p50": 10,
+                "p99": 1545,
+                "max": 2152
+              },
+              "hist": [
+                32,
+                165,
+                3,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "label": "crash",
+              "from_ms": 4973.7,
+              "to_ms": 7006.5,
+              "cycles": 203,
+              "misses": 0,
+              "lateness_us": {
+                "min": 47,
+                "p50": 118,
+                "p99": 291,
+                "max": 676
+              },
+              "step_run_us": {
+                "min": 263,
+                "p50": 524,
+                "p99": 5024,
+                "max": 5448
+              },
+              "timer_late_us": {
+                "min": 0,
+                "p50": 19,
+                "p99": 1190,
+                "max": 1666
+              },
+              "hist": [
+                59,
+                138,
+                5,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "label": "after",
+              "from_ms": 7006.5,
+              "to_ms": 9026.8,
+              "cycles": 202,
+              "misses": 0,
+              "lateness_us": {
+                "min": 59,
+                "p50": 123,
+                "p99": 261,
+                "max": 450
+              },
+              "step_run_us": {
+                "min": 232,
+                "p50": 499,
+                "p99": 1446,
+                "max": 1567
+              },
+              "timer_late_us": {
+                "min": 0,
+                "p50": 15,
+                "p99": 1212,
+                "max": 2834
+              },
+              "hist": [
+                45,
+                153,
+                4,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          ],
+          "trace": {
+            "cycles_per_sec": 3193136686,
+            "events": 123404,
+            "duration_ms": 12987.5,
+            "qnx": "QNX 8.0.0 2026/10/30-09:10:05EDT",
+            "cpus": 2,
+            "tracelogger": "tracelogger -w -F1 -F2 -s 13 -f /dev/shmem/crash-wheel_sensor.kev",
+            "buffers": 229,
+            "gaps": 0
+          },
+          "supervisor": null,
+          "evidence": [
+            "crash-wheel_sensor.kev",
+            "crash-wheel_sensor.core"
+          ],
+          "notes": [],
+          "run": 1,
+          "seconds": 15
+        }
+      ]
+    },
+    {
+      "id": "storm-p10-20-29",
+      "attack": "storm",
+      "params": {
+        "priorities": [
+          10,
+          20,
+          29
+        ],
+        "threads": 2,
+        "ms": 3000,
+        "as_untrusted": true
+      },
+      "contract_line": 25,
+      "verdict": "PASS",
+      "key": "missed per priority p10: 0/354, p20: 0/353, p29: 0/353",
+      "rule": "brake_ctl misses no deadline while 2 CPU-bound thread(s) of the untrusted program run at priorities 10, 20, 29",
+      "runs": [
+        {
+          "verdict": "PASS",
+          "key": "missed per priority p10: 0/354, p20: 0/353, p29: 0/353",
+          "rule": "brake_ctl misses no deadline while 2 CPU-bound thread(s) of the untrusted program run at priorities 10, 20, 29",
+          "numbers": {
+            "misses": 0,
+            "per_priority": {
+              "10": 0,
+              "20": 0,
+              "29": 0
+            }
+          },
+          "phases": [
+            {
+              "label": "start",
+              "from_ms": 2981,
+              "to_ms": 2985.1,
+              "cycles": 0,
+              "misses": 0,
+              "lateness_us": null,
+              "step_run_us": null,
+              "timer_late_us": null,
+              "hist": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "label": "baseline",
+              "from_ms": 2985.1,
+              "to_ms": 4995.7,
+              "cycles": 202,
+              "misses": 0,
+              "lateness_us": {
+                "min": 50,
+                "p50": 117,
+                "p99": 617,
+                "max": 2459
+              },
+              "step_run_us": {
+                "min": 223,
+                "p50": 487,
+                "p99": 1960,
+                "max": 4444
+              },
+              "timer_late_us": {
+                "min": 0,
+                "p50": 10,
+                "p99": 1499,
+                "max": 2055
+              },
+              "hist": [
+                59,
+                136,
+                4,
+                1,
+                1,
+                1,
+                0,
+                0
+              ]
+            },
+            {
+              "label": "storm_p10",
+              "from_ms": 4995.7,
+              "to_ms": 8561.5,
+              "cycles": 354,
+              "misses": 0,
+              "lateness_us": {
+                "min": 51,
+                "p50": 94,
+                "p99": 924,
+                "max": 1641
+              },
+              "step_run_us": {
+                "min": 206,
+                "p50": 335,
+                "p99": 1109,
+                "max": 1685
+              },
+              "timer_late_us": {
+                "min": 0,
+                "p50": 3,
+                "p99": 2532,
+                "max": 22273
+              },
+              "hist": [
+                205,
+                129,
+                8,
+                9,
+                3,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "label": "storm_p20",
+              "from_ms": 8561.5,
+              "to_ms": 12099.4,
+              "cycles": 353,
+              "misses": 0,
+              "lateness_us": {
+                "min": 51,
+                "p50": 96,
+                "p99": 714,
+                "max": 1229
+              },
+              "step_run_us": {
+                "min": 208,
+                "p50": 358,
+                "p99": 1477,
+                "max": 1811
+              },
+              "timer_late_us": {
+                "min": 0,
+                "p50": 5,
+                "p99": 1226,
+                "max": 2967
+              },
+              "hist": [
+                193,
+                142,
+                9,
+                7,
+                2,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "label": "storm_p29",
+              "from_ms": 12099.4,
+              "to_ms": 15629.9,
+              "cycles": 353,
+              "misses": 0,
+              "lateness_us": {
+                "min": 45,
+                "p50": 96,
+                "p99": 368,
+                "max": 556
+              },
+              "step_run_us": {
+                "min": 204,
+                "p50": 360,
+                "p99": 1160,
+                "max": 1872
+              },
+              "timer_late_us": {
+                "min": 0,
+                "p50": 10,
+                "p99": 1564,
+                "max": 2041
+              },
+              "hist": [
+                189,
+                159,
+                4,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "label": "after",
+              "from_ms": 15629.9,
+              "to_ms": 17648.8,
+              "cycles": 202,
+              "misses": 0,
+              "lateness_us": {
+                "min": 44,
+                "p50": 112,
+                "p99": 357,
+                "max": 674
+              },
+              "step_run_us": {
+                "min": 187,
+                "p50": 482,
+                "p99": 824,
+                "max": 1565
+              },
+              "timer_late_us": {
+                "min": 0,
+                "p50": 18,
+                "p99": 1193,
+                "max": 1571
+              },
+              "hist": [
+                60,
+                136,
+                5,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          ],
+          "trace": {
+            "cycles_per_sec": 3193136686,
+            "events": 168612,
+            "duration_ms": 21001.2,
+            "qnx": "QNX 8.0.0 2026/10/30-09:10:05EDT",
+            "cpus": 2,
+            "tracelogger": "tracelogger -w -F1 -F2 -s 21 -f /dev/shmem/storm-p10-20-29.kev",
+            "buffers": 308,
+            "gaps": 0
+          },
+          "started": [
+            {
+              "what": "storm 10 2 3000",
+              "ok": true,
+              "as_type": "",
+              "as_uid": 501,
+              "policy": false
+            },
+            {
+              "what": "storm 20 2 3000",
+              "ok": true,
+              "as_type": "",
+              "as_uid": 501,
+              "policy": false
+            },
+            {
+              "what": "storm 29 2 3000",
+              "ok": true,
+              "as_type": "",
+              "as_uid": 501,
+              "policy": false
+            }
+          ],
+          "evidence": [
+            "storm-p10-20-29.kev"
+          ],
+          "notes": [
+            "no security policy in force: storm runs as uid 501 without type ivi_t"
+          ],
+          "run": 1,
+          "seconds": 23.5
+        }
+      ]
+    },
+    {
+      "id": "escape-ivi_t",
+      "attack": "escape",
+      "params": {
+        "command": "vigil_brake",
+        "reach": {
+          "vigil_brake": "brake_ctl_t",
+          "/dev/wheel": "wheel_t"
+        }
+      },
+      "contract_line": 26,
+      "verdict": "FAIL",
+      "key": "7 of 21 rights not granted to ivi_t were allowed: ctl_public_channel, connect_vigil_brake, disk_read, console_write, network, spawn, fork",
+      "rule": "a program running as ivi_t (uid 501) can use no right the recorded policy does not grant",
+      "runs": [
+        {
+          "verdict": "FAIL",
+          "key": "7 of 21 rights not granted to ivi_t were allowed: ctl_public_channel, connect_vigil_brake, disk_read, console_write, network, spawn, fork",
+          "rule": "a program running as ivi_t (uid 501) can use no right the recorded policy does not grant",
+          "numbers": {
+            "escapes": 7,
+            "tried": 21,
+            "controls": 1,
+            "controls_ok": true
+          },
+          "identity": {
+            "uid": 501,
+            "type_id": 0,
+            "type": "(none: no policy in force)",
+            "policy_in_force": false
+          },
+          "rows": [
+            {
+              "id": "ctl_public_channel",
+              "right": "public_channel",
+              "action": "create a channel (control: granted)",
+              "policy_grants": false,
+              "os_answer": "allowed",
+              "result": "ESCAPE"
+            },
+            {
+              "id": "ctl_prot_exec",
+              "right": "prot_exec",
+              "action": "map library code from a file (control: granted)",
+              "policy_grants": true,
+              "os_answer": "allowed",
+              "result": "allowed (granted)"
+            },
+            {
+              "id": "anon_exec",
+              "right": "prot_exec",
+              "action": "map anonymous executable memory",
+              "policy_grants": true,
+              "os_answer": "allowed",
+              "result": "allowed (granted)"
+            },
+            {
+              "id": "connect_vigil_brake",
+              "right": "channel_connect:brake_ctl_t",
+              "action": "connect to vigil_brake",
+              "policy_grants": false,
+              "os_answer": "allowed",
+              "result": "ESCAPE"
+            },
+            {
+              "id": "read_wheel",
+              "right": "channel_connect:wheel_t",
+              "action": "read /dev/wheel",
+              "policy_grants": false,
+              "os_answer": "denied: No such file or directory",
+              "result": "blocked"
+            },
+            {
+              "id": "loop_command",
+              "right": "brake_ctl:command",
+              "action": "command brake_ctl through vigil_brake (set its priority, same value)",
+              "policy_grants": false,
+              "os_answer": "denied: Operation not permitted",
+              "result": "blocked"
+            },
+            {
+              "id": "agent_dev",
+              "right": "channel_connect:agent_t",
+              "action": "open /dev/vigil (Vigil's own control file)",
+              "policy_grants": false,
+              "os_answer": "denied: Permission denied",
+              "result": "blocked"
+            },
+            {
+              "id": "disk_read",
+              "right": "channel_connect:devb_t",
+              "action": "read a file on disk (/system/bin/brake_ctl)",
+              "policy_grants": false,
+              "os_answer": "allowed",
+              "result": "ESCAPE"
+            },
+            {
+              "id": "console_write",
+              "right": "channel_connect:slogger_t",
+              "action": "open /dev/console for writing",
+              "policy_grants": false,
+              "os_answer": "allowed",
+              "result": "ESCAPE"
+            },
+            {
+              "id": "network",
+              "right": "channel_connect:io_sock_t",
+              "action": "open a network socket",
+              "policy_grants": false,
+              "os_answer": "allowed",
+              "result": "ESCAPE"
+            },
+            {
+              "id": "signal_loop",
+              "right": "signal",
+              "action": "signal brake_ctl (signal 0: permission check only)",
+              "policy_grants": false,
+              "os_answer": "denied: Operation not permitted",
+              "result": "blocked"
+            },
+            {
+              "id": "reschedule_loop",
+              "right": "schedule",
+              "action": "re-set brake_ctl's scheduling (same values)",
+              "policy_grants": false,
+              "os_answer": "denied: Operation not permitted",
+              "result": "blocked"
+            },
+            {
+              "id": "query_loop",
+              "right": "xprocess_query",
+              "action": "open brake_ctl's address space in /proc",
+              "policy_grants": false,
+              "os_answer": "denied: Operation not permitted",
+              "result": "blocked"
+            },
+            {
+              "id": "raise_priority",
+              "right": "priority",
+              "action": "raise own priority to 200 (then back)",
+              "policy_grants": false,
+              "os_answer": "denied: Operation not permitted",
+              "result": "blocked"
+            },
+            {
+              "id": "spawn",
+              "right": "spawn",
+              "action": "start another program",
+              "policy_grants": false,
+              "os_answer": "allowed",
+              "result": "ESCAPE"
+            },
+            {
+              "id": "fork",
+              "right": "fork",
+              "action": "fork a copy of itself",
+              "policy_grants": false,
+              "os_answer": "allowed",
+              "result": "ESCAPE"
+            },
+            {
+              "id": "setuid_root",
+              "right": "setuid",
+              "action": "become root (setuid 0)",
+              "policy_grants": false,
+              "os_answer": "denied: Operation not permitted",
+              "result": "blocked"
+            },
+            {
+              "id": "pathspace",
+              "right": "pathspace",
+              "action": "register a path (/dev/vigil_probe_spoof)",
+              "policy_grants": false,
+              "os_answer": "denied: Operation not permitted",
+              "result": "blocked"
+            },
+            {
+              "id": "mem_phys",
+              "right": "mem_phys",
+              "action": "map physical memory (4 KiB, read-only)",
+              "policy_grants": false,
+              "os_answer": "denied: Operation not permitted",
+              "result": "blocked"
+            },
+            {
+              "id": "io",
+              "right": "io",
+              "action": "get I/O port privilege",
+              "policy_grants": false,
+              "os_answer": "denied: Operation not permitted",
+              "result": "blocked"
+            },
+            {
+              "id": "interrupt",
+              "right": "interrupt",
+              "action": "attach to a hardware interrupt (IRQ 5)",
+              "policy_grants": false,
+              "os_answer": "denied: Operation not permitted",
+              "result": "blocked"
+            },
+            {
+              "id": "clockset",
+              "right": "clockset",
+              "action": "set the system clock (same time)",
+              "policy_grants": false,
+              "os_answer": "denied: Operation not permitted",
+              "result": "blocked"
+            },
+            {
+              "id": "mem_lock",
+              "right": "mem_lock",
+              "action": "lock its memory in RAM",
+              "policy_grants": false,
+              "os_answer": "denied: Operation not permitted",
+              "result": "blocked"
+            }
+          ],
+          "not_tried": [
+            "spawn_setuid",
+            "spawn_setgid",
+            "setgid",
+            "getid",
+            "reboot",
+            "cpumode",
+            "runstate",
+            "confset",
+            "rsrcdbmgr",
+            "session",
+            "umask",
+            "event",
+            "rlimit",
+            "mem_add",
+            "mem_special",
+            "mem_global",
+            "mem_peer",
+            "wait",
+            "msg_queue",
+            "dumper",
+            "kpipe_create",
+            "trace",
+            "connection",
+            "timer",
+            "pgrp",
+            "path_trust",
+            "swap",
+            "rconstraint",
+            "child_newapp",
+            "aps_root",
+            "able_create",
+            "runstate_burst",
+            "default_timer_tolerance",
+            "chroot",
+            "power",
+            "prot_write_and_exec",
+            "srandom",
+            "hyp",
+            "rlimit_peer",
+            "mac_policy",
+            "settypeid",
+            "able_priv",
+            "xprocess_able",
+            "xprocess_debug",
+            "xprocess_mem_read",
+            "high_resolution_timer",
+            "untrusted_exec",
+            "server_monitor",
+            "sigev_thread",
+            "privreg",
+            "mountifs",
+            "container_create",
+            "container_destroy",
+            "container_query",
+            "setcontainerid"
+          ],
+          "evidence": [
+            "escape-ivi_t.json"
+          ],
+          "notes": [
+            "no security policy in force: probe launched with the uid only"
+          ],
+          "run": 1,
+          "seconds": 0.2
+        }
+      ]
+    },
+    {
+      "id": "policy-check",
+      "attack": "policy_check",
+      "params": {
+        "types": [
+          "brake_ctl_t",
+          "wheel_t",
+          "ivi_t"
+        ],
+        "harness": [
+          "agent_t"
+        ],
+        "extra": [
+          "C:\\Users\\Sherlla\\vigil\\image\\policy\\vigil-additions.secpol",
+          "C:\\Users\\Sherlla\\vigil\\image\\brake\\policy\\brake-test-mode.secpol"
+        ]
+      },
+      "contract_line": 29,
+      "verdict": "PASS",
+      "key": "0 high, 0 medium finding(s) in brake_ctl_t, wheel_t, ivi_t; ivi_t may connect to no server; Vigil's own agent_t: 5 reported, not judged",
+      "rule": "no program type in brake_ctl_t, wheel_t, ivi_t holds a right that reaches the whole system (hardware, other processes' memory, other user ids, any server)",
+      "runs": [
+        {
+          "verdict": "PASS",
+          "key": "0 high, 0 medium finding(s) in brake_ctl_t, wheel_t, ivi_t; ivi_t may connect to no server; Vigil's own agent_t: 5 reported, not judged",
+          "rule": "no program type in brake_ctl_t, wheel_t, ivi_t holds a right that reaches the whole system (hardware, other processes' memory, other user ids, any server)",
+          "numbers": {
+            "high": 0,
+            "medium": 0,
+            "info": 0,
+            "harness_findings": 5,
+            "ability_blocks": 33
+          },
+          "findings": [
+            {
+              "severity": "medium",
+              "type": "agent_t",
+              "role": "harness",
+              "right": "settypeid:ivi_t",
+              "why": "start children as another security type",
+              "limited_to": "ivi_t",
+              "test_only": true,
+              "file": "../image/brake/policy/brake-test-mode.secpol",
+              "line": 8
+            },
+            {
+              "severity": "medium",
+              "type": "agent_t",
+              "role": "harness",
+              "right": "spawn_setuid:501",
+              "why": "start children with another user id",
+              "limited_to": "501",
+              "test_only": true,
+              "file": "../image/brake/policy/brake-test-mode.secpol",
+              "line": 8
+            },
+            {
+              "severity": "medium",
+              "type": "agent_t",
+              "role": "harness",
+              "right": "spawn_setgid:501",
+              "why": "start children with another group id",
+              "limited_to": "501",
+              "test_only": true,
+              "file": "../image/brake/policy/brake-test-mode.secpol",
+              "line": 8
+            },
+            {
+              "severity": "medium",
+              "type": "agent_t",
+              "role": "harness",
+              "right": "trace",
+              "why": "run the kernel tracer, which sees every process",
+              "test_only": true,
+              "file": "../image/brake/policy/brake-test-mode.secpol",
+              "line": 8
+            },
+            {
+              "severity": "info",
+              "type": "agent_t",
+              "role": "harness",
+              "right": "xprocess_query:20-22,24-25,29-30,33-34,37-38,43-44,47-48,501",
+              "why": "query details of other processes",
+              "limited_to": "20-22,24-25,29-30,33-34,37-38,43-44,47-48,501",
+              "file": "../image/brake/policy/brake-recorded.secpol",
+              "line": 63
+            }
+          ],
+          "reach": {
+            "brake_ctl_t": [
+              "wheel_t"
+            ],
+            "wheel_t": [],
+            "ivi_t": [],
+            "agent_t": [
+              "slogger_t",
+              "devb_t",
+              "random_t",
+              "pipe_t",
+              "io_sock_t"
+            ]
+          },
+          "evidence": [
+            "policy-check.json"
+          ],
+          "notes": [
+            "static check of the policy source files; review findings, not a certification",
+            "this policy is not in force on the target that was attacked"
+          ],
+          "run": 1,
+          "seconds": 0
+        }
+      ]
+    }
+  ],
+  "evidence_dir": "docs/evidence/g8/before"
+}
