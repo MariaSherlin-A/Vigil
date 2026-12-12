@@ -43,6 +43,30 @@ tools/extract.py and evidence.json, the 3D arm. Three unused clips were dropped;
 re-encoded to at most 1280 px (hero 2.5 MB -> 0.8 MB, car plant 5.8 MB -> 1.6 MB); the three
 context clips load only when scrolled to, and phones get the hero's poster only.
 
+**Home made interactive (Maria's review, 12 Dec).** The "AI now runs next to safety code" section
+is gone; the footage mosaic sits right under the hero (big tile left, two stacked right, no empty
+cell). The long sections (how it works, featured timeline, three tables, QNX table) became three
+things to use:
+
+- **Attack lab** (components/AttackLab.tsx): pick the arm or the brake loop, an attack, before or
+  after the fixes. It prints the report's own header and key line as `vigil run` did, then replays
+  the stored kernel-trace timeline: a playhead crosses the real trace in 7 s while the met / missed /
+  slowest-step counters count only the steps it has passed; then the PASS or FAIL stamp. Escape,
+  squeeze and policy check reveal their real rows, periods and findings the same way. A line under
+  each result says why it came out that way (from the G4-G8 notes). Nothing is animated from made-up
+  data; the replay only reveals what the files hold.
+- **Inside Vigil** (components/InsideVigil.tsx): the 15 real parts on host and target, wired as they
+  talk; click one for its file and QNX API, or "Follow one attack through Vigil", 8 steps of the hang
+  attack from contract to verdict, with the real commands (trace length read from the report's
+  tracelogger line) and the before/after key lines.
+- **Systems tabs** (components/SystemsTabs.tsx): arm, brake, QNX services, one at a time, every
+  figure with its source. The band's figures count up when scrolled to (screen readers get the value).
+
+Lighthouse on the new home (appended to lighthouse.jsonl): mobile 79 / 100 / 100 / 100 (LCP 5.0 s,
+the same hero-poster render delay as before, TBT 180 ms), desktop 95 / 100 / 100 / 100. Two
+accessibility failures found and fixed on the way: the mosaic titles were h3 straight after the h1
+(now paragraphs) and a grey in the lab's terminal was below AA on black.
+
 **Checked:** screenshots at 1440, 1200, 768 and 390 (dashboard/stills). Lighthouse 12.8.2, local
 static server with gzip and Cache-Control max-age=600 (what GitHub Pages sends);
 raw results docs/evidence/g10/lighthouse.jsonl:

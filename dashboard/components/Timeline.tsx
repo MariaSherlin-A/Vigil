@@ -51,8 +51,8 @@ function pixelRuns(spans: [number, number, string][], from: number, to: number, 
   return out;
 }
 
-export default function Timeline({ tl, src, compact = false, window: win }:
-  { tl: TL; src: string; compact?: boolean; window?: [number, number] }) {
+export default function Timeline({ tl, src, compact = false, window: win, playhead, bare = false }:
+  { tl: TL; src: string; compact?: boolean; window?: [number, number]; playhead?: number; bare?: boolean }) {
   const [ref, W] = useWidth();
   const marks = tl.marks.filter((m) => m.label !== 'end');
   const end = tl.marks.find((m) => m.label === 'end')?.at_ms ?? tl.duration_ms;
@@ -76,8 +76,12 @@ export default function Timeline({ tl, src, compact = false, window: win }:
   // Step lateness on a log scale from 0.1 ms to 30 periods; the deadline (one period) is marked.
   const lo = Math.log10(0.1), hi = Math.log10(period * 30);
   const yStep = (ms: number) => top + stepH - ((Math.log10(Math.min(Math.max(ms, 0.1), period * 30)) - lo) / (hi - lo)) * stepH;
-  const steps = useMemo(() => tl.steps.filter((s) => s.t >= from && s.t <= to), [tl, from, to]);
-  const runs = useMemo(() => tl.lanes.map((l) => pixelRuns(l.spans, from, to, px)), [tl, from, to, px]);
+  // playhead (a replay): only what the trace had recorded up to that moment is drawn
+  const upTo = playhead ?? Infinity;
+  const steps = useMemo(() => tl.steps.filter((s) => s.t >= from && s.t <= Math.min(to, upTo)), [tl, from, to, upTo]);
+  const runs = useMemo(() => tl.lanes.map((l) => pixelRuns(
+    l.spans.filter((x) => x[0] < upTo).map((x) => [x[0], Math.min(x[1], upTo), x[2]] as [number, number, string]), from, to, px)),
+  [tl, from, to, px, upTo]);
   // The value plotted per step: how long after its expiry the step ended (start late + run time),
   // which is what the deadline rule judges; a step that never ran is drawn at the top.
   const doneMs = (s: TL['steps'][number]) => (s.s === null ? period * 30 : s.late_ms + (s.run_ms ?? 0));
@@ -141,9 +145,10 @@ export default function Timeline({ tl, src, compact = false, window: win }:
       })}
       <text x={L} y={H - 6} className="tlax">{fmt(from)}</text>
       <text x={L + px} y={H - 6} textAnchor="end" className="tlax">{fmt(to)} from trace start</text>
+      {playhead !== undefined && playhead < to && <line x1={x(Math.max(from, playhead))} x2={x(Math.max(from, playhead))} y1={4} y2={H - 22} stroke="var(--accent)" strokeWidth={2} />}
       {hs && <line x1={x(hs.t)} x2={x(hs.t)} y1={top} y2={H - 22} stroke="var(--ink)" opacity={0.35} />}
     </svg>
-    <div className="tlinfo" aria-live="polite">
+    {!bare && <><div className="tlinfo" aria-live="polite">
       {hs ? <span><b className={hs.miss ? 'bad' : 'good'}>{hs.miss ? 'Missed' : 'On time'}</b> · timer expiry at {fmt(hs.t)} ·{' '}
         {hs.s === null ? 'no step ran for it' : <>step started {fmt(hs.late_ms)} after it, ran {hs.run_ms === null ? 'past the trace end' : fmt(hs.run_ms)}</>}</span>
         : <span className="muted">{steps.length} timer expiries in view, {missN} missed. Hover for each step.</span>}
@@ -153,6 +158,6 @@ export default function Timeline({ tl, src, compact = false, window: win }:
       {Object.entries(STATE).map(([k, v]) => <span key={k}><i className={k === 'gone' ? 'hatch' : ''} style={k === 'gone' ? {} : { background: v.color }} />{v.label}</span>)}
       <span><i className="blank" />blocked, waiting</span>
       <span className="srcline">Source: {src}</span>
-    </figcaption>
+    </figcaption></>}
   </figure>;
 }
