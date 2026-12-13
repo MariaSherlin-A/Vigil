@@ -3,7 +3,10 @@ import { Inter_Tight, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 
 const sans = Inter_Tight({ subsets: ['latin'], weight: ['400', '500', '600'], variable: '--f-sans' });
-const mono = JetBrains_Mono({ subsets: ['latin'], weight: ['400', '500'], variable: '--f-mono' });
+// Mono fallback: Courier New has JetBrains Mono's exact advance (0.6 em), so code wraps the same before
+// and after the web font loads; its vertical metrics are matched in globals.css (Vigil Mono Fallback).
+const mono = JetBrains_Mono({ subsets: ['latin'], weight: ['400', '500'], variable: '--f-mono',
+  adjustFontFallback: false, fallback: ['Vigil Mono Fallback', 'monospace'] });
 const base = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
 
 export const metadata: Metadata = {

@@ -3,6 +3,13 @@
 :root{--paper:#EEECE7;--surface:#F8F7F4;--tile:#E4E1DA;--ink:#1F1F1D;--muted:#5C5A54;--line:#D8D4CB;--grid:#E6E3DC;
 --accent:#FF5B1F;--accent-ink:#C2410C;--atk:#FF5B1F14;--good:#2F7A55;--good-bg:#DDEBE2;--bad:#B93C1B;--neutral:#9A968D;--dark:#121212;
 --sans:var(--f-sans),system-ui,sans-serif;--mono:var(--f-mono),ui-monospace,monospace;--r:32px;color-scheme:light}
+/* Fallback faces, so text keeps its lines while the web fonts load (no layout shift, G13).
+   next/font sizes Inter Tight's Arial fallback for regular text (96.39%); the headlines are weight 500,
+   where Inter Tight is 0.982x Arial (measured), so a borderline headline wrapped one line short
+   before the font arrived. This face takes over at weight 500 and up. */
+@font-face{font-family:'Inter Tight Fallback';font-weight:500;src:local('Arial');ascent-override:98.65%;descent-override:24.57%;line-gap-override:0%;size-adjust:98.21%}
+/* JetBrains Mono: 1020 / 300 units ascent / descent per 1000, advance 600 = Courier New's. */
+@font-face{font-family:'Vigil Mono Fallback';src:local('Courier New');ascent-override:102%;descent-override:30%;line-gap-override:0%;size-adjust:100%}
 *{box-sizing:border-box;margin:0}
 html{scroll-behavior:smooth}
 body{background:var(--paper);color:var(--ink);font:17px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
@@ -201,7 +208,7 @@ p code,li code,.hint code,.lede code{background:var(--tile);padding:1px 6px;bord
 .band{grid-template-columns:1fr 1fr;margin:6px}.band>div{padding:24px 20px}.band>div:nth-child(2){border-right:0}.band>div:nth-child(-n+2){border-bottom:1px solid var(--line)}.band b{font-size:40px}
 .endcta{margin:6px;padding:56px 22px}.endcta h2{font-size:40px}
 footer.foot{flex-direction:column;padding:50px 22px}footer.foot .big{font-size:76px}.tiles li{padding:14px 20px;font-size:15px}
-.page{padding:10px 12px 30px}.phead h1{font-size:42px}.phead p{font-size:17px}.panel{padding:22px}.panel h2{font-size:28px}
+.page{padding:10px 12px 30px}.phead h1{font-size:41px}.phead p{font-size:17px}.panel{padding:22px}.panel h2{font-size:28px}
 .rhead{padding:22px}.rhead h2{font-size:40px}.card{padding:22px 18px}.card h3{font-size:22px}.card header .k{margin-left:0}
 .card .rule b,.card .key b,.card .was b{display:block}
 table{font-size:12px}th,td{padding-left:4px!important;padding-right:4px!important}.envgrid{grid-template-columns:1fr}}
