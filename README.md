@@ -216,3 +216,7 @@ with what each step taught and every result, is in [docs/NOTES.md](docs/NOTES.md
 
 MIT, see [LICENSE](LICENSE). QNX is a trademark of BlackBerry Limited. This project is not affiliated
 with or endorsed by BlackBerry or QNX.
+
+The licence covers Vigil's own source only. It does not cover QNX SDP, QNX binaries or system
+images, which are licensed separately by BlackBerry and are never part of this repository. Vigil's
+targets are simulations: they drive no hardware.
