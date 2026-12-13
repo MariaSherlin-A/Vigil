@@ -1,0 +1,48 @@
+ok 1 - the starter contract and the repo contracts are valid
+ok 2 - a misspelt key names its line and suggests the right word
+ok 3 - a misspelt attack is caught with a suggestion
+ok 4 - out-of-range numbers and bad names are refused
+ok 5 - missing required parts are reported
+ok 6 - escape needs an untrusted type and a policy
+ok 7 - YAML syntax errors give a line, not a stack trace
+ok 8 - suggestions only for near misses
+ok 9 - squeeze and policy_check parse; policy_check extra paths resolve next to the contract
+ok 10 - policy_check without a policy is an error that names the fix
+ok 11 - escape reach maps server names and /dev paths to types; bad entries name the fix
+ok 12 - a narrow policy has no findings in the app types
+ok 13 - channel_connect with no target list is high: it reaches every server
+ok 14 - a range lowers severity one step; nonroot and line are reported
+ok 15 - spawn is flagged only on the untrusted type
+ok 16 - rights inside comments are ignored, and missing types are reported
+ok 17 - test-only files are marked
+ok 18 - the recorded robot-arm policy: app types clean, untrusted type reaches only arm_ctl_t
+ok 19 - exit code: 0 all pass, 1 any finding, 2 any harness error (error wins)
+ok 20 - several runs: the worst verdict counts, numbers get min/median/p99/max
+ok 21 - spread skips missing values
+ok 22 - report.json carries the schema, summary and environment
+ok 23 - JUnit text is escaped
+ok 24 - attack ids are stable names the agent accepts
+ok 25 - rights come only from allow ... self:ability blocks, never from comments
+ok 26 - channel_connect is granted per target type
+ok 27 - blocks for the same type add up; ranges are kept
+ok 28 - trace names within the agent limit are kept as they are
+ok 29 - a long trace name is shortened, keeping its run and period (B7)
+ok 30 - long names that differ only in the middle stay apart (B7 follow-up)
+ok 31 - every run name an attack can produce fits the agent (crash core file, verdict line)
+ok 32 - a slot takes the busiest state seen in it, so a short run is still drawn
+ok 33 - equal neighbours merge and a long span is one entry
+ok 34 - timeline file sits beside its trace
+ok 35 - finds a process by program name
+ok 36 - ten on-time steps: ten cycles, no misses
+ok 37 - the low 32 bits wrap: events after the wrap get the next high word
+ok 38 - a skipped period is a miss
+ok 39 - a disconnect pulse is not a step (G3)
+ok 40 - a step that runs straight on into a queued pulse ends there (G3 hang)
+ok 41 - preempted before doing anything: the step starts when the thread runs again (G1)
+ok 42 - a mark whose label is a multiple of 4 bytes is decoded from its data words (G3)
+ok 43 - a timer slightly off its nominal period: the grid follows the timer, no false misses (G8)
+ok 44 - a time-limit expiry (TIMER with no pulse) is not a tick (G8)
+ok 45 - a jittery timer is numbered against the fitted period, not gap by gap (G8)
+# tests 45
+# pass 45
+# fail 0

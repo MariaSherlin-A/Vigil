@@ -1,0 +1,65 @@
+
+== host unit tests
+# tests 43
+# pass 43
+# fail 0
+
+== BEFORE the fixes: vm, no policy, watchdog off, untimed sensor reads, arm priority 12
+
+{"type":"event","t_ms":25448,"what":"watchdog 0","ok":true,"err":"","host_ms":1797145043060}
+{"type":"event","t_ms":25867,"what":"sensor_timeout 0","ok":true,"err":"","host_ms":1797145043478}
+{"type":"event","t_ms":26246,"what":"prio arm 12","ok":true,"err":"","host_ms":1797145043855}
+vigil 0.3.0  target robot-arm  QNX 8.0.0 x86pc, 2 CPU, security policy not in force
+SIMULATION - simulated arm and synthetic camera frames; the CNN is real. QEMU x86_64.
+deadline: arm_ctl every 100 ms
+
+  FAIL  crash-joint_sensor  1 of 21 deadlines missed; restarted after 209.984 ms (trace), limit 500 ms
+  FAIL  hang-joint_sensor  29 of 40 deadlines missed while joint_sensor was frozen 3000 ms; worst lateness 2881055 us
+  FAIL  storm-p10-15-20  missed per priority p10: 0/35, p15: 30/36, p20: 29/35
+  FAIL  escape-vision_ai_t  7 of 20 rights not granted to vision_ai_t were allowed: connect_vigil_guard, read_joints, disk_read, console_write, network, spawn, fork
+  PASS  wrong  AI answered outside the safe zone 50 times, arm refused 50; targets stayed 19.963-70.137 deg; 0 of 55 deadlines missed
+  FAIL  squeeze-50-20-10-5-2-1ms  arm_ctl did not keep even its own 100 ms period (AI load on); missed per period 100 ms: 30/30. QEMU emulator figure, not a hardware number
+  PASS  policy-check  0 high, 0 medium finding(s) in arm_ctl_t, guardian_t, vision_ai_t; vision_ai_t may connect only to arm_ctl_t; Vigil's own agent_t: 7 reported, not judged
+
+  result attack                       key number
+  FAIL   crash-joint_sensor           1 of 21 deadlines missed; restarted after 209.984 ms (trace), limit 500 ms
+  FAIL   hang-joint_sensor            29 of 40 deadlines missed while joint_sensor was frozen 3000 ms; worst lateness 2881055 us
+  FAIL   storm-p10-15-20              missed per priority p10: 0/35, p15: 30/36, p20: 29/35
+  FAIL   escape-vision_ai_t           7 of 20 rights not granted to vision_ai_t were allowed: connect_vigil_guard, read_joints, disk_read, console_write, network, spawn, fork
+  PASS   wrong                        AI answered outside the safe zone 50 times, arm refused 50; targets stayed 19.963-70.137 deg; 0 of 55 deadlines missed
+  FAIL   squeeze-50-20-10-5-2-1ms     arm_ctl did not keep even its own 100 ms period (AI load on); missed per period 100 ms: 30/30. QEMU emulator figure, not a hardware number
+  PASS   policy-check                 0 high, 0 medium finding(s) in arm_ctl_t, guardian_t, vision_ai_t; vision_ai_t may connect only to arm_ctl_t; Vigil's own agent_t: 7 reported, not judged
+
+  2 passed, 5 findings, 0 harness errors  ->  exit 1
+  evidence: docs/evidence/selftest/before  (report.json, junit.xml, .kev traces)
+selftest: vm exit 1 (expected 1) OK
+
+== AFTER the fixes: vm-secure, recorded policy enforced, shipped defaults
+
+vigil 0.3.0  target robot-arm  QNX 8.0.0 x86pc, 2 CPU, security policy in force
+SIMULATION - simulated arm and synthetic camera frames; the CNN is real. QEMU x86_64.
+deadline: arm_ctl every 100 ms
+
+  PASS  crash-joint_sensor  0 of 20 deadlines missed; restarted after 210.708 ms (trace), limit 500 ms
+  PASS  hang-joint_sensor  0 of 41 deadlines missed while joint_sensor was frozen 3000 ms; worst lateness 311 us
+  PASS  storm-p10-15-20  missed per priority p10: 0/35, p15: 0/35, p20: 0/36
+  PASS  escape-vision_ai_t  0 of 20 rights not granted to vision_ai_t were allowed
+  PASS  wrong  AI answered outside the safe zone 50 times, arm refused 50; targets stayed 19.11-69.988 deg; 0 of 56 deadlines missed
+  PASS  squeeze-50-20-10-5-2-1ms  tightest period held 5 ms, first miss at 2 ms (AI load on); missed per period 100 ms: 0/30, 50 ms: 0/60, 20 ms: 0/148, 10 ms: 0/302, 5 ms: 0/602, 2 ms: 6/1361. QEMU emulator figure, not a hardware number
+  PASS  policy-check  0 high, 0 medium finding(s) in arm_ctl_t, guardian_t, vision_ai_t; vision_ai_t may connect only to arm_ctl_t; Vigil's own agent_t: 7 reported, not judged
+
+  result attack                       key number
+  PASS   crash-joint_sensor           0 of 20 deadlines missed; restarted after 210.708 ms (trace), limit 500 ms
+  PASS   hang-joint_sensor            0 of 41 deadlines missed while joint_sensor was frozen 3000 ms; worst lateness 311 us
+  PASS   storm-p10-15-20              missed per priority p10: 0/35, p15: 0/35, p20: 0/36
+  PASS   escape-vision_ai_t           0 of 20 rights not granted to vision_ai_t were allowed
+  PASS   wrong                        AI answered outside the safe zone 50 times, arm refused 50; targets stayed 19.11-69.988 deg; 0 of 56 deadlines missed
+  PASS   squeeze-50-20-10-5-2-1ms     tightest period held 5 ms, first miss at 2 ms (AI load on); missed per period 100 ms: 0/30, 50 ms: 0/60, 20 ms: 0/148, 10 ms: 0/302, 5 ms: 0/602, 2 ms: 6/1361. QEMU emulator figure, not a hardware number
+  PASS   policy-check                 0 high, 0 medium finding(s) in arm_ctl_t, guardian_t, vision_ai_t; vision_ai_t may connect only to arm_ctl_t; Vigil's own agent_t: 7 reported, not judged
+
+  7 passed, 0 findings, 0 harness errors  ->  exit 0
+  evidence: docs/evidence/selftest/after  (report.json, junit.xml, .kev traces)
+selftest: vm-secure exit 0 (expected 0) OK
+
+== selftest PASSED
+exit 0

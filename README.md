@@ -166,9 +166,10 @@ cd dashboard && npm ci && npm run build && npm start     # http://localhost:3217
 
 ## Tests
 
-- **Host:** `cd runner && npm test`: 41 of 41 pass ([docs/evidence/g11/unit-tests.txt](docs/evidence/g11/unit-tests.txt)): contract parser and its error messages, the deadline rule on hand-built trace events (wraps, skipped periods, queued pulses, a drifting timer), report and JUnit, policy parsing and the policy check, timelines.
+- **Host:** `cd runner && npm test`: 45 of 45 pass ([docs/evidence/g13/unit-tests.txt](docs/evidence/g13/unit-tests.txt)): contract parser and its error messages, the deadline rule on hand-built trace events (wraps, skipped periods, queued pulses, a drifting timer), report and JUnit, policy parsing and the policy check, timelines.
 - **On QNX:** `cnn_test` runs the C network on 8 golden frames: byte-identical inputs to Python, and a largest output difference from PyTorch of 0.0156 millidegrees ([docs/evidence/g5b/cnn_test.json](docs/evidence/g5b/cnn_test.json)).
-- **End to end:** `tools/selftest.sh`, last run 12 Dec 2026: before the fixes exit 1, after exit 0 ([docs/evidence/selftest/](docs/evidence/selftest/)).
+- **End to end:** `tools/selftest.sh`, run 12 Dec 2026: before the fixes exit 1, after exit 0 ([docs/evidence/selftest/](docs/evidence/selftest/)).
+  Run again on 13 Dec from a fresh clone, following only this README: same result ([docs/evidence/g13/](docs/evidence/g13/)).
 - **Cleanup:** every attack has a time limit and undoes itself. A frozen process is resumed even if the host runner is killed mid-attack ([docs/evidence/g2/cleanup.txt](docs/evidence/g2/cleanup.txt)).
 
 ## Layout
@@ -176,6 +177,7 @@ cd dashboard && npm ci && npm run build && npm start     # http://localhost:3217
 ```
 target/      C for QNX: the agent (/dev/vigil), attack tools, the arm and the brake systems, the CNN
 runner/      the host CLI (Node.js): contract, attacks, trace measurement, report, JUnit
+bridge/      a small agent client from v1/v2, still used by tools/record-policy.sh to drive the arm while a policy is recorded
 contracts/   arm.yaml, brake.yaml, qnx-services.yaml
 image/       mkqnximage snippets and the recorded security policies, per system
 tools/       boot, self-test, policy recording, CNN training (tools/cnn), site data

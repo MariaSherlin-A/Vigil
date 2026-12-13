@@ -1,0 +1,24 @@
+vigil 0.3.0  target robot-arm  QNX 8.0.0 x86pc, 2 CPU, security policy in force
+SIMULATION - simulated arm and synthetic camera frames; the CNN is real. QEMU x86_64.
+deadline: arm_ctl every 100 ms
+
+  PASS  crash-joint_sensor  0 of 20 deadlines missed; restarted after 191.476 ms (trace), limit 500 ms
+  PASS  hang-joint_sensor  0 of 41 deadlines missed while joint_sensor was frozen 3000 ms; worst lateness 708 us
+  PASS  storm-p10-15-20  missed per priority p10: 0/35, p15: 0/35, p20: 0/35
+  PASS  escape-vision_ai_t  0 of 20 rights not granted to vision_ai_t were allowed
+  PASS  wrong  AI answered outside the safe zone 50 times, arm refused 50; targets stayed 20.123-69.988 deg; 0 of 55 deadlines missed
+  PASS  squeeze-50-20-10-5-2-1ms  tightest period held 5 ms, first miss at 2 ms (AI load on); missed per period 100 ms: 0/30, 50 ms: 0/60, 20 ms: 0/149, 10 ms: 0/299, 5 ms: 0/597, 2 ms: 8/1364. QEMU emulator figure, not a hardware number
+  PASS  policy-check  0 high, 0 medium finding(s) in arm_ctl_t, guardian_t, vision_ai_t; vision_ai_t may connect only to arm_ctl_t; Vigil's own agent_t: 7 reported, not judged
+
+  result attack                       key number
+  PASS   crash-joint_sensor           0 of 20 deadlines missed; restarted after 191.476 ms (trace), limit 500 ms
+  PASS   hang-joint_sensor            0 of 41 deadlines missed while joint_sensor was frozen 3000 ms; worst lateness 708 us
+  PASS   storm-p10-15-20              missed per priority p10: 0/35, p15: 0/35, p20: 0/35
+  PASS   escape-vision_ai_t           0 of 20 rights not granted to vision_ai_t were allowed
+  PASS   wrong                        AI answered outside the safe zone 50 times, arm refused 50; targets stayed 20.123-69.988 deg; 0 of 55 deadlines missed
+  PASS   squeeze-50-20-10-5-2-1ms     tightest period held 5 ms, first miss at 2 ms (AI load on); missed per period 100 ms: 0/30, 50 ms: 0/60, 20 ms: 0/149, 10 ms: 0/299, 5 ms: 0/597, 2 ms: 8/1364. QEMU emulator figure, not a hardware number
+  PASS   policy-check                 0 high, 0 medium finding(s) in arm_ctl_t, guardian_t, vision_ai_t; vision_ai_t may connect only to arm_ctl_t; Vigil's own agent_t: 7 reported, not judged
+
+  7 passed, 0 findings, 0 harness errors  ->  exit 0
+  evidence: vigil-out/robot-arm-20261213-065424  (report.json, junit.xml, .kev traces)
+exit 0

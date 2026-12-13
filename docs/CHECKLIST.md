@@ -42,10 +42,9 @@ Deadline: 15 Dec 2026, 2:00 PM ET = 16 Dec 00:30 IST. **Re-read the official rul
 | B8 CNN engineering | Done | docs/evidence/g5b (training.json, cnn_test.json) |
 | B9 readable architecture | Done | docs/ARCHITECTURE.md |
 | B10 proof map | Done | README "Where QNX is used" |
-| F1-F8 frontend | Done | NOTES G10; Lighthouse in docs/evidence/g10/lighthouse.jsonl. Below 90: home on mobile (79), contract on mobile (84) |
-| Fresh clone → README only → build → selftest → site | Open | G13 |
+| F1-F8 frontend | Done | NOTES G10 and G13. Lighthouse after the G13 font and poster fixes (docs/evidence/g13/lighthouse.jsonl), mobile, 3 runs: home 85-91, contract 96-97, reports 94-97, layout shift 0; desktop home 99, contract 100 |
+| Fresh clone → README only → build → selftest → site | **Done** | G13, 13 Dec: every README step worked as written; selftest PASSED (before exit 1, after exit 0); `git ls-files` has no QNX binary, image, core or key (docs/evidence/g13) |
 
 ## Still to do
 
 - G12: film. Stills first, for Maria's review, then narration and render. The v1 film sources in `video/` and `docs/video/` are replaced then.
-- G13: fresh-clone test following the README only; recheck `git ls-files`.

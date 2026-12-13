@@ -16,9 +16,48 @@ All of it was built during the hackathon's submission period, starting with the 
 | v2 | 11 Dec | The same programs as a robot arm (arm_ctl, joint_sensor, guardian, vision_ai), with a live console website ([PLAN-v2.md](PLAN-v2.md)) | A QNX jury would see a problem made on purpose and a self-attacking AI ([PLAN-v3.md](PLAN-v3.md), section 1) |
 | v3 | 12-15 Dec | Vigil as a tool: a contract, six kinds of attack, verdicts from QNX kernel traces, a CLI with report, JUnit and exit code, two targets plus QNX's own services, and a static site | |
 
-v3 goals, newest first: G11 docs, G10 website, G9 QNX services, G8 second target, G7 squeeze and
+v3 goals, newest first: G13 fresh-clone check, G12 film, G11 docs, G10 website, G9 QNX services, G8 second target, G7 squeeze and
 policy check, G6 `vigil run`, G5b real CNN, G5 escape, G4 hang, G3 trace measurement, G2 attack
 tools, G1 kernel-trace test.
+
+## v3 G13: a fresh clone, following only the README (13 Dec 2026)
+
+Cloned to a new folder on another drive and ran the README's steps in order, nothing else. Logs in
+docs/evidence/g13/.
+
+- **Build:** `build.ps1` compiled all 14 programs with `-Wall -Wextra -Werror`. `image.ps1` built `vm` and
+  `vm-secure` (policy concatenated exactly as the README shows). `tools/boot.sh vm-secure` booted.
+- **Run:** `vigil check contracts/arm.yaml` ok; `vigil run contracts/arm.yaml` 7 of 7 PASS, exit 0
+  (fresh-clone-run-arm.txt). The squeeze held 5 ms on this boot (the stored report: 10 ms); the
+  squeeze limit moves with QEMU's timer from boot to boot, as noted in G7.
+- **Self-test:** unit tests 43 of 43, before exit 1 with 5 findings, after exit 0: PASSED
+  (fresh-clone-selftest.txt).
+- **Site:** `npm ci && npm run build && npm start` built and served all pages. The v2 routes
+  (/console/, /evidence/, /report/, /api/live, /api/cmd) answer 404 and nothing in the bundles calls them.
+- **Repo:** `git ls-files` holds no QNX binary, image, core file or licence key.
+
+**Found on the way, and fixed:**
+
+1. **B7 follow-up** (see B7 below): `core` and `verdict` still sent the long run name to the agent.
+   Shown on the booted vm-secure: `verdict crash-front_left_wheel_speed_sensor pass` (35 characters)
+   answers EINVAL; its shortened form `crash-front_l.ca6d.speed_sensor` is accepted. 45 of 45 unit tests.
+2. **Lighthouse, mobile.** Re-measured first (3 runs each, Lighthouse 12.8.2, same server): home 81 / 81 / 77,
+   contract 92 / 85 / 92, so the stored 79 and 84 were right. Two causes, both found:
+   - *Contract layout shift (CLS 0.123 to 0.244).* At 412 px, "What your system must" is 389 px wide in
+     Inter Tight and 382 px in its fallback, in a 388 px box: the headline had 2 lines before the font
+     loaded and 3 after, and the page below it moved 40 px. next/font sizes the Arial fallback for regular
+     text (Inter Tight is 0.962x Arial there); headlines are weight 500, where it is 0.982x (measured on
+     the site's own text). Fixes: a weight-500 fallback face sized 98.21%; JetBrains Mono falls back to
+     Courier New (both exactly 0.6 em per character) with its vertical metrics matched, instead of a
+     stretched Arial; the mobile page title 42 -> 41 px, so this headline no longer sits 1 px from a wrap.
+     Measured in Chrome at 412 px with the web fonts blocked and loaded: the same heights on every page.
+   - *Home LCP (4.7 s).* The three mosaic posters further down (310 KB) loaded with the page and
+     shared the slow simulated network with the hero poster. They are now set when the tile comes within
+     1000 px of the screen (the clips still start at 200 px). Screenshots at 412 and 1440 px: the tiles
+     look as before when scrolled to.
+   - *After* (docs/evidence/g13/lighthouse.jsonl), mobile: home 85 / 91 / 91 (LCP 3.1 s), contract 96 / 97 / 97,
+     reports 97 / 94 / 94, CLS 0 on every run, accessibility, best practices and SEO 100. Desktop: home 99,
+     contract 100. Lighthouse varies by a few points between runs, so each page was run three times.
 
 ## v3 B7: repeats and Vigil's own overhead (12 Dec 2026)
 
@@ -38,6 +77,14 @@ stay out of git).
 names with a run suffix reached 33 characters, and the agent refuses names over 31 (`VG_NAME_MAX`), so
 it answered EINVAL. `traceName()` in runner/lib/session.mjs now shortens long names and keeps the
 unique tail; two unit tests cover it (43 of 43 pass). The rerun above is after the fix.
+
+**B7 follow-up (13 Dec, G13).** The first fix shortened only the trace name. The same run name also
+goes to the agent in `core <process> <name>` (the crash attack's core file) and `verdict <name>`
+(the slog2 line), and those still sent it long: a contract whose process name is 26 to 31
+characters (allowed by `vigil check`) would lose the crash core file ("no core file: EINVAL") and the
+`VIGIL PASS/FINDING` log line. Both now go through `traceName()`. The shortened form also gained a
+4-digit hash of the whole name, because two long names that differed only in the middle came out the
+same and the second trace would have overwritten the first. Two more unit tests.
 
 ## v3 G11: documentation (12 Dec 2026)
 
