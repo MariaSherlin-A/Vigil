@@ -1,7 +1,7 @@
 # Devpost draft: Vigil
 
 Draft for Maria to paste into the Devpost form. Category: **Developer Tooling & Host Tools**.
-Replace the two bracketed links once the repo and the video are public.
+Repo and video are public (13 Dec).
 
 ---
 
@@ -66,7 +66,7 @@ real (11,825 parameters, 46.2 KB, mean error 0.615 deg on 2,000 held-out frames)
   Traces: `tracelogger` plus `TraceEvent()` phase marks (`target/agent_atk.c:374`, `:429`).
 - **Host (Node.js):** the contract parser with line-numbered errors, attack sessions with guaranteed
   cleanup, the trace reader built on QNX's `traceprinter` (`runner/lib/kev.mjs`, `steps.mjs`), and
-  report, JUnit and timeline writers. 41 unit tests.
+  report, JUnit and timeline writers. 45 unit tests.
 - **Systems under test:** the arm (`arm_ctl.c`, `joint_sensor.c`, `guardian.c`, `vision_ai.c` with a
   CNN in plain C) and the brake loop (`brake_ctl.c`, `wheel_sensor.c`, `brake_sup.c`, `ivi.c`), with
   images built by `mkqnximage` and policies recorded by `secpolgenerate` (`image/`).
@@ -114,4 +114,4 @@ injection testing that functional-safety standards describe. It certifies nothin
 QNX SDP 8.0, qcc, mkqnximage, tracelogger, traceprinter, secpolgenerate, dumper, slog2, QEMU, C,
 Node.js, PyTorch (training only), Next.js.
 
-**Links:** code [public repo URL] · video [YouTube URL] · codelab: `docs/codelab/README.md` in the repo
+**Links:** code https://github.com/MariaSherlin-A/Vigil · video https://youtu.be/JE3wzWy2tWc · codelab: `docs/codelab/README.md` in the repo
