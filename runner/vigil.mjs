@@ -15,7 +15,7 @@ import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { Agent, sleep } from './lib/agent.mjs';
 import { startReceiver } from './lib/receiver.mjs';
-import { HarnessError } from './lib/session.mjs';
+import { HarnessError, traceName } from './lib/session.mjs';
 import { loadContract, formatErrors, STARTER } from './lib/contract.mjs';
 import { ATTACK_FUNCS, attackId, settle } from './lib/attacks.mjs';
 import { buildReport, combineRuns, junitXml, exitCode, VIGIL_VERSION } from './lib/report.mjs';
@@ -141,7 +141,7 @@ async function cmdRun(o) {
         r.seconds = Math.round((Date.now() - t0) / 100) / 10;
         r.evidence = (r.evidence ?? []).map((p) => path.relative(outDir, p).replace(/\\/g, '/'));
         runs.push(r);
-        try { await agent.send(`verdict ${name} ${r.verdict.toLowerCase()}`); } catch { /* slog2 line best effort */ }
+        try { await agent.send(`verdict ${traceName(name)} ${r.verdict.toLowerCase()}`); } catch { /* slog2 line best effort */ }
         say(`${tty && !o.json ? '\r\x1b[K' : ''}  ${VERDICT[r.verdict](r.verdict.padEnd(5))} ${name}  ${r.key}\n`);
       }
       results.push(combineRuns(id, a, runs));

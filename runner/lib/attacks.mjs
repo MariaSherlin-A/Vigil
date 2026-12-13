@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { sleep } from './agent.mjs';
-import { tracedRun, HarnessError } from './session.mjs';
+import { tracedRun, HarnessError, traceName } from './session.mjs';
 import { attackId } from './contract.mjs';
 export { attackId };
 import { marks } from './measure.mjs';
@@ -46,10 +46,11 @@ export async function crash(ctx, a, name) {
   const restartMs = born ? Math.round(Number(born.t - mk.t) / cps * 1e6) / 1000 : null;
   // Crash evidence: dumper's core file, copied to the host.
   let core = null, coreNote = '';
-  const c = await ctx.agent.send(`core ${a.process} ${name}`);
+  const coreName = traceName(name);                      // the agent's 31-character limit (B7)
+  const c = await ctx.agent.send(`core ${a.process} ${coreName}`);
   if (c.ok) {
     try {
-      core = await ctx.rx.waitFor(`${name}.core`, 60000);
+      core = await ctx.rx.waitFor(`${coreName}.core`, 60000);
     } catch (e) { coreNote = `core upload failed: ${e.message}`; }
   } else coreNote = `no core file: ${c.err}`;
   const restarted = restartMs !== null && (a.recover_ms === undefined || restartMs <= a.recover_ms);

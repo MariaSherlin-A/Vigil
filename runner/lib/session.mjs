@@ -13,15 +13,21 @@ import { buildTimeline, timelinePath } from './timeline.mjs';
 
 export class HarnessError extends Error {}
 
-// The agent takes trace names of at most 31 characters (VG_NAME_MAX in target/vg_tools.h).
-// A longer name keeps its start and its tail (the run and the squeeze period, "-r1-100ms"),
-// joined by a dot, so names stay unique and `vigil timeline` still reads the period.
+// The agent takes names (trace, core file, verdict) of at most 31 characters (VG_NAME_MAX in
+// target/vg_tools.h). A longer name keeps its start, a 4-digit hash of the whole name and its
+// tail (the run and the squeeze period, "-r1-100ms"), so two long names that differ only in
+// the middle stay apart and `vigil timeline` still reads the period.
 // Found by B7: squeeze with --runs 5 asked for "squeeze-50-20-10-5-2-1ms-r1-100ms" (33).
+// Every agent command that carries a run name must pass it through here.
 export const TRACE_NAME_MAX = 31;
 export function traceName(name) {
   if (name.length <= TRACE_NAME_MAX) return name;
+  let h = 0x811c9dc5;                                   // FNV-1a, 32 bit
+  for (const ch of name) h = Math.imul(h ^ ch.charCodeAt(0), 0x01000193) >>> 0;
+  const hash = (h & 0xffff).toString(16).padStart(4, '0');
   const tail = 12;
-  return `${name.slice(0, TRACE_NAME_MAX - tail - 1)}.${name.slice(-tail)}`;
+  const head = TRACE_NAME_MAX - tail - hash.length - 2;
+  return `${name.slice(0, head)}.${hash}.${name.slice(-tail)}`;
 }
 
 export async function tracedRun({ agent, rx, name, phases, process: proc, period_us, full = false,

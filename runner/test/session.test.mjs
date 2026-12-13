@@ -16,3 +16,20 @@ test('a long trace name is shortened, keeping its run and period (B7)', () => {
   assert.match(a, /^[A-Za-z0-9_.-]+$/);                 // the agent's ok_name() alphabet
   assert.equal(/-(\d+)ms$/.exec(a)[1], '100');          // vigil timeline reads the period from here
 });
+
+test('long names that differ only in the middle stay apart (B7 follow-up)', () => {
+  const a = traceName('crash-sensor_aaaaaaaa_one_xyz_lef');
+  const b = traceName('crash-sensor_aaaaaaaa_two_xyz_lef');
+  assert.ok(a.length <= TRACE_NAME_MAX && b.length <= TRACE_NAME_MAX);
+  assert.notEqual(a, b);
+  assert.equal(traceName('crash-sensor_aaaaaaaa_one_xyz_lef'), a);   // stable: same name, same result
+});
+
+test('every run name an attack can produce fits the agent (crash core file, verdict line)', () => {
+  const process = 'front_left_wheel_speed_sensor_x';               // 31: the longest name a contract allows
+  for (const n of [`crash-${process}`, `crash-${process}-r12`, `escape-${process}`, `storm-p10-15-20-25-30-35-40-r3`]) {
+    const t = traceName(n);
+    assert.ok(t.length <= TRACE_NAME_MAX, `${t} is ${t.length}`);
+    assert.match(t, /^[A-Za-z0-9_.-]+$/);
+  }
+});
